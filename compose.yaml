@@ -1,0 +1,74 @@
+name: financeiro
+
+# Ambiente local. Tudo roda em contêineres; no Windows só Docker Desktop e Git.
+# Comandos do dia a dia: ver dev.ps1.
+
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    command: ["sh", "-c", "chmod +x gradlew && ./gradlew bootRun --no-daemon --project-cache-dir /gradle-cache/project-app"]
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: 1025
+      SPRING_THYMELEAF_CACHE: "false"
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+      # Cache do Gradle separado do ferramentas: o bootRun mantém o lock do cache enquanto roda.
+      - gradle-cache-app:/gradle-cache
+      - armazenamento:/app/armazenamento-local
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  db:
+    image: postgres:16.16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+  # Build, testes e formatação sob demanda: docker compose run --rm ferramentas ...
+  ferramentas:
+    build:
+      context: .
+      target: dev
+    command: ["sh", "-c", "chmod +x gradlew && ./gradlew --version"]
+    environment:
+      SPRING_PROFILES_ACTIVE: test
+      TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+    volumes:
+      - .:/app
+      - gradle-cache-ferramentas:/gradle-cache
+      - /var/run/docker.sock:/var/run/docker.sock
+    profiles: ["ferramentas"]
+
+volumes:
+  pgdata:
+  gradle-cache-app:
+  gradle-cache-ferramentas:
+  armazenamento:

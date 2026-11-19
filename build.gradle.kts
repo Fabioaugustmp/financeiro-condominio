@@ -54,3 +54,14 @@ dependencies {
 tasks.withType<Test> {
 	useJUnitPlatform()
 }
+
+// Só o jar executável do Boot; sem o jar "plain" (a imagem de produção copia build/libs/*.jar).
+tasks.jar {
+	enabled = false
+}
+
+// Desenvolvimento: o bootRun lê templates e estáticos direto de src/, para que uma edição
+// apareça no próximo request sem reiniciar (o contêiner app monta o código do Windows).
+tasks.named<org.springframework.boot.gradle.tasks.run.BootRun>("bootRun") {
+	sourceResources(sourceSets.main.get())
+}

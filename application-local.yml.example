@@ -1,0 +1,10 @@
+# Exemplo de configuração do perfil local. Copie para
+# src/main/resources/application-local.yml para sobrescrever algo.
+# Em geral não é preciso: o compose.yaml já passa as variáveis SPRING_* ao contêiner app.
+
+spring:
+  thymeleaf:
+    cache: false
+  mail:
+    host: mailpit
+    port: 1025

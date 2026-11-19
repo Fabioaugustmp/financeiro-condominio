@@ -26,7 +26,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Pacote raiz `br.com.condominio.financeiro` e pastas conforme `ARQUITETURA.md`. `.gitignore` com `build/` e `.gradle/`.
   - Aceite: `docker run --rm -v ${PWD}:/app -w /app eclipse-temurin:25-jdk ./gradlew build -x test` passa numa máquina sem Java; README registra as versões de Java, Spring Boot e Gradle usadas.
 
-- [ ] **FIN-002 Ambiente completo em Docker** · M · depende de: FIN-001
+- [x] **FIN-002 Ambiente completo em Docker** · M · depende de: FIN-001
   - `Dockerfile` multi-stage com alvos `dev` (JDK 25, Gradle via wrapper, DevTools) e `prod` (build + JRE 25 mínima, usuário não root). O alvo `prod` é o mesmo usado na fase 8.
   - `compose.yaml` com os serviços:
     - `app`: alvo `dev`, código montado do Windows, `bootRun` com perfil `local`, porta 8080, recarga automática de templates e classes;

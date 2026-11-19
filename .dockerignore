@@ -1,0 +1,9 @@
+.git
+.gradle
+build
+dados
+armazenamento-local
+.env
+.idea
+.vscode
+*.log

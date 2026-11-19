@@ -15,17 +15,28 @@ Só Docker Desktop (com WSL 2) e Git. Java, Gradle, PostgreSQL e o resto rodam e
 | Gradle | 9.9.1 | Wrapper, build em Kotlin DSL |
 | Hibernate Envers | 7.4.13.Final | Versão gerenciada pelo BOM do Spring Boot |
 | Thymeleaf Layout Dialect | 4.0.1 | Fora do BOM; versão em `gradle/libs.versions.toml` |
+| PostgreSQL | 16.16 | Imagem `postgres:16.16` do compose |
+| Mailpit | v1.34.0 | E-mail de teste; tela em `localhost:8025` |
 
-As versões ficam centralizadas em `gradle/libs.versions.toml`.
+As versões do Gradle e das bibliotecas ficam centralizadas em `gradle/libs.versions.toml`.
 
-## Build (provisório)
+## Ambiente local
 
-Até o script `dev.ps1` existir (FIN-002), o build roda em um contêiner com JDK 25, sem Java no Windows:
+Só Docker Desktop (com WSL 2) e Git. Na primeira vez, na pasta do projeto:
 
 ```powershell
-cd C:\Workspace\financeiro-condominio
-docker run --rm -v "${PWD}:/app" -w /app eclipse-temurin:25-jdk sh -c "chmod +x gradlew && ./gradlew build -x test --no-daemon"
+.\dev.ps1 up        # sobe app, banco e Mailpit; cria .env a partir de .env.example
+.\dev.ps1 build     # build completo: testes, formatação e JaCoCo
+.\dev.ps1 down      # para tudo; os dados do banco são preservados
 ```
+
+Outros comandos: `logs [servico]`, `test`, `format`, `gradle <tarefa>`, `psql`.
+
+- Aplicação: `http://localhost:8080`
+- Mailpit: `http://localhost:8025`
+- Banco: `127.0.0.1:5432` (usuário e senha em `.env`)
+
+O cache do Gradle fica em volumes separados para o app e para as ferramentas, porque o `bootRun` mantém um lock do cache enquanto roda.
 
 ## Como começar com o Claude Code
 
