@@ -65,7 +65,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico USUÁRIOS
 
-- [ ] **FIN-008 Entidade Usuario e perfis** · P · depende de: FIN-004
+- [x] **FIN-008 Entidade Usuario e perfis** · P · depende de: FIN-004
   - Migração `usuario` (email único, nome, perfil, ativo, criado_em). Enum `Perfil` (LANCADOR, FINANCEIRO, SINDICO, REVISOR).
   - No perfil `local`, cria um usuário de exemplo por perfil (Lançador, Financeiro, Síndico, Revisor) se a tabela estiver vazia.
   - Aceite: teste de repositório; e-mail é gravado em minúsculas.
