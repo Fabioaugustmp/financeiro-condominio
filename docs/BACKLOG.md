@@ -50,7 +50,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Classe base `IntegracaoTest` com PostgreSQL via Testcontainers, perfil `test`, bean `Clock` fixo em 2026-11-16. Os testes rodam no contêiner `ferramentas`, que usa o Docker do host pelo socket montado (`TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal`).
   - Aceite: um teste de integração sobe o banco, roda o Flyway e passa.
 
-- [ ] **FIN-005 Configuração pt-BR e formatação** · P · depende de: FIN-001
+- [x] **FIN-005 Configuração pt-BR e formatação** · P · depende de: FIN-001
   - `Locale` pt-BR, fuso `America/Sao_Paulo`, formatadores de `BigDecimal` (R$), `LocalDate` (dd/MM/yyyy) e competência (MM/yyyy); bean `#fmt` para templates.
   - Aceite: testes unitários de formatação para `73211.08` → `R$ 73.211,08`, `-1250` → `-R$ 1.250,00`, `2026-10-01` → `10/2026`.
 
