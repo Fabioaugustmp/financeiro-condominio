@@ -76,7 +76,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Nos testes, `UsuarioAtualFixo` permite definir o usuário de cada cenário.
   - Aceite: trocar o usuário no cabeçalho muda o nome exibido e o autor gravado; teste de serviço com `UsuarioAtualFixo`. Na fase 7, só a implementação muda (FIN-075).
 
-- [ ] **FIN-010 Permissão por perfil nos serviços** · P · depende de: FIN-009
+- [x] **FIN-010 Permissão por perfil nos serviços** · P · depende de: FIN-009
   - `VerificadorPerfil.exigir(Perfil...)`, chamado no início dos métodos de serviço que alteram dados, conforme a matriz da seção 4 da ESPECIFICACAO. Falha lança `AcessoNegadoException`, tratada com tela amigável. Menu esconde o que o perfil não pode usar.
   - É regra de negócio, não substitui a segurança da fase 7: continua valendo depois do login.
   - Aceite: teste parametrizado da matriz perfil × ação no nível de serviço.
