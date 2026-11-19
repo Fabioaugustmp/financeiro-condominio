@@ -5,6 +5,7 @@ thymeleafLayoutDialect = "4.0.1"
 spotless = "8.11.0"
 googleJavaFormat = "2.0.0"
 jacoco = "0.8.16"
+tailwindcss = "4.3.5"
 
 [libraries]
 thymeleaf-layout-dialect = { module = "nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect", version.ref = "thymeleafLayoutDialect" }

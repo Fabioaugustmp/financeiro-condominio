@@ -29,6 +29,16 @@ services:
       mailpit:
         condition: service_started
 
+  # Tailwind em modo observação: recompila app.css ao mudar um template.
+  css:
+    build:
+      context: .
+      target: dev
+    command: ["sh", "scripts/css-watch.sh"]
+    volumes:
+      - .:/app
+      - gradle-cache-css:/gradle-cache
+
   db:
     image: postgres:16.16
     environment:
@@ -90,4 +100,5 @@ volumes:
   pgdata:
   gradle-cache-app:
   gradle-cache-ferramentas:
+  gradle-cache-css:
   armazenamento:

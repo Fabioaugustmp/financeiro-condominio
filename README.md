@@ -32,6 +32,8 @@ Só Docker Desktop (com WSL 2) e Git. Na primeira vez, na pasta do projeto:
 
 Outros comandos: `logs [servico]`, `test`, `format`, `gradle <tarefa>`, `psql`.
 
+O serviço `css` recompila `app.css` (Tailwind standalone, sem Node) quando um template muda. Ele usa polling de 1 segundo, porque o bind mount do Windows não repassa eventos de arquivo.
+
 - Aplicação: `http://localhost:8080`
 - Mailpit: `http://localhost:8025`
 - Banco: `127.0.0.1:5432` (usuário e senha em `.env`)

@@ -1,0 +1,27 @@
+﻿@import "tailwindcss";
+
+/* Procura classes nos templates. Classes só entram no CSS se aparecerem nos fragmentos. */
+@source "../resources/templates";
+
+/* Tokens de docs/design/DESIGN.md. Mudar a cor de destaque para a do condomínio muda só aqui. */
+@theme {
+  --color-fundo: #f7f7f5;
+  --color-superficie: #ffffff;
+  --color-borda: #e3e2de;
+  --color-texto: #1f1f1d;
+  --color-texto-secundario: #5f5e5a;
+  --color-destaque: #1f5c4a;
+  --color-destaque-fundo: #e6f0ec;
+  --color-alerta: #a32d2d;
+  --color-alerta-fundo: #fcebeb;
+  --color-atencao: #854f0b;
+  --color-atencao-fundo: #faeeda;
+  --color-ok: #3b6d11;
+  --color-ok-fundo: #eaf3de;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Cantos: 6 px em botões e campos, 8 px em painéis. Nada maior. */
+  --radius-campo: 6px;
+  --radius-painel: 8px;
+}

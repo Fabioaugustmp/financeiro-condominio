@@ -54,7 +54,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - `Locale` pt-BR, fuso `America/Sao_Paulo`, formatadores de `BigDecimal` (R$), `LocalDate` (dd/MM/yyyy) e competência (MM/yyyy); bean `#fmt` para templates.
   - Aceite: testes unitários de formatação para `73211.08` → `R$ 73.211,08`, `-1250` → `-R$ 1.250,00`, `2026-10-01` → `10/2026`.
 
-- [ ] **FIN-006 Tailwind no build** · M · depende de: FIN-001
+- [x] **FIN-006 Tailwind no build** · M · depende de: FIN-001
   - Task Gradle `tailwind` que baixa o executável standalone do Tailwind CSS 4 (versão fixada no catálogo, para Windows e Linux) e gera o CSS; `processResources` depende dela. Sem Node e sem plugin de Node. Tokens de `docs/design/DESIGN.md` (cores, IBM Plex Sans, raios 6 e 8 px) no bloco `@theme` do CSS de entrada.
   - Aceite: `.\dev.ps1 build` gera `static/css/app.css`; com `.\dev.ps1 up`, o serviço `css` recompila sozinho ao alterar um template.
 
