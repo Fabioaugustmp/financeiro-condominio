@@ -1,0 +1,11 @@
+[versions]
+springBoot = "4.1.2"
+springDependencyManagement = "1.1.7"
+thymeleafLayoutDialect = "4.0.1"
+
+[libraries]
+thymeleaf-layout-dialect = { module = "nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect", version.ref = "thymeleafLayoutDialect" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "springDependencyManagement" }

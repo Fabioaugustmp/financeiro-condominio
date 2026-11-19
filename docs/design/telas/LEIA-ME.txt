@@ -1,0 +1,3 @@
+Telas do projeto "Condo Financial Management System" no Stitch.
+O Claude Code baixa cada tela pelo MCP do Stitch e salva aqui o HTML (e a imagem, se houver), com os nomes indicados em ../PEDIDOS_STITCH.md.
+Também é possível exportar manualmente pelo site do Stitch e salvar aqui com o mesmo nome.

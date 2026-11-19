@@ -1,0 +1,13 @@
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+.env
+application-local.yml
+*.log
+.idea/
+*.iml
+.vscode/
+armazenamento-local/
+tools/tailwind*
+# Dados reais do condomínio: ficam só no disco, fora do histórico do Git
+dados/
