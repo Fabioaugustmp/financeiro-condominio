@@ -48,6 +48,18 @@ claude
 
 Peça: "Leia o CLAUDE.md e os documentos em docs/ e inicie a fase 0: liste as tasks, a ordem e o que você vai precisar de mim."
 
+## Desempenho da imagem de produção (FIN-080)
+
+Medido com `docker compose --profile prod-teste up -d app-prod` (limite de 512 MB, Spring Boot 4.1.2 sem tela ainda):
+
+| Medida | Resultado |
+| --- | --- |
+| Tempo de subida (`Started ... in`) | 4,46 s (3 medições sem flags: 4,3 a 5,9 s) |
+| Memória em uso após a subida | 178 MB de 512 MB (sem flags: cerca de 240 MB) |
+| `/actuator/health` | 200 |
+
+As flags `-XX:+UseSerialGC -XX:TieredStopAtLevel=1` estão no `ENTRYPOINT` do alvo `prod`. A medida mudará conforme as telas e o Flyway entrarem.
+
 ## Documentos
 
 - `CLAUDE.md`: instruções permanentes para o Claude Code.

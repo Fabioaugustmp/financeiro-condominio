@@ -16,7 +16,6 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: 1025
-      SPRING_THYMELEAF_CACHE: "false"
     ports:
       - "8080:8080"
     volumes:
@@ -51,6 +50,26 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
       - "127.0.0.1:1025:1025"
+
+  # Imagem de produção rodando localmente, com o limite de 512 MB (FIN-080).
+  # Só sobe com: docker compose --profile prod-teste up -d app-prod
+  app-prod:
+    build:
+      context: .
+      target: prod
+    mem_limit: 512m
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: 1025
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["prod-teste"]
 
   # Build, testes e formatação sob demanda: docker compose run --rm ferramentas ...
   ferramentas:

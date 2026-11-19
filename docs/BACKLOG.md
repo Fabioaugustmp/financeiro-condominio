@@ -42,7 +42,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Plugins Spotless (google-java-format) e `jacoco` do Gradle, com `jacocoTestCoverageVerification` ligado ao `check` e regra de 80% nos pacotes `..service`, `..regra` (aplicar a regra a partir da fase 2; até lá só relatório).
   - Aceite: `.\dev.ps1 build` falha com código mal formatado; `.\dev.ps1 format` corrige; relatório JaCoCo em `build/reports/jacoco`.
 
-- [ ] **FIN-080 Configuração leve** · P · depende de: FIN-001
+- [x] **FIN-080 Configuração leve** · P · depende de: FIN-001
   - Threads virtuais ligadas (`spring.threads.virtual.enabled`); `spring.jpa.open-in-view=false`; cache do Thymeleaf desligado só no perfil `local`; actuator só com `health`; pool de conexões pequeno (Hikari com no máximo 5); DevTools apenas em `developmentOnly`.
   - Aceite: o contêiner `prod` sobe em menos de 5 segundos e funciona com limite de 512 MB de memória no compose (`mem_limit`); tempos e memória medidos e anotados no README.
 
