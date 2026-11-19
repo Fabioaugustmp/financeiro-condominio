@@ -1,7 +1,9 @@
 plugins {
 	java
+	jacoco
 	alias(libs.plugins.spring.boot)
 	alias(libs.plugins.spring.dependency.management)
+	alias(libs.plugins.spotless)
 }
 
 group = "br.com.condominio"
@@ -53,6 +55,49 @@ dependencies {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	finalizedBy(tasks.jacocoTestReport)
+}
+
+// Formatação: google-java-format. `check` roda spotlessCheck; `.\dev.ps1 format` corrige.
+spotless {
+	java {
+		target("src/**/*.java")
+		googleJavaFormat(libs.versions.googleJavaFormat.get())
+	}
+}
+
+// Cobertura: relatório em build/reports/jacoco. A regra de 80% nos pacotes ..service e ..regra
+// começa a valer na fase 2 (FIN-025); até lá a verificação roda ligada ao check, sem regra.
+val exigirCoberturaServicos = false
+
+jacoco {
+	toolVersion = libs.versions.jacoco.get()
+}
+
+tasks.jacocoTestReport {
+	reports {
+		html.required.set(true)
+		xml.required.set(true)
+	}
+}
+
+tasks.jacocoTestCoverageVerification {
+	if (exigirCoberturaServicos) {
+		violationRules {
+			rule {
+				element = "CLASS"
+				includes = listOf("br.com.condominio.financeiro.**.service.*", "br.com.condominio.financeiro.**.regra.*")
+				limit {
+					counter = "LINE"
+					minimum = "0.80".toBigDecimal()
+				}
+			}
+		}
+	}
+}
+
+tasks.check {
+	dependsOn(tasks.jacocoTestCoverageVerification)
 }
 
 // Só o jar executável do Boot; sem o jar "plain" (a imagem de produção copia build/libs/*.jar).

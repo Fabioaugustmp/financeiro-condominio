@@ -38,7 +38,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - `.env.example` com as variáveis; `.env` fora do git. `dev.ps1` com os comandos `up`, `down`, `logs`, `build`, `test`, `format`, `gradle <args>`, `psql`.
   - Aceite: numa máquina só com Docker Desktop e Git, `.\dev.ps1 up` sobe tudo e `http://localhost:8080` responde; alterar um template aparece ao recarregar a página, sem reiniciar; Mailpit em `localhost:8025`; `.\dev.ps1 down` e `up` de novo preservam os dados do banco.
 
-- [ ] **FIN-003 Qualidade no build** · P · depende de: FIN-001
+- [x] **FIN-003 Qualidade no build** · P · depende de: FIN-001
   - Plugins Spotless (google-java-format) e `jacoco` do Gradle, com `jacocoTestCoverageVerification` ligado ao `check` e regra de 80% nos pacotes `..service`, `..regra` (aplicar a regra a partir da fase 2; até lá só relatório).
   - Aceite: `.\dev.ps1 build` falha com código mal formatado; `.\dev.ps1 format` corrige; relatório JaCoCo em `build/reports/jacoco`.
 
