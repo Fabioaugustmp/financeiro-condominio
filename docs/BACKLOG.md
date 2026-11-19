@@ -46,7 +46,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Threads virtuais ligadas (`spring.threads.virtual.enabled`); `spring.jpa.open-in-view=false`; cache do Thymeleaf desligado só no perfil `local`; actuator só com `health`; pool de conexões pequeno (Hikari com no máximo 5); DevTools apenas em `developmentOnly`.
   - Aceite: o contêiner `prod` sobe em menos de 5 segundos e funciona com limite de 512 MB de memória no compose (`mem_limit`); tempos e memória medidos e anotados no README.
 
-- [ ] **FIN-004 Base de testes com Testcontainers** · P · depende de: FIN-002
+- [x] **FIN-004 Base de testes com Testcontainers** · P · depende de: FIN-002
   - Classe base `IntegracaoTest` com PostgreSQL via Testcontainers, perfil `test`, bean `Clock` fixo em 2026-11-16. Os testes rodam no contêiner `ferramentas`, que usa o Docker do host pelo socket montado (`TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal`).
   - Aceite: um teste de integração sobe o banco, roda o Flyway e passa.
 
