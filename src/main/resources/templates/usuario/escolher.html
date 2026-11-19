@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Escolher usuário</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Quem está usando o sistema?</th:block>
+<div layout:fragment="conteudo" class="flex max-w-xl flex-col gap-4">
+
+  <p class="text-sm text-texto-secundario">
+    Até o login com Google, na fase 7, o usuário é escolhido nesta lista, sem senha.
+  </p>
+
+  <th:block th:if="${erro != null}"
+            th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block>
+
+  <form th:if="${not #lists.isEmpty(usuariosSeletor)}" th:action="@{/usuario-em-uso}" method="post"
+        class="flex flex-col gap-3 rounded-painel border border-borda bg-superficie p-4">
+    <label for="escolha-usuario" class="text-xs text-texto-secundario">Usuário</label>
+    <select id="escolha-usuario" name="usuarioId"
+            class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      <option th:each="u : ${usuariosSeletor}" th:value="${u.id}"
+              th:text="${u.nome + ' · ' + u.perfil.rotulo}">Nome</option>
+    </select>
+    <div>
+      <button type="submit"
+              class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Entrar como este usuário</button>
+    </div>
+  </form>
+
+  <p th:if="${#lists.isEmpty(usuariosSeletor)}"
+     class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+    Nenhum usuário ativo cadastrado. O responsável financeiro cadastra os usuários no sistema.
+  </p>
+
+</div>
+</body>
+</html>

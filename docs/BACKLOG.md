@@ -70,7 +70,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - No perfil `local`, cria um usuário de exemplo por perfil (Lançador, Financeiro, Síndico, Revisor) se a tabela estiver vazia.
   - Aceite: teste de repositório; e-mail é gravado em minúsculas.
 
-- [ ] **FIN-009 Usuário em uso, sem login (provisório)** · M · depende de: FIN-008
+- [x] **FIN-009 Usuário em uso, sem login (provisório)** · M · depende de: FIN-008
   - Interface `UsuarioAtual` com `obter()` e `perfil()`. Todo código que precisa saber quem age (lançamento, aprovação, fechamento, Envers) usa só essa interface, nunca a sessão ou a request diretamente.
   - Implementação provisória `UsuarioAtualSessao`: seletor no cabeçalho com os usuários ativos, guardado na sessão HTTP, sem senha. Sem usuário escolhido, as telas internas redirecionam para `/escolher-usuario`.
   - Nos testes, `UsuarioAtualFixo` permite definir o usuário de cada cenário.

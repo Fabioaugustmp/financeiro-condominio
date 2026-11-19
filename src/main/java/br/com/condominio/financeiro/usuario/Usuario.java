@@ -52,6 +52,11 @@ public class Usuario {
     return usuario;
   }
 
+  /** Marca o usuário como inativo. A regra do último FINANCEIRO ativo fica no serviço (FIN-019). */
+  public void desativar() {
+    this.ativo = false;
+  }
+
   public Long getId() {
     return id;
   }

@@ -21,8 +21,19 @@
   <header class="border-b border-borda bg-superficie">
     <div class="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4">
       <a th:href="@{/}" class="text-base font-semibold text-texto" th:text="${nomeCondominio}">Condomínio</a>
-      <!-- Menu do usuário entra com o seletor provisório (FIN-009). -->
-      <div id="usuario-em-uso" class="text-sm text-texto-secundario"></div>
+      <!-- Seletor provisório de usuário (FIN-009). Some na fase 7, quando entra o login Google. -->
+      <form th:if="${not #lists.isEmpty(usuariosSeletor)}" th:action="@{/usuario-em-uso}" method="post"
+            class="flex items-center gap-2" aria-label="Usuário em uso">
+        <label for="seletor-usuario" class="sr-only">Usuário em uso</label>
+        <select id="seletor-usuario" name="usuarioId"
+                class="min-h-11 max-w-[14rem] rounded-campo border border-borda bg-superficie px-2 text-sm text-texto">
+          <option th:each="u : ${usuariosSeletor}" th:value="${u.id}"
+                  th:selected="${usuarioEmUso != null and usuarioEmUso.id == u.id}"
+                  th:text="${u.nome + ' · ' + u.perfil.rotulo}">Nome</option>
+        </select>
+        <button type="submit"
+                class="min-h-11 rounded-campo border border-borda px-3 text-sm text-texto">Usar</button>
+      </form>
     </div>
   </header>
 
