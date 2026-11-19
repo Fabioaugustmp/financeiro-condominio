@@ -58,7 +58,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Task Gradle `tailwind` que baixa o executável standalone do Tailwind CSS 4 (versão fixada no catálogo, para Windows e Linux) e gera o CSS; `processResources` depende dela. Sem Node e sem plugin de Node. Tokens de `docs/design/DESIGN.md` (cores, IBM Plex Sans, raios 6 e 8 px) no bloco `@theme` do CSS de entrada.
   - Aceite: `.\dev.ps1 build` gera `static/css/app.css`; com `.\dev.ps1 up`, o serviço `css` recompila sozinho ao alterar um template.
 
-- [ ] **FIN-007 Layout base e fragmentos iniciais** · M · depende de: FIN-005, FIN-006
+- [x] **FIN-007 Layout base e fragmentos iniciais** · M · depende de: FIN-005, FIN-006
   - `layout.html` com navegação lateral (computador) e inferior (celular), cabeçalho com nome do condomínio e menu do usuário. Fragmentos: botão (principal, secundário, perigoso), campo de formulário, badge de status, faixa de alerta, tabela responsiva (vira lista no celular), número de painel, mensagem flash.
   - HTMX incluído (o token CSRF entra no FIN-077).
   - Aceite: página `/dev/componentes` (só no perfil `local`) mostra todos os fragmentos; conferência visual contra o DESIGN.md (sem sombras, sem gradientes, uma cor de destaque).

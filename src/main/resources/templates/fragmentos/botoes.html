@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Botão. variante: principal (uma por tela), secundario ou perigoso (Recusar).
+  Altura mínima de 44 px para toque no celular. Texto é um verbo: "Aprovar", "Recusar".
+  Uso: th:replace="~{fragmentos/botoes :: botao('Aprovar', 'principal')}"
+-->
+<button th:fragment="botao(texto, variante)" type="button"
+        class="inline-flex min-h-11 items-center justify-center rounded-campo border px-4 text-sm font-semibold"
+        th:classappend="${variante == 'principal'} ? 'border-destaque bg-destaque text-white' : (${variante == 'perigoso'} ? 'border-alerta bg-superficie text-alerta' : 'border-borda bg-transparent text-texto')"
+        th:text="${texto}">Botão</button>
+
+</body>
+</html>

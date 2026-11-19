@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Componentes</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Componentes</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-8">
+
+  <section aria-labelledby="botoes">
+    <h2 id="botoes" class="mb-3 text-base font-semibold">Botões</h2>
+    <div class="flex flex-wrap gap-3">
+      <th:block th:replace="~{fragmentos/botoes :: botao('Aprovar', 'principal')}"></th:block>
+      <th:block th:replace="~{fragmentos/botoes :: botao('Importar extrato', 'secundario')}"></th:block>
+      <th:block th:replace="~{fragmentos/botoes :: botao('Recusar', 'perigoso')}"></th:block>
+    </div>
+  </section>
+
+  <section aria-labelledby="campos">
+    <h2 id="campos" class="mb-3 text-base font-semibold">Campos</h2>
+    <div class="grid gap-4 md:grid-cols-2">
+      <th:block th:replace="~{fragmentos/campos :: campo('c-fornecedor', 'Fornecedor', 'fornecedor', 'Guardia Serviços', null)}"></th:block>
+      <th:block th:replace="~{fragmentos/campos :: campo('c-nf', 'Número da NF', 'nfNumero', '', 'Esta NF já foi lançada para este fornecedor nesta parcela. Confira a despesa já lançada antes de salvar.')}"></th:block>
+    </div>
+  </section>
+
+  <section aria-labelledby="status">
+    <h2 id="status" class="mb-3 text-base font-semibold">Status</h2>
+    <div class="flex flex-wrap gap-2">
+      <th:block th:replace="~{fragmentos/status :: badge('Aguardando 1 de 2', 'pendencia')}"></th:block>
+      <th:block th:replace="~{fragmentos/status :: badge('Aprovada', 'ok')}"></th:block>
+      <th:block th:replace="~{fragmentos/status :: badge('Recusada', 'alerta')}"></th:block>
+      <th:block th:replace="~{fragmentos/status :: badge('Cancelada', 'neutro')}"></th:block>
+    </div>
+  </section>
+
+  <section aria-labelledby="alertas" class="flex flex-col gap-3">
+    <h2 id="alertas" class="text-base font-semibold">Alertas e mensagens</h2>
+    <th:block th:replace="~{fragmentos/alertas :: faixa('Pago com fundo de reserva, mas dedetização é despesa do orçamento do mês.', 'Anexe a ata ou troque a origem.')}"></th:block>
+    <th:block th:replace="~{fragmentos/alertas :: mensagem('Despesa salva. Ela segue para aprovação.', 'ok')}"></th:block>
+    <th:block th:replace="~{fragmentos/alertas :: mensagem('Não foi possível salvar. Corrija os campos destacados.', 'erro')}"></th:block>
+  </section>
+
+  <section aria-labelledby="paineis">
+    <h2 id="paineis" class="mb-3 text-base font-semibold">Números de painel</h2>
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <th:block th:replace="~{fragmentos/painel :: numero('Pago no mês', 'R$ 193.074,81', 'R$ 4.120,00 acima do mês anterior')}"></th:block>
+      <th:block th:replace="~{fragmentos/painel :: numero('Fundo de reserva', 'R$ 8.569,55', null)}"></th:block>
+    </div>
+  </section>
+
+  <section aria-labelledby="tabela">
+    <h2 id="tabela" class="mb-3 text-base font-semibold">Tabela responsiva</h2>
+    <th:block th:replace="~{fragmentos/tabela :: tabela(${cabecalhos}, ${linhas}, ${numericas})}"></th:block>
+  </section>
+
+</div>
+</body>
+</html>

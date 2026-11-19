@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Badge de status. Sempre texto e cor juntos. tom: pendencia, ok, alerta ou neutro.
+  Uso: th:replace="~{fragmentos/status :: badge('Aguardando 1 de 2', 'pendencia')}"
+-->
+<span th:fragment="badge(texto, tom)"
+      class="inline-flex items-center rounded-campo border px-2 py-0.5 text-xs font-semibold"
+      th:classappend="${tom == 'pendencia'} ? 'border-atencao bg-atencao-fundo text-atencao' : (${tom == 'ok'} ? 'border-ok bg-ok-fundo text-ok' : (${tom == 'alerta'} ? 'border-alerta bg-alerta-fundo text-alerta' : 'border-borda bg-superficie text-texto-secundario'))"
+      th:text="${texto}">Status</span>
+
+</body>
+</html>

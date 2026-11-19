@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      th:with="nomeCondominio=${@environment.getProperty('condominio.nome')},
+               localAtivo=${#arrays.contains(@environment.activeProfiles, 'local')}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title layout:fragment="titulo">Financeiro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js"
+          integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
+          crossorigin="anonymous"></script>
+</head>
+<body class="min-h-screen bg-fundo font-sans text-base text-texto">
+
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-campo focus:bg-superficie focus:px-3 focus:py-2 focus:outline-2 focus:outline-destaque">Pular para o conteúdo</a>
+
+  <header class="border-b border-borda bg-superficie">
+    <div class="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4">
+      <a th:href="@{/}" class="text-base font-semibold text-texto" th:text="${nomeCondominio}">Condomínio</a>
+      <!-- Menu do usuário entra com o seletor provisório (FIN-009). -->
+      <div id="usuario-em-uso" class="text-sm text-texto-secundario"></div>
+    </div>
+  </header>
+
+  <div class="mx-auto flex max-w-[1200px]">
+
+    <!-- Navegação no computador. menuAtivo é definido pelo controller de cada tela. -->
+    <nav class="hidden w-56 shrink-0 border-r border-borda bg-superficie md:block" aria-label="Principal">
+      <ul class="flex flex-col gap-1 p-3">
+        <li>
+          <a th:href="@{/}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'inicio'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'inicio'} ? 'page' : null">Início</a>
+        </li>
+        <li th:if="${localAtivo}">
+          <a th:href="@{/dev/componentes}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'componentes'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'componentes'} ? 'page' : null">Componentes</a>
+        </li>
+      </ul>
+    </nav>
+
+    <main id="conteudo" class="min-w-0 flex-1 px-4 pb-24 pt-6 md:px-6 md:pb-6">
+      <h1 class="mb-4 text-xl font-semibold text-texto" layout:fragment="titulo-pagina">Financeiro</h1>
+      <div layout:fragment="conteudo"></div>
+    </main>
+  </div>
+
+  <!-- Navegação no celular -->
+  <nav class="fixed inset-x-0 bottom-0 border-t border-borda bg-superficie md:hidden" aria-label="Principal">
+    <ul class="flex">
+      <li class="flex-1">
+        <a th:href="@{/}"
+           class="flex min-h-11 items-center justify-center text-sm"
+           th:classappend="${menuAtivo == 'inicio'} ? 'font-semibold text-destaque' : 'text-texto'">Início</a>
+      </li>
+      <li class="flex-1" th:if="${localAtivo}">
+        <a th:href="@{/dev/componentes}"
+           class="flex min-h-11 items-center justify-center text-sm"
+           th:classappend="${menuAtivo == 'componentes'} ? 'font-semibold text-destaque' : 'text-texto'">Componentes</a>
+      </li>
+    </ul>
+  </nav>
+
+</body>
+</html>

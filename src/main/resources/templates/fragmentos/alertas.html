@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Faixa de alerta: diz o problema e o que fazer. Borda esquerda de 3 px em alerta.
+  Uso: th:replace="~{fragmentos/alertas :: faixa('Pago com fundo de reserva', 'Anexe a ata ou troque a origem.')}"
+-->
+<div th:fragment="faixa(titulo, orientacao)" role="alert"
+     class="border-l-[3px] border-alerta bg-alerta-fundo px-4 py-3">
+  <p class="text-sm font-semibold text-alerta" th:text="${titulo}">Problema</p>
+  <p class="mt-1 text-sm text-texto" th:text="${orientacao}">O que fazer</p>
+</div>
+
+<!--
+  Mensagem de retorno (flash) após uma ação. tom: ok ou erro. Anunciada aos leitores de tela.
+  Uso: th:replace="~{fragmentos/alertas :: mensagem('Despesa salva.', 'ok')}"
+-->
+<div th:fragment="mensagem(texto, tom)" role="status"
+     class="rounded-painel border px-4 py-3 text-sm"
+     th:classappend="${tom == 'erro'} ? 'border-alerta bg-alerta-fundo text-alerta' : 'border-ok bg-ok-fundo text-ok'"
+     th:text="${texto}">Mensagem</div>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Campo de formulário. Rótulo acima do campo; o erro aparece embaixo, ligado ao campo por aria-describedby.
+  Uso: th:replace="~{fragmentos/campos :: campo('nf', 'Número da NF', 'nfNumero', '', null)}"
+-->
+<div th:fragment="campo(id, rotulo, nome, valor, erro)">
+  <label th:for="${id}" class="mb-1 block text-xs text-texto-secundario" th:text="${rotulo}">Rótulo</label>
+  <input type="text"
+         th:id="${id}" th:name="${nome}" th:value="${valor}"
+         class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto focus:outline-2 focus:outline-destaque"
+         th:classappend="${erro != null} ? 'border-alerta'"
+         th:aria-invalid="${erro != null} ? 'true' : null"
+         th:aria-describedby="${erro != null} ? ${id} + '-erro' : null">
+  <p th:if="${erro != null}" th:id="${id} + '-erro'" class="mt-1 text-sm text-alerta" th:text="${erro}">Erro</p>
+</div>
+
+</body>
+</html>

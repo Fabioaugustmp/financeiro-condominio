@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Tabela responsiva. No computador, tabela com linhas de 40 px. No celular, cada linha vira
+  uma lista de pares rótulo/valor. numericas: índices das colunas alinhadas à direita.
+  Uso: th:replace="~{fragmentos/tabela :: tabela(${cabecalhos}, ${linhas}, ${numericas})}"
+-->
+<div th:fragment="tabela(cabecalhos, linhas, numericas)">
+
+  <div class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-borda text-xs text-texto-secundario">
+          <th scope="col" class="h-10 px-3 font-normal text-left"
+              th:each="titulo, st : ${cabecalhos}"
+              th:classappend="${numericas.contains(st.index)} ? 'text-right'"
+              th:text="${titulo}">Coluna</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="h-10 border-b border-borda last:border-b-0" th:each="linha : ${linhas}">
+          <td class="px-3 tabular-nums"
+              th:each="celula, st : ${linha}"
+              th:classappend="${numericas.contains(st.index)} ? 'text-right'"
+              th:text="${celula}">Valor</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ul class="divide-y divide-borda overflow-hidden rounded-painel border border-borda bg-superficie md:hidden">
+    <li class="px-4 py-3" th:each="linha : ${linhas}">
+      <dl class="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+        <th:block th:each="celula, st : ${linha}">
+          <dt class="text-xs text-texto-secundario" th:text="${cabecalhos[st.index]}">Rótulo</dt>
+          <dd class="text-right tabular-nums" th:classappend="${numericas.contains(st.index)} ? 'font-semibold'" th:text="${celula}">Valor</dd>
+        </th:block>
+      </dl>
+    </li>
+  </ul>
+
+</div>
+
+</body>
+</html>

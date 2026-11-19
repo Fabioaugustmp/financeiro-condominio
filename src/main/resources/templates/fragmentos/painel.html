@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Número de painel: rótulo em 12 px, número em 28 px, comparação em 12 px embaixo.
+  Uso: th:replace="~{fragmentos/painel :: numero('Pago no mês', 'R$ 193.074,81', 'R$ 4.120,00 acima do mês anterior')}"
+-->
+<div th:fragment="numero(rotulo, valor, comparacao)" class="rounded-painel border border-borda bg-superficie p-4">
+  <p class="text-xs text-texto-secundario" th:text="${rotulo}">Rótulo</p>
+  <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto" th:text="${valor}">Valor</p>
+  <p class="mt-1 text-xs text-texto-secundario" th:if="${comparacao != null}" th:text="${comparacao}">Comparação</p>
+</div>
+
+</body>
+</html>
