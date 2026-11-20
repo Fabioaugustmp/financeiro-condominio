@@ -84,6 +84,12 @@
              th:classappend="${menuAtivo == 'alcada'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'alcada'} ? 'page' : null">Alçada</a>
         </li>
+        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).EDITAR_CADASTROS)}">
+          <a th:href="@{/cadastros/usuarios}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'usuarios'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'usuarios'} ? 'page' : null">Usuários</a>
+        </li>
         <li th:if="${localAtivo}">
           <a th:href="@{/dev/componentes}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"

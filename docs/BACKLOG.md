@@ -121,7 +121,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Interface `ArmazenamentoArquivos`, implementação local; validação de tipo e tamanho (10 MB; PDF, JPG, PNG, HEIC); SHA-256. Por enquanto o arquivo é servido por `/comprovantes/{id}` (a URL assinada entra no FIN-078).
   - Aceite: testes de upload válido, tipo proibido e arquivo grande.
 
-- [ ] **FIN-019 Cadastro de usuários** · P · depende de: FIN-009
+- [x] **FIN-019 Cadastro de usuários** · P · depende de: FIN-009
   - CRUD de usuários (FINANCEIRO): e-mail, nome, perfil, ativo. Não permite desativar o último FINANCEIRO ativo.
   - Aceite: teste da regra do último FINANCEIRO.
 

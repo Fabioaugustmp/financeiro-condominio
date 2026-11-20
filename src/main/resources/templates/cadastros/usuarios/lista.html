@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Usuários</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Usuários</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+
+  <div class="flex justify-end">
+    <a th:href="@{/cadastros/usuarios/novo}"
+       class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Novo usuário</a>
+  </div>
+
+  <div class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-borda text-xs text-texto-secundario">
+          <th scope="col" class="h-10 px-3 text-left font-normal">Nome</th>
+          <th scope="col" class="h-10 px-3 text-left font-normal">E-mail</th>
+          <th scope="col" class="h-10 px-3 text-left font-normal">Perfil</th>
+          <th scope="col" class="h-10 px-3 text-left font-normal">Situação</th>
+          <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="u : ${usuarios}" class="h-10 border-b border-borda last:border-b-0">
+          <td class="px-3" th:text="${u.nome}">Nome</td>
+          <td class="px-3" th:text="${u.email}">email</td>
+          <td class="px-3" th:text="${u.perfil.rotulo}">Perfil</td>
+          <td class="px-3" th:text="${u.ativo} ? 'Ativo' : 'Inativo'">Ativo</td>
+          <td class="px-3 text-right">
+            <a th:href="@{/cadastros/usuarios/{id}/editar(id=${u.id})}"
+               class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${u.nome}"></th:block></span></a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

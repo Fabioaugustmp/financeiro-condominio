@@ -54,6 +54,18 @@ public class Usuario extends BaseEntity {
     this.nome = novoNome;
   }
 
+  /** Altera os dados. O e-mail volta a ser guardado em minúsculas. */
+  public void alterar(String email, String nome, Perfil perfil, boolean ativo) {
+    this.email = email.trim().toLowerCase(Locale.ROOT);
+    this.nome = nome;
+    this.perfil = perfil;
+    this.ativo = ativo;
+  }
+
+  public void ativar() {
+    this.ativo = true;
+  }
+
   /** Marca o usuário como inativo. A regra do último FINANCEIRO ativo fica no serviço (FIN-019). */
   public void desativar() {
     this.ativo = false;
