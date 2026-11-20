@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Categorias</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Categorias</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <form method="get" th:action="@{/cadastros/categorias}" class="flex items-end gap-2" role="search">
+      <div>
+        <label for="busca" class="mb-1 block text-xs text-texto-secundario">Buscar</label>
+        <input id="busca" name="busca" type="search" th:value="${busca}"
+               class="min-h-11 w-full min-w-48 rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      </div>
+      <button type="submit"
+              class="min-h-11 rounded-campo border border-borda px-4 text-sm text-texto">Buscar</button>
+    </form>
+    <a th:if="${podeEditar}" th:href="@{/cadastros/categorias/nova}"
+       class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Nova categoria</a>
+  </div>
+
+  <p th:if="${#lists.isEmpty(categorias)}"
+     class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+    Nenhuma categoria encontrada.
+  </p>
+
+  <div th:unless="${#lists.isEmpty(categorias)}" class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-borda text-xs text-texto-secundario">
+          <th scope="col" class="h-10 px-3 text-left font-normal">Nome</th>
+          <th scope="col" class="h-10 px-3 text-left font-normal">Grupo</th>
+          <th scope="col" class="h-10 px-3 text-left font-normal">Fundo de reserva</th>
+          <th scope="col" class="h-10 px-3 text-left font-normal">Situação</th>
+          <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="c : ${categorias}" class="h-10 border-b border-borda last:border-b-0">
+          <td class="px-3" th:text="${c.nome}">Nome</td>
+          <td class="px-3" th:text="${c.grupo.rotulo}">Grupo</td>
+          <td class="px-3" th:text="${c.permiteFundoReserva} ? 'Permite' : 'Não permite'">Não permite</td>
+          <td class="px-3" th:text="${c.ativa} ? 'Ativa' : 'Inativa'">Ativa</td>
+          <td class="px-3 text-right">
+            <a th:if="${podeEditar}" th:href="@{/cadastros/categorias/{id}/editar(id=${c.id})}"
+               class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${c.nome}"></th:block></span></a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

@@ -15,4 +15,12 @@ class TratadorDeErros {
     modelo.setStatus(HttpStatus.FORBIDDEN);
     return modelo;
   }
+
+  @ExceptionHandler(RegistroNaoEncontradoException.class)
+  ModelAndView naoEncontrado(RegistroNaoEncontradoException e) {
+    ModelAndView modelo = new ModelAndView("erro/nao-encontrado");
+    modelo.addObject("mensagem", e.getMessage());
+    modelo.setStatus(HttpStatus.NOT_FOUND);
+    return modelo;
+  }
 }

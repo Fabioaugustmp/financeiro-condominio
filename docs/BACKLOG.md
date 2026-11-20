@@ -93,7 +93,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Envers configurado com `REVINFO` estendida (e-mail do usuário, data/hora). Tabelas `_aud` criadas por Flyway. `BaseEntity` com `criadoEm`, `criadoPor`, `atualizadoEm` (Spring Data Auditing).
   - Aceite: teste altera uma entidade auditada e lê duas revisões com autor correto.
 
-- [ ] **FIN-012 Categoria** · P · depende de: FIN-011
+- [x] **FIN-012 Categoria** · P · depende de: FIN-011
   - Entidade, migração, CRUD em Thymeleaf (lista com busca, formulário). Campos e regras da ESPECIFICACAO.
   - Aceite: FINANCEIRO cria e edita; demais perfis só leem; nome duplicado mostra erro no campo.
 

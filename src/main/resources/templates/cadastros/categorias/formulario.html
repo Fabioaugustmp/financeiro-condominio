@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Categoria</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina"><th:block th:text="${id == null} ? 'Nova categoria' : 'Editar categoria'">Categoria</th:block></th:block>
+<div layout:fragment="conteudo" class="flex max-w-xl flex-col gap-4">
+
+  <form method="post"
+        th:action="${id == null} ? @{/cadastros/categorias} : @{/cadastros/categorias/{id}(id=${id})}"
+        th:object="${form}" class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+
+    <div>
+      <label for="nome" class="mb-1 block text-xs text-texto-secundario">Nome</label>
+      <input id="nome" type="text" th:field="*{nome}"
+             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto focus:outline-2 focus:outline-destaque"
+             th:classappend="${#fields.hasErrors('nome')} ? 'border-alerta'"
+             th:aria-invalid="${#fields.hasErrors('nome')} ? 'true' : null"
+             th:aria-describedby="${#fields.hasErrors('nome')} ? 'nome-erro' : null">
+      <p th:if="${#fields.hasErrors('nome')}" id="nome-erro" class="mt-1 text-sm text-alerta"
+         th:errors="*{nome}">Erro</p>
+    </div>
+
+    <div>
+      <label for="grupo" class="mb-1 block text-xs text-texto-secundario">Grupo</label>
+      <select id="grupo" th:field="*{grupo}"
+              class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto"
+              th:classappend="${#fields.hasErrors('grupo')} ? 'border-alerta'">
+        <option value="">Escolha</option>
+        <option th:each="g : ${grupos}" th:value="${g}" th:text="${g.rotulo}">Grupo</option>
+      </select>
+      <p th:if="${#fields.hasErrors('grupo')}" class="mt-1 text-sm text-alerta" th:errors="*{grupo}">Erro</p>
+    </div>
+
+    <label class="flex min-h-11 items-center gap-3 text-sm text-texto">
+      <input type="checkbox" th:field="*{permiteFundoReserva}" class="size-5 accent-destaque">
+      Permite pagar com fundo de reserva
+    </label>
+
+    <label class="flex min-h-11 items-center gap-3 text-sm text-texto">
+      <input type="checkbox" th:field="*{ativa}" class="size-5 accent-destaque">
+      Ativa (aparece nos lançamentos)
+    </label>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="submit"
+              class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Salvar</button>
+      <a th:href="@{/cadastros/categorias}"
+         class="inline-flex min-h-11 items-center justify-center rounded-campo border border-borda px-4 text-sm text-texto">Cancelar</a>
+    </div>
+  </form>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Não encontrado</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Não encontrado</th:block>
+<div layout:fragment="conteudo" class="flex max-w-xl flex-col gap-4">
+  <p class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto" th:text="${mensagem}">Não encontrado.</p>
+  <div>
+    <a th:href="@{/}"
+       class="inline-flex min-h-11 items-center justify-center rounded-campo border border-borda px-4 text-sm font-semibold text-texto">Voltar ao início</a>
+  </div>
+</div>
+</body>
+</html>
