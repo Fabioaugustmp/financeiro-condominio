@@ -97,7 +97,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Entidade, migração, CRUD em Thymeleaf (lista com busca, formulário). Campos e regras da ESPECIFICACAO.
   - Aceite: FINANCEIRO cria e edita; demais perfis só leem; nome duplicado mostra erro no campo.
 
-- [ ] **FIN-013 Validador de CNPJ e CPF** · P · depende de: FIN-001
+- [x] **FIN-013 Validador de CNPJ e CPF** · P · depende de: FIN-001
   - Anotação `@Documento` com verificação de dígitos; normaliza para só dígitos; formata para exibição.
   - Aceite: testes com CNPJ válido (`97458533000153`), inválido, CPF válido e inválido, vazio permitido.
 
