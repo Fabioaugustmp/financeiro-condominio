@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Orçamento</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Orçamento</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block>
+
+  <form method="get" th:action="@{/cadastros/orcamento}" class="flex flex-wrap items-end gap-3">
+    <div>
+      <label for="ano" class="mb-1 block text-xs text-texto-secundario">Ano</label>
+      <input id="ano" type="number" name="ano" th:value="${ano}" class="min-h-11 w-32 rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+    </div>
+    <div>
+      <label for="categoriaId" class="mb-1 block text-xs text-texto-secundario">Categoria</label>
+      <select id="categoriaId" name="categoriaId" class="min-h-11 min-w-56 rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="">Escolha</option>
+        <option th:each="c : ${categorias}" th:value="${c.id}" th:selected="${categoriaId != null and c.id == categoriaId}" th:text="${c.nome}">Categoria</option>
+      </select>
+    </div>
+    <button type="submit" class="min-h-11 rounded-campo border border-borda px-4 text-sm text-texto">Abrir</button>
+  </form>
+
+  <form th:if="${categoriaId != null}" method="post" enctype="multipart/form-data" th:action="@{/cadastros/orcamento}"
+        class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+    <input type="hidden" name="ano" th:value="${ano}">
+    <input type="hidden" name="categoriaId" th:value="${categoriaId}">
+
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div th:each="m : ${#numbers.sequence(1, 12)}">
+        <label th:for="'mes' + ${m}" class="mb-1 block text-xs text-texto-secundario"
+               th:text="${@fmt.nomeMes(m)}">Janeiro</label>
+        <input th:id="'mes' + ${m}" type="text" inputmode="decimal" th:name="'mes' + ${m}"
+               th:value="${valores != null and valores[m] != null} ? ${@fmt.numeroDecimal(valores[m])} : ''"
+               th:disabled="${!podeEditar}"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-right text-base text-texto tabular-nums">
+      </div>
+    </div>
+
+    <div th:if="${podeEditar}" class="flex flex-col gap-3">
+      <div>
+        <label for="ata" class="mb-1 block text-xs text-texto-secundario">Ata do orçamento deste ano (opcional)</label>
+        <input id="ata" type="file" name="ata" accept="application/pdf,image/jpeg,image/png,image/heic" class="min-h-11 text-sm text-texto">
+        <p th:if="${ata != null}" class="mt-1 text-xs text-texto-secundario" th:text="'Ata atual: ' + ${ata.arquivoNome}">Ata</p>
+      </div>
+      <div>
+        <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Salvar meses</button>
+      </div>
+    </div>
+  </form>
+
+</div>
+</body>
+</html>

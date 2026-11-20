@@ -113,7 +113,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Entidade, migração, CRUD com upload do PDF (usa FIN-018). Campos da ESPECIFICACAO. Ficha mostra despesas ligadas, parcelas pagas x totais e próxima parcela (calculados por consulta).
   - Aceite: ficha mostra "22 de 36" para o contrato de monitoramento após a carga das despesas (verificado na fase 2).
 
-- [ ] **FIN-017 Orçamento e alçada** · M · depende de: FIN-012
+- [x] **FIN-017 Orçamento e alçada** · M · depende de: FIN-012
   - Orçamento: ano × categoria × mês, com edição em grade (12 meses por categoria) e anexo da ata. Alçada: linha vigente + histórico; nova alçada cria nova linha.
   - Aceite: único por ano + categoria + mês (erro amigável); alterar alçada preserva a anterior visível no histórico.
 

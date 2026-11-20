@@ -56,6 +56,18 @@ public class Formatadores {
     return momento == null ? "" : DATA_HORA.format(momento.atZoneSameInstant(FUSO));
   }
 
+  /** Nome do mês em português, com inicial maiúscula: 1 vira "Janeiro". */
+  public String nomeMes(int mes) {
+    return java.time.Month.of(mes)
+        .getDisplayName(java.time.format.TextStyle.FULL, PT_BR)
+        .transform(nome -> Character.toUpperCase(nome.charAt(0)) + nome.substring(1));
+  }
+
+  /** Número com duas casas e vírgula decimal, sem R$: 1234.5 vira "1.234,50". */
+  public String numeroDecimal(BigDecimal valor) {
+    return valor == null ? "" : numero(valor.setScale(2, RoundingMode.HALF_EVEN));
+  }
+
   /** CPF ou CNPJ formatado para a tela. Vazio se não houver. */
   public String documento(String documento) {
     return Documentos.formatar(documento);

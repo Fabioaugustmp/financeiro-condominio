@@ -72,6 +72,18 @@
              th:classappend="${menuAtivo == 'contratos'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'contratos'} ? 'page' : null">Contratos</a>
         </li>
+        <li>
+          <a th:href="@{/cadastros/orcamento}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'orcamento'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'orcamento'} ? 'page' : null">Orçamento</a>
+        </li>
+        <li>
+          <a th:href="@{/cadastros/alcada}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'alcada'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'alcada'} ? 'page' : null">Alçada</a>
+        </li>
         <li th:if="${localAtivo}">
           <a th:href="@{/dev/componentes}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"

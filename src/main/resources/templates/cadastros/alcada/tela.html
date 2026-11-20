@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Alçada</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Alçada de aprovação</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-6">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block>
+
+  <section aria-labelledby="vigente" class="grid grid-cols-2 gap-3 md:grid-cols-2">
+    <h2 id="vigente" class="col-span-2 text-base font-semibold">Vigente</h2>
+    <th:block th:if="${vigente != null}">
+      <th:block th:replace="~{fragmentos/painel :: numero('Aprovação de uma pessoa até', ${@fmt.dinheiro(vigente.limiteUmaAprovacao)}, ${'Vigente desde ' + @fmt.data(vigente.vigenteDesde)})}"></th:block>
+      <th:block th:replace="~{fragmentos/painel :: numero('Acima disso exige assembleia', ${@fmt.dinheiro(vigente.limiteAssembleia)}, null)}"></th:block>
+    </th:block>
+    <p th:if="${vigente == null}" class="col-span-2 rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+      Nenhuma alçada cadastrada ainda.
+    </p>
+  </section>
+
+  <section aria-labelledby="historico" th:unless="${#lists.isEmpty(historico)}">
+    <h2 id="historico" class="mb-2 text-base font-semibold">Histórico</h2>
+    <div class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-borda text-xs text-texto-secundario">
+            <th scope="col" class="h-10 px-3 text-left font-normal">Vigente desde</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Uma aprovação</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Assembleia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="a : ${historico}" class="h-10 border-b border-borda last:border-b-0">
+            <td class="px-3" th:text="${@fmt.data(a.vigenteDesde)}">01/01/2026</td>
+            <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(a.limiteUmaAprovacao)}">R$ 0,00</td>
+            <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(a.limiteAssembleia)}">R$ 0,00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <form th:if="${podeEditar}" method="post" enctype="multipart/form-data" th:action="@{/cadastros/alcada}"
+        class="flex max-w-xl flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+    <h2 class="text-base font-semibold">Nova alçada</h2>
+    <p class="text-sm text-texto-secundario">A alçada atual continua no histórico. A nova vale a partir da data escolhida.</p>
+    <div>
+      <label for="limiteUmaAprovacao" class="mb-1 block text-xs text-texto-secundario">Limite para uma aprovação (R$)</label>
+      <input id="limiteUmaAprovacao" name="limiteUmaAprovacao" type="text" inputmode="decimal" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+    </div>
+    <div>
+      <label for="limiteAssembleia" class="mb-1 block text-xs text-texto-secundario">Limite que exige assembleia (R$)</label>
+      <input id="limiteAssembleia" name="limiteAssembleia" type="text" inputmode="decimal" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+    </div>
+    <div>
+      <label for="vigenteDesde" class="mb-1 block text-xs text-texto-secundario">Vigente desde</label>
+      <input id="vigenteDesde" name="vigenteDesde" type="date" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+    </div>
+    <div>
+      <label for="ata" class="mb-1 block text-xs text-texto-secundario">Ata da assembleia (opcional)</label>
+      <input id="ata" name="ata" type="file" accept="application/pdf,image/jpeg,image/png,image/heic" class="min-h-11 text-sm text-texto">
+    </div>
+    <div>
+      <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Registrar nova alçada</button>
+    </div>
+  </form>
+
+</div>
+</body>
+</html>
