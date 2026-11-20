@@ -101,7 +101,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Anotação `@Documento` com verificação de dígitos; normaliza para só dígitos; formata para exibição.
   - Aceite: testes com CNPJ válido (`97458533000153`), inválido, CPF válido e inválido, vazio permitido.
 
-- [ ] **FIN-014 Fornecedor** · M · depende de: FIN-012, FIN-013
+- [x] **FIN-014 Fornecedor** · M · depende de: FIN-012, FIN-013
   - Entidade, migração, CRUD. Situação PENDENTE/ATIVO/INATIVO. LANCADOR cria (sempre PENDENTE); FINANCEIRO ativa e edita. Campo `grafias_antigas` só leitura. Lista com filtro "sem CNPJ/CPF".
   - Aceite: testes de permissão; filtro "sem documento" mostra os pendentes de documento.
 

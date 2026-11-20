@@ -56,6 +56,16 @@ public class Formatadores {
     return momento == null ? "" : DATA_HORA.format(momento.atZoneSameInstant(FUSO));
   }
 
+  /** CPF ou CNPJ formatado para a tela. Vazio se não houver. */
+  public String documento(String documento) {
+    return Documentos.formatar(documento);
+  }
+
+  /** CPF mascarado para listas ({@code ***.456.789-**}). */
+  public String cpfMascarado(String documento) {
+    return Documentos.mascararCpf(documento);
+  }
+
   private static String numero(BigDecimal valorAbsoluto) {
     DecimalFormatSymbols simbolos = DecimalFormatSymbols.getInstance(PT_BR);
     // DecimalFormat não é thread-safe: um por chamada.
