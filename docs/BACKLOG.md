@@ -117,7 +117,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Orçamento: ano × categoria × mês, com edição em grade (12 meses por categoria) e anexo da ata. Alçada: linha vigente + histórico; nova alçada cria nova linha.
   - Aceite: único por ano + categoria + mês (erro amigável); alterar alçada preserva a anterior visível no histórico.
 
-- [ ] **FIN-018 Armazenamento de arquivos** · M · depende de: FIN-001
+- [x] **FIN-018 Armazenamento de arquivos** · M · depende de: FIN-001
   - Interface `ArmazenamentoArquivos`, implementação local; validação de tipo e tamanho (10 MB; PDF, JPG, PNG, HEIC); SHA-256. Por enquanto o arquivo é servido por `/comprovantes/{id}` (a URL assinada entra no FIN-078).
   - Aceite: testes de upload válido, tipo proibido e arquivo grande.
 
