@@ -89,7 +89,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico CADASTROS
 
-- [ ] **FIN-011 Auditoria Envers** · P · depende de: FIN-008
+- [x] **FIN-011 Auditoria Envers** · P · depende de: FIN-008
   - Envers configurado com `REVINFO` estendida (e-mail do usuário, data/hora). Tabelas `_aud` criadas por Flyway. `BaseEntity` com `criadoEm`, `criadoPor`, `atualizadoEm` (Spring Data Auditing).
   - Aceite: teste altera uma entidade auditada e lê duas revisões com autor correto.
 

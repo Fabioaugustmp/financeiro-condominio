@@ -1,5 +1,6 @@
 package br.com.condominio.financeiro.usuario;
 
+import br.com.condominio.financeiro.comum.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,12 +10,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
-import java.time.OffsetDateTime;
 import java.util.Locale;
+import org.hibernate.envers.Audited;
 
 @Entity
 @Table(name = "usuario")
-public class Usuario {
+@Audited
+public class Usuario extends BaseEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "usuario_seq")
@@ -34,10 +36,6 @@ public class Usuario {
   @Column(nullable = false)
   private boolean ativo;
 
-  /** Preenchido pelo banco (DEFAULT now()); só leitura pelo JPA. */
-  @Column(name = "criado_em", insertable = false, updatable = false)
-  private OffsetDateTime criadoEm;
-
   protected Usuario() {
     // exigido pelo JPA
   }
@@ -50,6 +48,10 @@ public class Usuario {
     usuario.perfil = perfil;
     usuario.ativo = true;
     return usuario;
+  }
+
+  public void alterarNome(String novoNome) {
+    this.nome = novoNome;
   }
 
   /** Marca o usuário como inativo. A regra do último FINANCEIRO ativo fica no serviço (FIN-019). */
@@ -75,9 +77,5 @@ public class Usuario {
 
   public boolean isAtivo() {
     return ativo;
-  }
-
-  public OffsetDateTime getCriadoEm() {
-    return criadoEm;
   }
 }
