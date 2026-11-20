@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Contratos</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Contratos</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+
+  <div class="flex justify-end">
+    <a th:if="${podeEditar}" th:href="@{/cadastros/contratos/novo}"
+       class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Novo contrato</a>
+  </div>
+
+  <p th:if="${#lists.isEmpty(contratos)}" class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+    Nenhum contrato cadastrado.
+  </p>
+
+  <div th:unless="${#lists.isEmpty(contratos)}" class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="border-b border-borda text-xs text-texto-secundario">
+          <th scope="col" class="h-10 px-3 text-left font-normal">Objeto</th>
+          <th scope="col" class="h-10 px-3 text-left font-normal">Fornecedor</th>
+          <th scope="col" class="h-10 px-3 text-right font-normal">Valor mensal</th>
+          <th scope="col" class="h-10 px-3 text-left font-normal">Situação</th>
+          <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="c : ${contratos}" class="h-10 border-b border-borda last:border-b-0">
+          <td class="px-3" th:text="${c.objeto}">Objeto</td>
+          <td class="px-3" th:text="${c.fornecedor.nome}">Fornecedor</td>
+          <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(c.valorMensalReferencia)}">R$ 0,00</td>
+          <td class="px-3" th:text="${c.situacao.rotulo}">Vigente</td>
+          <td class="px-3 text-right">
+            <a th:if="${podeEditar}" th:href="@{/cadastros/contratos/{id}/editar(id=${c.id})}"
+               class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${c.objeto}"></th:block></span></a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

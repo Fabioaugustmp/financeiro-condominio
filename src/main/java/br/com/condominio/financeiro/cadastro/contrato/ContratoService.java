@@ -1,0 +1,124 @@
+package br.com.condominio.financeiro.cadastro.contrato;
+
+import br.com.condominio.financeiro.armazenamento.ArmazenamentoArquivos;
+import br.com.condominio.financeiro.armazenamento.ArquivoArmazenado;
+import br.com.condominio.financeiro.armazenamento.ArquivoInvalidoException;
+import br.com.condominio.financeiro.cadastro.categoria.Categoria;
+import br.com.condominio.financeiro.cadastro.categoria.CategoriaRepository;
+import br.com.condominio.financeiro.cadastro.fornecedor.Fornecedor;
+import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
+import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.usuario.Acao;
+import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/** Cadastro de contratos. Leitura para todos; edição só para o FINANCEIRO. */
+@Service
+public class ContratoService {
+
+  private static final String PDF = "application/pdf";
+
+  private final ContratoRepository contratos;
+  private final FornecedorRepository fornecedores;
+  private final CategoriaRepository categorias;
+  private final ArmazenamentoArquivos armazenamento;
+  private final VerificadorPerfil verificador;
+
+  public ContratoService(
+      ContratoRepository contratos,
+      FornecedorRepository fornecedores,
+      CategoriaRepository categorias,
+      ArmazenamentoArquivos armazenamento,
+      VerificadorPerfil verificador) {
+    this.contratos = contratos;
+    this.fornecedores = fornecedores;
+    this.categorias = categorias;
+    this.armazenamento = armazenamento;
+    this.verificador = verificador;
+  }
+
+  @Transactional(readOnly = true)
+  public List<Contrato> listar() {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    return contratos.findAllByOrderByObjetoAsc();
+  }
+
+  @Transactional(readOnly = true)
+  public Contrato buscar(Long id) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    return contratos
+        .findById(id)
+        .orElseThrow(() -> new RegistroNaoEncontradoException("Contrato não encontrado."));
+  }
+
+  @Transactional
+  public Contrato criar(ContratoDados dados) {
+    verificador.exigirAcao(Acao.EDITAR_CADASTROS);
+    Fornecedor fornecedor = fornecedor(dados);
+    Categoria categoria = categoria(dados);
+    validarRegras(dados);
+    if (dados.pdf() == null
+        || dados.pdf().conteudo() == null
+        || dados.pdf().conteudo().length == 0) {
+      throw new CampoInvalidoException("arquivo", "Anexe o PDF do contrato.");
+    }
+    Contrato contrato = Contrato.novo(dados, fornecedor, categoria);
+    anexar(contrato, dados);
+    return contratos.save(contrato);
+  }
+
+  @Transactional
+  public Contrato alterar(Long id, ContratoDados dados) {
+    verificador.exigirAcao(Acao.EDITAR_CADASTROS);
+    Contrato contrato = buscar(id);
+    Fornecedor fornecedor = fornecedor(dados);
+    Categoria categoria = categoria(dados);
+    validarRegras(dados);
+    contrato.alterar(dados, fornecedor, categoria);
+    anexar(contrato, dados);
+    return contrato;
+  }
+
+  private void anexar(Contrato contrato, ContratoDados dados) {
+    if (dados.pdf() == null
+        || dados.pdf().conteudo() == null
+        || dados.pdf().conteudo().length == 0) {
+      return;
+    }
+    ArquivoArmazenado guardado;
+    try {
+      guardado = armazenamento.salvar(dados.pdf());
+    } catch (ArquivoInvalidoException e) {
+      throw new CampoInvalidoException("arquivo", e.getMessage());
+    }
+    if (!PDF.equals(guardado.tipo())) {
+      throw new CampoInvalidoException("arquivo", "O contrato precisa ser um arquivo PDF.");
+    }
+    contrato.anexarPdf(guardado.chave(), guardado.nomeOriginal());
+  }
+
+  private void validarRegras(ContratoDados dados) {
+    if (dados.fim() != null && dados.inicio() != null && dados.fim().isBefore(dados.inicio())) {
+      throw new CampoInvalidoException("fim", "A data final não pode ser antes da data inicial.");
+    }
+    if (dados.parcelasTotais() != null && dados.parcelasTotais() < 1) {
+      throw new CampoInvalidoException(
+          "parcelasTotais", "O total de parcelas deve ser pelo menos 1.");
+    }
+  }
+
+  private Fornecedor fornecedor(ContratoDados dados) {
+    return fornecedores
+        .findById(dados.fornecedorId())
+        .orElseThrow(() -> new CampoInvalidoException("fornecedorId", "Escolha um fornecedor."));
+  }
+
+  private Categoria categoria(ContratoDados dados) {
+    return categorias
+        .findById(dados.categoriaId())
+        .orElseThrow(() -> new CampoInvalidoException("categoriaId", "Escolha uma categoria."));
+  }
+}

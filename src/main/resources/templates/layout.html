@@ -66,6 +66,12 @@
              th:classappend="${menuAtivo == 'contas'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'contas'} ? 'page' : null">Contas</a>
         </li>
+        <li>
+          <a th:href="@{/cadastros/contratos}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'contratos'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'contratos'} ? 'page' : null">Contratos</a>
+        </li>
         <li th:if="${localAtivo}">
           <a th:href="@{/dev/componentes}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"

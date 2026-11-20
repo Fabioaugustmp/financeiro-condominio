@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Contrato</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina"><th:block th:text="${id == null} ? 'Novo contrato' : 'Editar contrato'">Contrato</th:block></th:block>
+<div layout:fragment="conteudo" class="flex max-w-xl flex-col gap-4">
+
+  <form method="post" enctype="multipart/form-data"
+        th:action="${id == null} ? @{/cadastros/contratos} : @{/cadastros/contratos/{id}(id=${id})}"
+        th:object="${form}" class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+
+    <div>
+      <label for="fornecedorId" class="mb-1 block text-xs text-texto-secundario">Fornecedor</label>
+      <select id="fornecedorId" th:field="*{fornecedorId}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="">Escolha</option>
+        <option th:each="f : ${fornecedores}" th:value="${f.id}" th:text="${f.nome}">Fornecedor</option>
+      </select>
+      <p th:if="${#fields.hasErrors('fornecedorId')}" class="mt-1 text-sm text-alerta" th:errors="*{fornecedorId}">Erro</p>
+    </div>
+
+    <div>
+      <label for="categoriaId" class="mb-1 block text-xs text-texto-secundario">Categoria</label>
+      <select id="categoriaId" th:field="*{categoriaId}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="">Escolha</option>
+        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}">Categoria</option>
+      </select>
+      <p th:if="${#fields.hasErrors('categoriaId')}" class="mt-1 text-sm text-alerta" th:errors="*{categoriaId}">Erro</p>
+    </div>
+
+    <div>
+      <label for="objeto" class="mb-1 block text-xs text-texto-secundario">Objeto</label>
+      <input id="objeto" type="text" th:field="*{objeto}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto"
+             th:classappend="${#fields.hasErrors('objeto')} ? 'border-alerta'">
+      <p th:if="${#fields.hasErrors('objeto')}" class="mt-1 text-sm text-alerta" th:errors="*{objeto}">Erro</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="valorMensalReferencia" class="mb-1 block text-xs text-texto-secundario">Valor mensal de referência (R$)</label>
+        <input id="valorMensalReferencia" type="text" inputmode="decimal" th:field="*{valorMensalReferencia}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
+        <p th:if="${#fields.hasErrors('valorMensalReferencia')}" class="mt-1 text-sm text-alerta" th:errors="*{valorMensalReferencia}">Erro</p>
+      </div>
+      <div>
+        <label for="parcelasTotais" class="mb-1 block text-xs text-texto-secundario">Total de parcelas (opcional)</label>
+        <input id="parcelasTotais" type="number" min="1" th:field="*{parcelasTotais}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <p th:if="${#fields.hasErrors('parcelasTotais')}" class="mt-1 text-sm text-alerta" th:errors="*{parcelasTotais}">Erro</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="inicio" class="mb-1 block text-xs text-texto-secundario">Início</label>
+        <input id="inicio" type="date" th:field="*{inicio}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <p th:if="${#fields.hasErrors('inicio')}" class="mt-1 text-sm text-alerta" th:errors="*{inicio}">Erro</p>
+      </div>
+      <div>
+        <label for="fim" class="mb-1 block text-xs text-texto-secundario">Fim (opcional)</label>
+        <input id="fim" type="date" th:field="*{fim}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto"
+               th:classappend="${#fields.hasErrors('fim')} ? 'border-alerta'">
+        <p th:if="${#fields.hasErrors('fim')}" class="mt-1 text-sm text-alerta" th:errors="*{fim}">Erro</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="indiceReajuste" class="mb-1 block text-xs text-texto-secundario">Índice de reajuste</label>
+        <input id="indiceReajuste" type="text" th:field="*{indiceReajuste}" placeholder="IPCA, IGP-M, dissídio…" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      </div>
+      <div>
+        <label for="dataBaseReajuste" class="mb-1 block text-xs text-texto-secundario">Data-base do reajuste</label>
+        <input id="dataBaseReajuste" type="date" th:field="*{dataBaseReajuste}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      </div>
+    </div>
+
+    <label class="flex min-h-11 items-center gap-3 text-sm text-texto">
+      <input type="checkbox" th:field="*{pagamentoEmPartes}" class="size-5 accent-destaque">
+      O mesmo mês é pago em mais de um boleto
+    </label>
+
+    <div>
+      <label for="pdf" class="mb-1 block text-xs text-texto-secundario">PDF do contrato</label>
+      <input id="pdf" type="file" name="pdf" accept="application/pdf,.pdf" class="min-h-11 w-full text-sm text-texto">
+      <p th:if="${#fields.hasErrors('pdf')}" class="mt-1 text-sm text-alerta" th:errors="*{pdf}">Erro</p>
+    </div>
+
+    <div>
+      <label for="situacao" class="mb-1 block text-xs text-texto-secundario">Situação</label>
+      <select id="situacao" th:field="*{situacao}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s.rotulo}">Vigente</option>
+      </select>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="submit"
+              class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Salvar</button>
+      <a th:href="@{/cadastros/contratos}"
+         class="inline-flex min-h-11 items-center justify-center rounded-campo border border-borda px-4 text-sm text-texto">Cancelar</a>
+    </div>
+  </form>
+
+</div>
+</body>
+</html>
