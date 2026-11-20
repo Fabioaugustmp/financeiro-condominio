@@ -60,6 +60,12 @@
              th:classappend="${menuAtivo == 'fornecedores'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'fornecedores'} ? 'page' : null">Fornecedores</a>
         </li>
+        <li>
+          <a th:href="@{/cadastros/contas}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'contas'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'contas'} ? 'page' : null">Contas</a>
+        </li>
         <li th:if="${localAtivo}">
           <a th:href="@{/dev/componentes}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"

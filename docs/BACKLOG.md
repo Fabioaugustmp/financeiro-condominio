@@ -105,7 +105,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Entidade, migração, CRUD. Situação PENDENTE/ATIVO/INATIVO. LANCADOR cria (sempre PENDENTE); FINANCEIRO ativa e edita. Campo `grafias_antigas` só leitura. Lista com filtro "sem CNPJ/CPF".
   - Aceite: testes de permissão; filtro "sem documento" mostra os pendentes de documento.
 
-- [ ] **FIN-015 Conta** · P · depende de: FIN-011
+- [x] **FIN-015 Conta** · P · depende de: FIN-011
   - Entidade, migração, CRUD (FINANCEIRO). Tipos CORRENTE, APLICACAO_FUNDO_RESERVA, CARTEIRA_DIGITAL; saldo inicial e data.
   - Aceite: CRUD funcional; só FINANCEIRO edita.
 

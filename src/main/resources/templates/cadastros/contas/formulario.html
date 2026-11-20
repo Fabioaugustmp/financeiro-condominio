@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Conta</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina"><th:block th:text="${id == null} ? 'Nova conta' : 'Editar conta'">Conta</th:block></th:block>
+<div layout:fragment="conteudo" class="flex max-w-xl flex-col gap-4">
+
+  <form method="post"
+        th:action="${id == null} ? @{/cadastros/contas} : @{/cadastros/contas/{id}(id=${id})}"
+        th:object="${form}" class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+
+    <div>
+      <label for="nome" class="mb-1 block text-xs text-texto-secundario">Nome</label>
+      <input id="nome" type="text" th:field="*{nome}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto focus:outline-2 focus:outline-destaque"
+             th:classappend="${#fields.hasErrors('nome')} ? 'border-alerta'">
+      <p th:if="${#fields.hasErrors('nome')}" class="mt-1 text-sm text-alerta" th:errors="*{nome}">Erro</p>
+    </div>
+
+    <div>
+      <label for="tipo" class="mb-1 block text-xs text-texto-secundario">Tipo</label>
+      <select id="tipo" th:field="*{tipo}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="">Escolha</option>
+        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.rotulo}">Tipo</option>
+      </select>
+      <p th:if="${#fields.hasErrors('tipo')}" class="mt-1 text-sm text-alerta" th:errors="*{tipo}">Erro</p>
+    </div>
+
+    <div>
+      <label for="banco" class="mb-1 block text-xs text-texto-secundario">Banco</label>
+      <input id="banco" type="text" th:field="*{banco}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="agencia" class="mb-1 block text-xs text-texto-secundario">Agência</label>
+        <input id="agencia" type="text" th:field="*{agencia}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      </div>
+      <div>
+        <label for="numero" class="mb-1 block text-xs text-texto-secundario">Número da conta</label>
+        <input id="numero" type="text" th:field="*{numero}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="saldoInicial" class="mb-1 block text-xs text-texto-secundario">Saldo inicial (R$)</label>
+        <input id="saldoInicial" type="text" inputmode="decimal" th:field="*{saldoInicial}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums"
+               th:classappend="${#fields.hasErrors('saldoInicial')} ? 'border-alerta'">
+        <p th:if="${#fields.hasErrors('saldoInicial')}" class="mt-1 text-sm text-alerta" th:errors="*{saldoInicial}">Erro</p>
+      </div>
+      <div>
+        <label for="dataSaldoInicial" class="mb-1 block text-xs text-texto-secundario">Data do saldo</label>
+        <input id="dataSaldoInicial" type="date" th:field="*{dataSaldoInicial}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <p th:if="${#fields.hasErrors('dataSaldoInicial')}" class="mt-1 text-sm text-alerta" th:errors="*{dataSaldoInicial}">Erro</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="submit"
+              class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Salvar</button>
+      <a th:href="@{/cadastros/contas}"
+         class="inline-flex min-h-11 items-center justify-center rounded-campo border border-borda px-4 text-sm text-texto">Cancelar</a>
+    </div>
+  </form>
+
+</div>
+</body>
+</html>
