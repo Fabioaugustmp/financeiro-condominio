@@ -40,13 +40,12 @@ public class Contrato extends BaseEntity {
   @Column(nullable = false, length = 200)
   private String objeto;
 
-  @Column(name = "valor_mensal_referencia", nullable = false, precision = 14, scale = 2)
+  @Column(name = "valor_mensal_referencia", precision = 14, scale = 2)
   private BigDecimal valorMensalReferencia;
 
   @Column(name = "parcelas_totais")
   private Integer parcelasTotais;
 
-  @Column(nullable = false)
   private LocalDate inicio;
 
   private LocalDate fim;
@@ -89,7 +88,10 @@ public class Contrato extends BaseEntity {
     this.fornecedor = fornecedor;
     this.categoria = categoria;
     this.objeto = dados.objeto().trim();
-    this.valorMensalReferencia = dados.valorMensalReferencia().setScale(2, RoundingMode.HALF_EVEN);
+    this.valorMensalReferencia =
+        dados.valorMensalReferencia() == null
+            ? null
+            : dados.valorMensalReferencia().setScale(2, RoundingMode.HALF_EVEN);
     this.parcelasTotais = dados.parcelasTotais();
     this.inicio = dados.inicio();
     this.fim = dados.fim();

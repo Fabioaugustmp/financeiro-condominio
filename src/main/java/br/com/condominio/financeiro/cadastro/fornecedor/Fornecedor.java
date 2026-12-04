@@ -73,6 +73,11 @@ public class Fornecedor extends BaseEntity {
     this.situacao = situacao;
   }
 
+  /** Só a carga inicial grava as grafias da planilha anterior. Depois disso, é só leitura. */
+  public void registrarGrafiasAntigas(String grafias) {
+    this.grafiasAntigas = grafias == null || grafias.isBlank() ? null : grafias.trim();
+  }
+
   public Long getId() {
     return id;
   }

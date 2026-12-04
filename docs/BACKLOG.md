@@ -131,7 +131,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Utilitário de leitura dos CSVs de `dados/` (UTF-8, cabeçalho, aspas). Perfil `carga` que roda os importadores e encerra a aplicação com resumo no log.
   - Aceite: teste lendo `categorias.csv` com 29 linhas.
 
-- [ ] **FIN-021 Importar categorias, fornecedores, contratos, alçadas e contas** · M · depende de: FIN-012 a FIN-017, FIN-020
+- [x] **FIN-021 Importar categorias, fornecedores, contratos, alçadas e contas** · M · depende de: FIN-012 a FIN-017, FIN-020
   - Importação idempotente (chave natural: nome da categoria, nome do fornecedor, fornecedor + objeto do contrato). Contas iniciais: Sicoob conta corrente, aplicação do fundo de reserva (RDC Sicoob), conta Mercado Pago do condomínio.
   - Aceite: cria 29 categorias, 52 fornecedores, 10 contratos, 1 alçada vigente, 3 contas; rodar duas vezes não duplica.
 
