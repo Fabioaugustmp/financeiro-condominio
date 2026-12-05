@@ -30,4 +30,8 @@ public abstract class IntegracaoTest {
   static {
     POSTGRES.start();
   }
+
+  public static PostgreSQLContainer postgres() {
+    return POSTGRES;
+  }
 }

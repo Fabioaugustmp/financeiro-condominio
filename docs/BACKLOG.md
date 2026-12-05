@@ -127,7 +127,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico CARGA
 
-- [ ] **FIN-020 Leitor de CSV e perfil `carga`** · P · depende de: FIN-001
+- [x] **FIN-020 Leitor de CSV e perfil `carga`** · P · depende de: FIN-001
   - Utilitário de leitura dos CSVs de `dados/` (UTF-8, cabeçalho, aspas). Perfil `carga` que roda os importadores e encerra a aplicação com resumo no log.
   - Aceite: teste lendo `categorias.csv` com 29 linhas.
 
