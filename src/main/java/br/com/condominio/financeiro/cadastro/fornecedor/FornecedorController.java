@@ -71,6 +71,16 @@ class FornecedorController {
     return "redirect:/cadastros/fornecedores";
   }
 
+  @GetMapping("/{id}/historico")
+  String historico(@PathVariable Long id, Model modelo) {
+    Fornecedor fornecedor = servico.buscar(id);
+    modelo.addAttribute("fornecedor", fornecedor);
+    modelo.addAttribute("historico", servico.historico(id));
+    modelo.addAttribute("podeEditar", verificador.pode(Acao.EDITAR_CADASTROS));
+    modelo.addAttribute("menuAtivo", "fornecedores");
+    return "cadastros/fornecedores/historico";
+  }
+
   @GetMapping("/{id}/editar")
   String editar(@PathVariable Long id, Model modelo) {
     Fornecedor fornecedor = servico.buscar(id);
@@ -101,6 +111,7 @@ class FornecedorController {
   private String formulario(Model modelo, Long id, Fornecedor fornecedor) {
     modelo.addAttribute("id", id);
     modelo.addAttribute("fornecedor", fornecedor);
+    modelo.addAttribute("historico", id == null ? java.util.List.of() : servico.historico(id));
     modelo.addAttribute("tipos", TipoFornecedor.values());
     modelo.addAttribute("situacoes", SituacaoFornecedor.values());
     modelo.addAttribute("categorias", categorias.findAllByOrderByNomeAsc());

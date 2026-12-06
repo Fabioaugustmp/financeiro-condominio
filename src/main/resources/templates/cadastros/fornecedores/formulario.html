@@ -6,11 +6,11 @@
 </head>
 <body>
 <th:block layout:fragment="titulo-pagina"><th:block th:text="${id == null} ? 'Novo fornecedor' : 'Editar fornecedor'">Fornecedor</th:block></th:block>
-<div layout:fragment="conteudo" class="flex max-w-xl flex-col gap-4">
+<div layout:fragment="conteudo" class="flex flex-col gap-6">
 
   <form method="post"
         th:action="${id == null} ? @{/cadastros/fornecedores} : @{/cadastros/fornecedores/{id}(id=${id})}"
-        th:object="${form}" class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+        th:object="${form}" class="flex max-w-xl flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
 
     <div>
       <label for="nome" class="mb-1 block text-xs text-texto-secundario">Nome</label>
@@ -72,6 +72,11 @@
          class="inline-flex min-h-11 items-center justify-center rounded-campo border border-borda px-4 text-sm text-texto">Cancelar</a>
     </div>
   </form>
+
+  <section th:if="${id != null}" class="flex flex-col gap-2">
+    <h2 class="text-base font-semibold text-texto">Histórico de alterações</h2>
+    <div th:replace="~{cadastros/fornecedores/historico :: tabela(${historico})}"></div>
+  </section>
 
 </div>
 </body>

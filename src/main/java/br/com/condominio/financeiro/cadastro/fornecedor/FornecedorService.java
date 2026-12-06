@@ -4,7 +4,9 @@ import br.com.condominio.financeiro.cadastro.categoria.Categoria;
 import br.com.condominio.financeiro.cadastro.categoria.CategoriaRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.Documentos;
+import br.com.condominio.financeiro.comum.HistoricoEnvers;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.comum.RevisaoEntidade;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
 import java.util.List;
@@ -21,14 +23,17 @@ public class FornecedorService {
   private final FornecedorRepository fornecedores;
   private final CategoriaRepository categorias;
   private final VerificadorPerfil verificador;
+  private final HistoricoEnvers historicoEnvers;
 
   public FornecedorService(
       FornecedorRepository fornecedores,
       CategoriaRepository categorias,
-      VerificadorPerfil verificador) {
+      VerificadorPerfil verificador,
+      HistoricoEnvers historicoEnvers) {
     this.fornecedores = fornecedores;
     this.categorias = categorias;
     this.verificador = verificador;
+    this.historicoEnvers = historicoEnvers;
   }
 
   @Transactional(readOnly = true)
@@ -52,6 +57,31 @@ public class FornecedorService {
     return fornecedores
         .findById(id)
         .orElseThrow(() -> new RegistroNaoEncontradoException("Fornecedor não encontrado."));
+  }
+
+  /** Histórico de revisões do Envers, da mais recente para a mais antiga. */
+  @Transactional(readOnly = true)
+  public List<HistoricoFornecedor> historico(Long id) {
+    buscar(id);
+    return historicoEnvers.listar(Fornecedor.class, id).stream()
+        .map(FornecedorService::paraHistorico)
+        .toList();
+  }
+
+  private static HistoricoFornecedor paraHistorico(RevisaoEntidade<Fornecedor> rev) {
+    Fornecedor f = rev.estado();
+    String categoria = f.getCategoriaPadrao() == null ? null : f.getCategoriaPadrao().getNome();
+    return new HistoricoFornecedor(
+        rev.numero(),
+        rev.momento(),
+        rev.autor(),
+        rev.acao(),
+        f.getNome(),
+        f.getDocumento(),
+        f.getTipo(),
+        categoria,
+        f.getChavePix(),
+        f.getSituacao());
   }
 
   /** Quem lança propõe (PENDENTE); o FINANCEIRO cadastra já com a situação escolhida. */
