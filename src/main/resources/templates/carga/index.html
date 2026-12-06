@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Carga inicial</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Carga inicial</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+
+  <section class="rounded-painel border border-borda bg-superficie p-4">
+    <p class="text-sm text-texto">
+      Importa os cadastros iniciais a partir dos arquivos CSV da pasta <code class="text-xs">dados/</code>
+      (categorias, fornecedores, contratos, alçadas e contas). Registros já cadastrados são ignorados sem duplicação.
+    </p>
+    <p class="mt-2 text-xs text-texto-secundario">
+      Ordem de execução: <span th:text="${#strings.listJoin(importadores, ', ')}">categorias, fornecedores</span>.
+    </p>
+    <form method="post" th:action="@{/admin/carga}" class="mt-4">
+      <button type="submit"
+              class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
+        Executar carga
+      </button>
+    </form>
+  </section>
+
+  <th:block th:if="${resultado != null}">
+    <th:block th:if="${!resultado.temErros()}"
+              th:replace="~{fragmentos/alertas :: mensagem('Carga concluída sem erros.', 'ok')}"></th:block>
+    <th:block th:if="${resultado.temErros()}"
+              th:replace="~{fragmentos/alertas :: mensagem('Carga concluída com ocorrências. Confira os erros por linha abaixo.', 'erro')}"></th:block>
+
+    <div class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-borda text-xs text-texto-secundario">
+            <th scope="col" class="h-10 px-3 text-left font-normal">Importador</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Criados</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Ignorados</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Erros</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="item : ${resultado.itens}" class="h-10 border-b border-borda"
+              th:classappend="${item.temErros()} ? 'bg-alerta-fundo'">
+            <td class="px-3 font-semibold" th:text="${item.nome}">categorias</td>
+            <td class="px-3 text-right tabular-nums" th:text="${item.criados}">0</td>
+            <td class="px-3 text-right tabular-nums" th:text="${item.ignorados}">0</td>
+            <td class="px-3 text-right tabular-nums"
+                th:classappend="${item.temErros()} ? 'font-semibold text-alerta'"
+                th:text="${#lists.size(item.erros)}">0</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="h-10 border-t border-borda font-semibold">
+            <td class="px-3">Total</td>
+            <td class="px-3 text-right tabular-nums" th:text="${resultado.totalCriados()}">0</td>
+            <td class="px-3 text-right tabular-nums" th:text="${resultado.totalIgnorados()}">0</td>
+            <td class="px-3 text-right tabular-nums"
+                th:classappend="${resultado.temErros()} ? 'text-alerta'"
+                th:text="${resultado.totalErros()}">0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <section th:if="${resultado.temErros()}" class="flex flex-col gap-3 rounded-painel border border-borda bg-superficie p-4">
+      <h2 class="text-sm font-semibold text-texto">Erros por linha</h2>
+      <div th:each="item : ${resultado.itens}" th:if="${item.temErros()}"
+           class="border-l-[3px] border-alerta bg-alerta-fundo px-4 py-3">
+        <p class="text-sm font-semibold text-alerta" th:text="${item.nome}">fornecedores</p>
+        <ul class="mt-1 flex flex-col gap-1 text-sm text-texto">
+          <li th:each="erro : ${item.erros}" th:text="${erro}">Erro na linha</li>
+        </ul>
+      </div>
+    </section>
+  </th:block>
+
+</div>
+</body>
+</html>

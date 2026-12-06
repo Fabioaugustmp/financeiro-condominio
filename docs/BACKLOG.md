@@ -135,7 +135,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Importação idempotente (chave natural: nome da categoria, nome do fornecedor, fornecedor + objeto do contrato). Contas iniciais: Sicoob conta corrente, aplicação do fundo de reserva (RDC Sicoob), conta Mercado Pago do condomínio.
   - Aceite: cria 29 categorias, 52 fornecedores, 10 contratos, 1 alçada vigente, 3 contas; rodar duas vezes não duplica.
 
-- [ ] **FIN-022 Tela de carga** · P · depende de: FIN-021
+- [x] **FIN-022 Tela de carga** · P · depende de: FIN-021
   - Tela restrita ao FINANCEIRO que roda a carga e mostra o resumo (criados, ignorados, erros por linha).
   - Aceite: teste web de acesso e execução.
 
