@@ -1,0 +1,212 @@
+package br.com.condominio.financeiro.despesa;
+
+import br.com.condominio.financeiro.armazenamento.ArmazenamentoArquivos;
+import br.com.condominio.financeiro.armazenamento.ArquivoArmazenado;
+import br.com.condominio.financeiro.armazenamento.ArquivoInvalidoException;
+import br.com.condominio.financeiro.cadastro.categoria.Categoria;
+import br.com.condominio.financeiro.cadastro.categoria.CategoriaRepository;
+import br.com.condominio.financeiro.cadastro.conta.Conta;
+import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
+import br.com.condominio.financeiro.cadastro.contrato.Contrato;
+import br.com.condominio.financeiro.cadastro.contrato.ContratoRepository;
+import br.com.condominio.financeiro.cadastro.fornecedor.Fornecedor;
+import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
+import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.usuario.Acao;
+import br.com.condominio.financeiro.usuario.Usuario;
+import br.com.condominio.financeiro.usuario.UsuarioAtual;
+import br.com.condominio.financeiro.usuario.UsuarioRepository;
+import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Serviço de despesas (FIN-023). Calcula {@code valor_total}, gera {@code codigo} sequencial
+ * ({@code D0001}…) e persiste os comprovantes no armazenamento privado. As regras de bloqueio
+ * (B01–B11) e alerta (A01–A10) entram nas tasks FIN-024 a FIN-037.
+ */
+@Service
+public class DespesaService {
+
+  private final DespesaRepository despesas;
+  private final ComprovanteRepository comprovantes;
+  private final FornecedorRepository fornecedores;
+  private final CategoriaRepository categorias;
+  private final ContratoRepository contratos;
+  private final ContaRepository contas;
+  private final UsuarioRepository usuarios;
+  private final ArmazenamentoArquivos armazenamento;
+  private final UsuarioAtual usuarioAtual;
+  private final VerificadorPerfil verificador;
+  private final Clock clock;
+
+  public DespesaService(
+      DespesaRepository despesas,
+      ComprovanteRepository comprovantes,
+      FornecedorRepository fornecedores,
+      CategoriaRepository categorias,
+      ContratoRepository contratos,
+      ContaRepository contas,
+      UsuarioRepository usuarios,
+      ArmazenamentoArquivos armazenamento,
+      UsuarioAtual usuarioAtual,
+      VerificadorPerfil verificador,
+      Clock clock) {
+    this.despesas = despesas;
+    this.comprovantes = comprovantes;
+    this.fornecedores = fornecedores;
+    this.categorias = categorias;
+    this.contratos = contratos;
+    this.contas = contas;
+    this.usuarios = usuarios;
+    this.armazenamento = armazenamento;
+    this.usuarioAtual = usuarioAtual;
+    this.verificador = verificador;
+    this.clock = clock;
+  }
+
+  /** Regra B02: total sempre calculado no serviço ({@code valor_liquido + iss + federal}). */
+  public static BigDecimal calcularValorTotal(
+      BigDecimal valorLiquido, BigDecimal issRetido, BigDecimal federalRetido) {
+    BigDecimal liquido = valorLiquido == null ? BigDecimal.ZERO : valorLiquido;
+    BigDecimal iss = issRetido == null ? BigDecimal.ZERO : issRetido;
+    BigDecimal federal = federalRetido == null ? BigDecimal.ZERO : federalRetido;
+    return liquido.add(iss).add(federal).setScale(2, RoundingMode.HALF_EVEN);
+  }
+
+  public static String formatarCodigo(long numero) {
+    return String.format("D%04d", numero);
+  }
+
+  @Transactional(readOnly = true)
+  public Despesa buscar(Long id) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    return despesas
+        .findById(id)
+        .orElseThrow(() -> new RegistroNaoEncontradoException("Despesa não encontrada."));
+  }
+
+  @Transactional(readOnly = true)
+  public List<Comprovante> listarComprovantes(Long despesaId) {
+    buscar(despesaId);
+    return comprovantes.findByDespesaIdOrderByIdAsc(despesaId);
+  }
+
+  @Transactional
+  public Despesa lancar(DespesaDados dados) {
+    return salvarNova(dados, StatusDespesa.LANCADA);
+  }
+
+  @Transactional
+  public Despesa salvarRascunho(DespesaDados dados) {
+    return salvarNova(dados, StatusDespesa.RASCUNHO);
+  }
+
+  private Despesa salvarNova(DespesaDados dados, StatusDespesa status) {
+    verificador.exigirAcao(Acao.LANCAR_DESPESA);
+    Fornecedor fornecedor = fornecedor(dados.fornecedorId());
+    Categoria categoria = categoria(dados.categoriaId());
+    Contrato contrato = contratoOpcional(dados.contratoId());
+    Conta conta = contaOpcional(dados.contaId());
+    Usuario lancador = usuarioLancador();
+
+    String codigo = formatarCodigo(despesas.proximoNumeroCodigo());
+    BigDecimal valorTotal =
+        calcularValorTotal(dados.valorLiquido(), dados.issRetido(), dados.federalRetido());
+
+    Despesa salva =
+        despesas.save(
+            Despesa.nova(
+                codigo,
+                LocalDate.now(clock),
+                lancador,
+                fornecedor,
+                categoria,
+                contrato,
+                conta,
+                dados,
+                valorTotal,
+                status));
+
+    if (dados.comprovantes() != null) {
+      for (AnexoComprovante anexo : dados.comprovantes()) {
+        salvarComprovante(salva, anexo);
+      }
+    }
+    return salva;
+  }
+
+  private void salvarComprovante(Despesa despesa, AnexoComprovante anexo) {
+    if (anexo.tipo() == null) {
+      throw new CampoInvalidoException("comprovantes", "Informe o tipo do comprovante.");
+    }
+    if (anexo.arquivo() != null
+        && anexo.arquivo().conteudo() != null
+        && anexo.arquivo().conteudo().length > 0) {
+      ArquivoArmazenado guardado;
+      try {
+        guardado = armazenamento.salvar(anexo.arquivo());
+      } catch (ArquivoInvalidoException e) {
+        throw new CampoInvalidoException("comprovantes", e.getMessage());
+      }
+      comprovantes.save(Comprovante.deArquivo(despesa, anexo.tipo(), guardado));
+      return;
+    }
+    if (anexo.urlExterna() != null && !anexo.urlExterna().isBlank()) {
+      comprovantes.save(Comprovante.deUrlExterna(despesa, anexo.tipo(), anexo.urlExterna()));
+      return;
+    }
+    throw new CampoInvalidoException(
+        "comprovantes", "Envie um arquivo ou informe o link externo do comprovante.");
+  }
+
+  private Fornecedor fornecedor(Long id) {
+    if (id == null) {
+      throw new CampoInvalidoException("fornecedorId", "Escolha um fornecedor.");
+    }
+    return fornecedores
+        .findById(id)
+        .orElseThrow(() -> new CampoInvalidoException("fornecedorId", "Escolha um fornecedor."));
+  }
+
+  private Categoria categoria(Long id) {
+    if (id == null) {
+      throw new CampoInvalidoException("categoriaId", "Escolha uma categoria.");
+    }
+    return categorias
+        .findById(id)
+        .orElseThrow(() -> new CampoInvalidoException("categoriaId", "Escolha uma categoria."));
+  }
+
+  private Contrato contratoOpcional(Long id) {
+    if (id == null) {
+      return null;
+    }
+    return contratos
+        .findById(id)
+        .orElseThrow(() -> new CampoInvalidoException("contratoId", "Contrato não encontrado."));
+  }
+
+  private Conta contaOpcional(Long id) {
+    if (id == null) {
+      return null;
+    }
+    return contas
+        .findById(id)
+        .orElseThrow(() -> new CampoInvalidoException("contaId", "Conta não encontrada."));
+  }
+
+  private Usuario usuarioLancador() {
+    Usuario atual = usuarioAtual.obter();
+    if (atual.getId() != null) {
+      return usuarios.getReferenceById(atual.getId());
+    }
+    return usuarios.findByEmail(atual.getEmail()).orElse(null);
+  }
+}

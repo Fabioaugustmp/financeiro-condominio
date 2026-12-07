@@ -147,7 +147,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico DESPESAS
 
-- [ ] **FIN-023 Entidade Despesa e Comprovante** · M · depende de: FIN-016, FIN-018
+- [x] **FIN-023 Entidade Despesa e Comprovante** · M · depende de: FIN-016, FIN-018
   - Migração com todos os campos da ESPECIFICACAO, enums de status, forma de pagamento e origem; `codigo` sequencial (D0001…); `valor_total` calculado no service; restrições do banco descritas em ARQUITETURA, seção 3. Comprovante com tipo, arquivo ou `url_externa`, SHA-256.
   - Aceite: teste de integração grava e lê uma despesa completa; `CHECK` e `UNIQUE` funcionam.
 
