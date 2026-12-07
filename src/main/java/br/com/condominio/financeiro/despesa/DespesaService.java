@@ -13,6 +13,8 @@ import br.com.condominio.financeiro.cadastro.fornecedor.Fornecedor;
 import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.despesa.regras.ContextoDespesa;
+import br.com.condominio.financeiro.despesa.regras.ValidadorDespesa;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
@@ -44,6 +46,7 @@ public class DespesaService {
   private final ArmazenamentoArquivos armazenamento;
   private final UsuarioAtual usuarioAtual;
   private final VerificadorPerfil verificador;
+  private final ValidadorDespesa validador;
   private final Clock clock;
 
   public DespesaService(
@@ -57,6 +60,7 @@ public class DespesaService {
       ArmazenamentoArquivos armazenamento,
       UsuarioAtual usuarioAtual,
       VerificadorPerfil verificador,
+      ValidadorDespesa validador,
       Clock clock) {
     this.despesas = despesas;
     this.comprovantes = comprovantes;
@@ -68,6 +72,7 @@ public class DespesaService {
     this.armazenamento = armazenamento;
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
+    this.validador = validador;
     this.clock = clock;
   }
 
@@ -116,15 +121,38 @@ public class DespesaService {
     Conta conta = contaOpcional(dados.contaId());
     Usuario lancador = usuarioLancador();
 
-    String codigo = formatarCodigo(despesas.proximoNumeroCodigo());
+    LocalDate dataLancamento = LocalDate.now(clock);
     BigDecimal valorTotal =
         calcularValorTotal(dados.valorLiquido(), dados.issRetido(), dados.federalRetido());
+
+    if (status == StatusDespesa.LANCADA) {
+      List<TipoComprovante> tiposComprovante =
+          dados.comprovantes() == null
+              ? List.of()
+              : dados.comprovantes().stream()
+                  .filter(a -> a.tipo() != null)
+                  .map(AnexoComprovante::tipo)
+                  .toList();
+      validador.validar(
+          ContextoDespesa.paraNova(
+              dataLancamento,
+              fornecedor,
+              categoria,
+              contrato,
+              conta,
+              dados,
+              valorTotal,
+              status,
+              tiposComprovante));
+    }
+
+    String codigo = formatarCodigo(despesas.proximoNumeroCodigo());
 
     Despesa salva =
         despesas.save(
             Despesa.nova(
                 codigo,
-                LocalDate.now(clock),
+                dataLancamento,
                 lancador,
                 fornecedor,
                 categoria,

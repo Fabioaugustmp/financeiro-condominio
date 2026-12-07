@@ -151,7 +151,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Migração com todos os campos da ESPECIFICACAO, enums de status, forma de pagamento e origem; `codigo` sequencial (D0001…); `valor_total` calculado no service; restrições do banco descritas em ARQUITETURA, seção 3. Comprovante com tipo, arquivo ou `url_externa`, SHA-256.
   - Aceite: teste de integração grava e lê uma despesa completa; `CHECK` e `UNIQUE` funcionam.
 
-- [ ] **FIN-024 Estrutura de regras** · P · depende de: FIN-023
+- [x] **FIN-024 Estrutura de regras** · P · depende de: FIN-023
   - Interfaces `RegraBloqueio` (retorna violações com campo e mensagem) e `RegraAlerta` (retorna alertas); `ValidadorDespesa` executa todas as de bloqueio; mensagens em português no padrão do DESIGN.md.
   - Aceite: teste com duas regras falsas mostrando agregação de violações por campo.
 
