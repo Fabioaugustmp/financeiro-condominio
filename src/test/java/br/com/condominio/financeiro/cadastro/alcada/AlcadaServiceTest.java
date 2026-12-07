@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.condominio.financeiro.IntegracaoTest;
+import br.com.condominio.financeiro.armazenamento.ArquivoEnviado;
 import br.com.condominio.financeiro.comum.AcessoNegadoException;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.usuario.Perfil;
@@ -11,6 +12,7 @@ import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtualFixo;
 import br.com.condominio.financeiro.usuario.UsuarioAtualFixoConfig;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,6 +67,19 @@ class AlcadaServiceTest extends IntegracaoTest {
         .isInstanceOfSatisfying(
             CampoInvalidoException.class,
             e -> assertThat(e.getCampo()).isEqualTo("limiteAssembleia"));
+  }
+
+  @Test
+  void novaAlcadaComAtaGuardaChaveENomeDoArquivo() {
+    ArquivoEnviado pdf =
+        new ArquivoEnviado("ata-2035.pdf", "%PDF-1.7 ata".getBytes(StandardCharsets.US_ASCII));
+
+    Alcada criada =
+        servico.novaAlcada(
+            new BigDecimal("2000"), new BigDecimal("20000"), LocalDate.of(2035, 1, 1), pdf);
+
+    assertThat(criada.getAtaChave()).endsWith(".pdf");
+    assertThat(criada.getAtaNome()).isEqualTo("ata-2035.pdf");
   }
 
   @Test

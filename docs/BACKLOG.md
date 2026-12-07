@@ -155,7 +155,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Interfaces `RegraBloqueio` (retorna violações com campo e mensagem) e `RegraAlerta` (retorna alertas); `ValidadorDespesa` executa todas as de bloqueio; mensagens em português no padrão do DESIGN.md.
   - Aceite: teste com duas regras falsas mostrando agregação de violações por campo.
 
-- [ ] **FIN-025 Regras B01, B02, B03, B05** · P · depende de: FIN-024
+- [x] **FIN-025 Regras B01, B02, B03, B05** · P · depende de: FIN-024
   - Valor positivo, total calculado, datas no intervalo, parcela entre 1 e total.
   - Aceite: testes unitários usando os casos de `ACHADOS.md` (D0059, D0300, D0163, D0182, D0328, D0504).
 

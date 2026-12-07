@@ -70,9 +70,8 @@ spotless {
 	}
 }
 
-// Cobertura: relatório em build/reports/jacoco. A regra de 80% nos pacotes ..service e ..regra
-// começa a valer na fase 2 (FIN-025); até lá a verificação roda ligada ao check, sem regra.
-val exigirCoberturaServicos = false
+// Cobertura: relatório em build/reports/jacoco. Regra de 80% ativa a partir da fase 2 (FIN-025).
+val exigirCoberturaServicos = true
 
 jacoco {
 	toolVersion = libs.versions.jacoco.get()
@@ -90,7 +89,10 @@ tasks.jacocoTestCoverageVerification {
 		violationRules {
 			rule {
 				element = "CLASS"
-				includes = listOf("br.com.condominio.financeiro.**.service.*", "br.com.condominio.financeiro.**.regra.*")
+				includes = listOf(
+					"br.com.condominio.financeiro.**.*Service",
+					"br.com.condominio.financeiro.despesa.regras.*",
+				)
 				limit {
 					counter = "LINE"
 					minimum = "0.80".toBigDecimal()

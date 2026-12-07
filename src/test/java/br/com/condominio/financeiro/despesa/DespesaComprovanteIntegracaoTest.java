@@ -22,6 +22,7 @@ import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.cadastro.fornecedor.SituacaoFornecedor;
 import br.com.condominio.financeiro.cadastro.fornecedor.TipoFornecedor;
 import br.com.condominio.financeiro.comum.AcessoNegadoException;
+import br.com.condominio.financeiro.despesa.regras.ValidacaoDespesaException;
 import br.com.condominio.financeiro.usuario.Perfil;
 import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtualFixo;
@@ -223,9 +224,27 @@ class DespesaComprovanteIntegracaoTest extends IntegracaoTest {
             null,
             List.of());
 
+    // Regra B01 bloqueia no serviço antes do banco.
+    assertThatThrownBy(() -> servico.lancar(zerada))
+        .isInstanceOfSatisfying(
+            ValidacaoDespesaException.class,
+            ex -> assertThat(ex.mensagensPorCampo()).containsKey("valorLiquido"));
+
+    // E o CHECK do banco continua protegendo mesmo fora do serviço.
     assertThatThrownBy(
             () -> {
-              servico.lancar(zerada);
+              despesas.save(
+                  Despesa.nova(
+                      "D99990",
+                      LocalDate.of(2026, 11, 16),
+                      lancador,
+                      fornecedor,
+                      categoria,
+                      null,
+                      null,
+                      zerada,
+                      BigDecimal.ZERO,
+                      StatusDespesa.LANCADA));
               despesas.flush();
             })
         .isInstanceOf(DataIntegrityViolationException.class);
@@ -233,9 +252,29 @@ class DespesaComprovanteIntegracaoTest extends IntegracaoTest {
 
   @Test
   void checkDoBancoBloqueiaParcelaForaDoIntervalo() {
+    DespesaDados parcelaErrada = dadosCompletos("NF-PARC", 4, 3);
+
+    // Regra B05 bloqueia no serviço antes do banco.
+    assertThatThrownBy(() -> servico.lancar(parcelaErrada))
+        .isInstanceOfSatisfying(
+            ValidacaoDespesaException.class,
+            ex -> assertThat(ex.mensagensPorCampo()).containsKey("parcela"));
+
+    // E o CHECK do banco continua protegendo mesmo fora do serviço.
     assertThatThrownBy(
             () -> {
-              servico.lancar(dadosCompletos("NF-PARC", 4, 3));
+              despesas.save(
+                  Despesa.nova(
+                      "D99992",
+                      LocalDate.of(2026, 11, 16),
+                      lancador,
+                      fornecedor,
+                      categoria,
+                      contrato,
+                      conta,
+                      parcelaErrada,
+                      new BigDecimal("2136.26"),
+                      StatusDespesa.LANCADA));
               despesas.flush();
             })
         .isInstanceOf(DataIntegrityViolationException.class);
