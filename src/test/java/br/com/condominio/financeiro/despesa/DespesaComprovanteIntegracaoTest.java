@@ -303,7 +303,7 @@ class DespesaComprovanteIntegracaoTest extends IntegracaoTest {
 
   @Test
   void checkDoBancoBloqueiaComprovanteSemArquivoNemUrlExterna() {
-    Despesa d = servico.lancar(dadosCompletos("NF-COMP", 1, 1));
+    Despesa d = servico.lancar(dadosCompletos("NF-COMP", 1, 36));
     em.flush();
 
     assertThatThrownBy(() ->
@@ -318,7 +318,7 @@ class DespesaComprovanteIntegracaoTest extends IntegracaoTest {
 
   @Test
   void uniqueB04NoBancoBloqueiaDuplicidadeAtivaMasPermiteQuandoCanceladaOuMigrada() {
-    DespesaDados duplicada = dadosCompletos("NF-DUP-01", 1, 1);
+    DespesaDados duplicada = dadosCompletos("NF-DUP-01", 1, 36);
     servico.lancar(duplicada);
     em.flush();
 
@@ -350,22 +350,22 @@ class DespesaComprovanteIntegracaoTest extends IntegracaoTest {
 
   @Test
   void uniqueB04PermiteReenviarDepoisDeCancelarEPermiteMigradasDuplicadas() {
-    Despesa primeira = servico.lancar(dadosCompletos("NF-CANC-01", 1, 1));
+    Despesa primeira = servico.lancar(dadosCompletos("NF-CANC-01", 1, 36));
     primeira.cancelar("Lançada com erro");
     em.flush();
 
-    Despesa segunda = servico.lancar(dadosCompletos("NF-CANC-01", 1, 1));
+    Despesa segunda = servico.lancar(dadosCompletos("NF-CANC-01", 1, 36));
     em.flush();
     assertThat(segunda.getId()).isNotNull();
 
     // Sem NF (null) também não viola o índice único parcial.
-    Despesa semNf1 = servico.lancar(dadosCompletos(null, 1, 1));
-    Despesa semNf2 = servico.lancar(dadosCompletos(null, 1, 1));
+    Despesa semNf1 = servico.lancar(dadosCompletos(null, 2, 36));
+    Despesa semNf2 = servico.lancar(dadosCompletos(null, 3, 36));
     em.flush();
     assertThat(semNf1.getId()).isNotEqualTo(semNf2.getId());
 
     // Duas despesas MIGRADA com a mesma chave (como na planilha histórica) são aceitas pelo banco.
-    DespesaDados dadosMigrada = dadosCompletos("NF-MIG-DUP", 1, 1);
+    DespesaDados dadosMigrada = dadosCompletos("NF-MIG-DUP", 1, 36);
     BigDecimal total =
         DespesaService.calcularValorTotal(
             dadosMigrada.valorLiquido(), dadosMigrada.issRetido(), dadosMigrada.federalRetido());

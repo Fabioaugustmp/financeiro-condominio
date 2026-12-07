@@ -163,7 +163,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Fornecedor + NF + parcela + competência em despesa não cancelada.
   - Aceite: teste de serviço bloqueando a segunda despesa; despesa cancelada não bloqueia.
 
-- [ ] **FIN-027 Regra B06 série de parcelas do contrato** · M · depende de: FIN-024
+- [x] **FIN-027 Regra B06 série de parcelas do contrato** · M · depende de: FIN-024
   - Total de parcelas igual ao contrato; parcela não repete no mesmo contrato.
   - Aceite: testes reproduzindo D0037/D0038/D0364/D0365 ("01/01" num contrato de 36) e D0315 (18/46 num contrato de 48).
 
