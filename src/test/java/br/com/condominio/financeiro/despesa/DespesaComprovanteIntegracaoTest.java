@@ -318,13 +318,31 @@ class DespesaComprovanteIntegracaoTest extends IntegracaoTest {
 
   @Test
   void uniqueB04NoBancoBloqueiaDuplicidadeAtivaMasPermiteQuandoCanceladaOuMigrada() {
-    Despesa ativa = servico.lancar(dadosCompletos("NF-DUP-01", 1, 1));
+    DespesaDados duplicada = dadosCompletos("NF-DUP-01", 1, 1);
+    servico.lancar(duplicada);
     em.flush();
 
-    // Segunda despesa ativa com mesma combinação fornecedor + NF + parcela + competência falha.
+    // Regra B04 bloqueia no serviço antes de chegar ao banco.
+    assertThatThrownBy(() -> servico.lancar(duplicada))
+        .isInstanceOfSatisfying(
+            ValidacaoDespesaException.class,
+            ex -> assertThat(ex.mensagensPorCampo()).containsKey("nfNumero"));
+
+    // E o índice UNIQUE parcial do PostgreSQL continua protegendo mesmo fora do serviço.
     assertThatThrownBy(
             () -> {
-              servico.lancar(dadosCompletos("NF-DUP-01", 1, 1));
+              despesas.save(
+                  Despesa.nova(
+                      "D99993",
+                      LocalDate.of(2026, 11, 16),
+                      lancador,
+                      fornecedor,
+                      categoria,
+                      contrato,
+                      conta,
+                      duplicada,
+                      new BigDecimal("2136.26"),
+                      StatusDespesa.LANCADA));
               despesas.flush();
             })
         .isInstanceOf(DataIntegrityViolationException.class);

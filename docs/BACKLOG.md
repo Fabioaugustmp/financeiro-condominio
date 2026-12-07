@@ -159,7 +159,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Valor positivo, total calculado, datas no intervalo, parcela entre 1 e total.
   - Aceite: testes unitários usando os casos de `ACHADOS.md` (D0059, D0300, D0163, D0182, D0328, D0504).
 
-- [ ] **FIN-026 Regra B04 duplicidade** · P · depende de: FIN-024
+- [x] **FIN-026 Regra B04 duplicidade** · P · depende de: FIN-024
   - Fornecedor + NF + parcela + competência em despesa não cancelada.
   - Aceite: teste de serviço bloqueando a segunda despesa; despesa cancelada não bloqueia.
 
