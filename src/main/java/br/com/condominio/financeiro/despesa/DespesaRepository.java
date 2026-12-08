@@ -1,10 +1,13 @@
 package br.com.condominio.financeiro.despesa;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface DespesaRepository extends JpaRepository<Despesa, Long> {
 
@@ -48,4 +51,37 @@ public interface DespesaRepository extends JpaRepository<Despesa, Long> {
       LocalDate competencia,
       Collection<StatusDespesa> statusExcluidos,
       Long id);
+
+  @Query(
+      """
+      SELECT d.valorTotal FROM Despesa d
+      WHERE d.fornecedor.id = :fornecedorId
+        AND d.categoria.id = :categoriaId
+        AND d.competencia >= :inicio
+        AND d.competencia <= :fim
+        AND d.status NOT IN :statusExcluidos
+        AND (:idIgnorado IS NULL OR d.id <> :idIgnorado)
+      """)
+  List<BigDecimal> findValoresRecorrentes(
+      @Param("fornecedorId") Long fornecedorId,
+      @Param("categoriaId") Long categoriaId,
+      @Param("inicio") LocalDate inicio,
+      @Param("fim") LocalDate fim,
+      @Param("statusExcluidos") Collection<StatusDespesa> statusExcluidos,
+      @Param("idIgnorado") Long idIgnorado);
+
+  @Query(
+      """
+      SELECT d FROM Despesa d
+      WHERE d.contrato.id = :contratoId
+        AND d.competencia < :competencia
+        AND d.status NOT IN :statusExcluidos
+        AND (:idIgnorado IS NULL OR d.id <> :idIgnorado)
+      ORDER BY d.competencia DESC, d.id DESC
+      """)
+  List<Despesa> findAnterioresDoContrato(
+      @Param("contratoId") Long contratoId,
+      @Param("competencia") LocalDate competencia,
+      @Param("statusExcluidos") Collection<StatusDespesa> statusExcluidos,
+      @Param("idIgnorado") Long idIgnorado);
 }

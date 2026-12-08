@@ -201,7 +201,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - NF mais de 7 dias depois do pagamento; NF com mais de 180 dias à vista; competência no texto diferente do campo.
   - Aceite: testes com D0158, D0177, D0187, D0220 (A01), D0090, D0365 (A02), D0151, D0225, D0269 (A05).
 
-- [ ] **FIN-036 Regras A03 e A04** · M · depende de: FIN-034, FIN-016
+- [x] **FIN-036 Regras A03 e A04** · M · depende de: FIN-034, FIN-016
   - Valor recorrente fora da média ± 2 desvios (mínimo 6 ocorrências); reajuste sem registro no contrato.
   - Aceite: A04 dispara para Guardia (jan/2026), síndico, Otis (dez/2025) e advogado nos dados migrados quando o contrato não tem reajuste registrado.
 
