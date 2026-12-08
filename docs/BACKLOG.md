@@ -187,7 +187,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Detalhe com todos os campos, comprovantes, alertas, aprovações (vazio por enquanto) e histórico Envers recolhido.
   - Aceite: ficha de um migrado mostra `achados_migracao` só para usuários da gestão.
 
-- [ ] **FIN-033 Cancelamento com motivo** · P · depende de: FIN-032
+- [x] **FIN-033 Cancelamento com motivo** · P · depende de: FIN-032
   - Cancelar despesa LANCADA ou RECUSADA, com motivo obrigatório.
   - Aceite: despesa cancelada some das filas e continua na busca com status Cancelada.
 

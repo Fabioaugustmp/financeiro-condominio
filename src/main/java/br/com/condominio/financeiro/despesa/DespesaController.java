@@ -98,8 +98,25 @@ class DespesaController {
     FichaDespesa ficha = servico.ficha(id);
     modelo.addAttribute("ficha", ficha);
     modelo.addAttribute("podeResponderAlerta", verificador.pode(Acao.RESPONDER_ALERTA));
+    modelo.addAttribute(
+        "podeCancelar", verificador.pode(Acao.CANCELAR_DESPESA) && ficha.podeCancelar());
     modelo.addAttribute("menuAtivo", "despesas");
     return "despesas/ficha";
+  }
+
+  @PostMapping("/{id}/cancelar")
+  String cancelar(
+      @PathVariable Long id,
+      @RequestParam(required = false) String motivo,
+      RedirectAttributes redirecionamento) {
+    try {
+      Despesa cancelada = servico.cancelar(id, motivo);
+      redirecionamento.addFlashAttribute(
+          "mensagem", "Despesa " + cancelada.getCodigo() + " cancelada.");
+    } catch (CampoInvalidoException e) {
+      redirecionamento.addFlashAttribute("erro", e.getMessage());
+    }
+    return "redirect:/despesas/" + id;
   }
 
   @GetMapping("/nova")

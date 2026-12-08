@@ -380,6 +380,26 @@ public class DespesaService {
     return existente;
   }
 
+  /**
+   * Cancela uma despesa com status LANCADA ou RECUSADA exigindo motivo obrigatório (FIN-033).
+   * Registros de negócio nunca são apagados: a despesa permanece auditável com status CANCELADA.
+   */
+  @Transactional
+  public Despesa cancelar(Long id, String motivo) {
+    verificador.exigirAcao(Acao.CANCELAR_DESPESA);
+    if (motivo == null || motivo.isBlank()) {
+      throw new CampoInvalidoException("motivo", "Informe o motivo do cancelamento.");
+    }
+    Despesa despesa = buscar(id);
+    if (despesa.getStatus() != StatusDespesa.LANCADA
+        && despesa.getStatus() != StatusDespesa.RECUSADA) {
+      throw new CampoInvalidoException(
+          "status", "Só é possível cancelar despesas com status Lançada ou Recusada.");
+    }
+    despesa.cancelar(motivo);
+    return despesa;
+  }
+
   private Despesa salvarNova(DespesaDados dados, StatusDespesa status) {
     verificador.exigirAcao(Acao.LANCAR_DESPESA);
     Fornecedor fornecedor = fornecedor(dados.fornecedorId());

@@ -46,6 +46,7 @@ public interface AlertaRepository extends JpaRepository<Alerta, Long> {
       JOIN FETCH d.fornecedor
       LEFT JOIN FETCH a.respondidoPor
       WHERE a.respondidoEm IS NULL
+        AND d.status <> br.com.condominio.financeiro.despesa.StatusDespesa.CANCELADA
       ORDER BY a.criadoEm DESC, a.id DESC
       """)
   List<Alerta> findPendentesDetalhados();

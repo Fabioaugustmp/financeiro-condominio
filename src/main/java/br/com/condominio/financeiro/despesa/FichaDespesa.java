@@ -18,4 +18,9 @@ public record FichaDespesa(
     return despesa.getValorTotalPlanilhaAntiga() != null
         && despesa.getValorTotalPlanilhaAntiga().compareTo(despesa.getValorTotal()) != 0;
   }
+
+  public boolean podeCancelar() {
+    return despesa.getStatus() == StatusDespesa.LANCADA
+        || despesa.getStatus() == StatusDespesa.RECUSADA;
+  }
 }
