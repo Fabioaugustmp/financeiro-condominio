@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo" th:text="${'Despesa ' + ficha.despesa.codigo}">Ficha da despesa</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina" th:text="${'Despesa ' + ficha.despesa.codigo}">Despesa D0001</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4" th:with="d=${ficha.despesa}">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block>
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="inline-flex items-center rounded-campo border px-2.5 py-1 text-xs font-semibold"
+            th:classappend="${d.status.name() == 'CANCELADA' or d.status.name() == 'RECUSADA'} ? 'border-alerta bg-alerta-fundo text-alerta' : (${d.status.name() == 'APROVADA' or d.status.name() == 'PAGA' or d.status.name() == 'CONCILIADA'} ? 'border-ok bg-ok-fundo text-ok' : 'border-borda bg-superficie text-texto')"
+            th:text="${d.status.rotulo}">Lançada</span>
+      <span th:if="${d.transferenciaMigrada}"
+            class="inline-flex items-center rounded-campo border border-atencao bg-atencao-fundo px-2.5 py-1 text-xs font-semibold text-atencao">
+        Marcada como transferência na migração
+      </span>
+    </div>
+    <a th:href="@{/despesas}"
+       class="inline-flex min-h-11 items-center justify-center rounded-campo border border-borda bg-superficie px-4 text-sm text-texto">Voltar para despesas</a>
+  </div>
+
+  <!-- Motivo de cancelamento -->
+  <section th:if="${d.motivoCancelamento != null}"
+           class="rounded-painel border border-alerta bg-alerta-fundo p-4 text-sm text-alerta">
+    <p class="font-semibold">Despesa cancelada</p>
+    <p class="mt-1" th:text="${d.motivoCancelamento}">Motivo</p>
+  </section>
+
+  <!-- Resumo financeiro e identificação -->
+  <section class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-3 border-b border-borda pb-3">
+      <div>
+        <p class="text-xs text-texto-secundario">Fornecedor</p>
+        <p class="mt-0.5 text-base font-semibold text-texto" th:text="${d.fornecedor.nome}">Fornecedor</p>
+      </div>
+      <div class="text-right">
+        <p class="text-xs text-texto-secundario">Valor total</p>
+        <p class="mt-0.5 text-2xl font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(d.valorTotal)}">R$ 0,00</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="sm:col-span-2 lg:col-span-4">
+        <p class="text-xs text-texto-secundario">Descrição</p>
+        <p class="mt-1 text-sm text-texto" th:text="${d.descricao}">Descrição</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Categoria</p>
+        <p class="mt-1 text-sm text-texto" th:text="${d.categoria.nome}">Categoria</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Contrato</p>
+        <p class="mt-1 text-sm text-texto">
+          <a th:if="${d.contrato != null}" th:href="@{/cadastros/contratos/{id}(id=${d.contrato.id})}"
+             class="text-destaque hover:underline" th:text="${d.contrato.objeto}">Contrato</a>
+          <span th:if="${d.contrato == null}" class="text-texto-secundario">Sem contrato</span>
+        </p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Competência</p>
+        <p class="mt-1 text-sm tabular-nums text-texto" th:text="${@fmt.competencia(d.competencia)}">10/2026</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Parcela</p>
+        <p class="mt-1 text-sm tabular-nums text-texto" th:text="${d.parcela + ' de ' + d.totalParcelas}">1 de 1</p>
+      </div>
+
+      <div>
+        <p class="text-xs text-texto-secundario">Valor líquido</p>
+        <p class="mt-1 text-sm tabular-nums text-texto" th:text="${@fmt.dinheiro(d.valorLiquido)}">R$ 0,00</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">ISS retido</p>
+        <p class="mt-1 text-sm tabular-nums text-texto" th:text="${@fmt.dinheiro(d.issRetido)}">R$ 0,00</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Imposto federal retido</p>
+        <p class="mt-1 text-sm tabular-nums text-texto" th:text="${@fmt.dinheiro(d.federalRetido)}">R$ 0,00</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Tipo de gasto</p>
+        <p class="mt-1 text-sm text-texto" th:text="${d.tipoGasto.rotulo}">Fixo</p>
+      </div>
+
+      <div>
+        <p class="text-xs text-texto-secundario">Número da NF</p>
+        <p class="mt-1 text-sm tabular-nums text-texto" th:text="${d.nfNumero != null} ? ${d.nfNumero} : '—'">—</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Data da NF</p>
+        <p class="mt-1 text-sm tabular-nums text-texto" th:text="${d.nfData != null} ? ${@fmt.data(d.nfData)} : '—'">—</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Vencimento</p>
+        <p class="mt-1 text-sm tabular-nums text-texto" th:text="${d.vencimento != null} ? ${@fmt.data(d.vencimento)} : '—'">—</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Data de pagamento</p>
+        <p class="mt-1 text-sm tabular-nums text-texto">
+          <span th:if="${d.dataPagamento != null}" th:text="${@fmt.data(d.dataPagamento)}">16/10/2026</span>
+          <span th:if="${d.dataPagamento == null and d.dataPagamentoOriginal != null}"
+                class="text-alerta" th:text="${'Inválida na planilha: ' + d.dataPagamentoOriginal}">Inválida</span>
+          <span th:if="${d.dataPagamento == null and d.dataPagamentoOriginal == null}">—</span>
+        </p>
+      </div>
+
+      <div>
+        <p class="text-xs text-texto-secundario">Forma de pagamento</p>
+        <p class="mt-1 text-sm text-texto" th:text="${d.formaPagamento.rotulo}">Pix</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Origem do recurso</p>
+        <p class="mt-1 text-sm text-texto" th:text="${d.origemRecurso.rotulo}">Previsão orçamentária</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Conta</p>
+        <p class="mt-1 text-sm text-texto" th:text="${d.conta != null} ? ${d.conta.nome} : '—'">—</p>
+      </div>
+      <div>
+        <p class="text-xs text-texto-secundario">Lançamento</p>
+        <p class="mt-1 text-sm tabular-nums text-texto">
+          <span th:text="${@fmt.data(d.dataLancamento)}">16/10/2026</span>
+          <span th:if="${d.lancadoPor != null}" class="text-texto-secundario" th:text="${' · ' + d.lancadoPor.nome}"></span>
+        </p>
+      </div>
+
+      <div th:if="${d.justificativaValor != null}" class="sm:col-span-2 lg:col-span-4">
+        <p class="text-xs text-texto-secundario">Justificativa da diferença em relação ao contrato</p>
+        <p class="mt-1 text-sm text-texto" th:text="${d.justificativaValor}">Justificativa</p>
+      </div>
+
+      <div th:if="${d.estornoDe != null}" class="sm:col-span-2 lg:col-span-4">
+        <p class="text-xs text-texto-secundario">Estorno da despesa</p>
+        <p class="mt-1 text-sm">
+          <a th:href="@{/despesas/{id}(id=${d.estornoDe.id})}" class="text-destaque hover:underline"
+             th:text="${d.estornoDe.codigo}">D0001</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Notas da migração (visível somente para usuários autenticados da gestão) -->
+  <section th:if="${ficha.temAchadosMigracao() or ficha.temDiferencaPlanilhaAntiga()}"
+           class="rounded-painel border border-atencao bg-atencao-fundo p-4 text-sm text-atencao">
+    <h2 class="text-sm font-semibold">Notas da migração (uso interno da gestão)</h2>
+    <p th:if="${ficha.temAchadosMigracao()}" class="mt-1" th:text="${d.achadosMigracao}">Achados da migração</p>
+    <p th:if="${ficha.temDiferencaPlanilhaAntiga()}" class="mt-1 tabular-nums">
+      Valor total gravado na planilha antiga:
+      <strong th:text="${@fmt.dinheiro(d.valorTotalPlanilhaAntiga)}">R$ 0,00</strong>
+      (calculado no sistema: <strong th:text="${@fmt.dinheiro(d.valorTotal)}">R$ 0,00</strong>).
+    </p>
+  </section>
+
+  <!-- Comprovantes -->
+  <section class="flex flex-col gap-2">
+    <h2 class="text-base font-semibold text-texto">Comprovantes</h2>
+    <p th:if="${#lists.isEmpty(ficha.comprovantes)}"
+       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+      Nenhum comprovante anexado.
+    </p>
+    <ul th:unless="${#lists.isEmpty(ficha.comprovantes)}"
+        class="divide-y divide-borda rounded-painel border border-borda bg-superficie">
+      <li th:each="c : ${ficha.comprovantes}" class="flex flex-wrap items-center justify-between gap-3 p-3 text-sm">
+        <div>
+          <span class="font-semibold text-texto" th:text="${c.tipo.rotulo}">Nota fiscal</span>
+          <span th:if="${c.arquivoNome != null}" class="ml-2 text-texto-secundario" th:text="${c.arquivoNome}">nota.pdf</span>
+          <span th:if="${c.urlExterna != null}" class="ml-2 text-xs text-texto-secundario">Link externo da migração</span>
+        </div>
+        <a th:if="${c.arquivoChave != null}" th:href="@{/comprovantes/{id}(id=${c.id})}" target="_blank"
+           class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm text-destaque hover:underline">Abrir arquivo</a>
+        <a th:if="${c.arquivoChave == null and c.urlExterna != null}" th:href="${c.urlExterna}" target="_blank" rel="noopener noreferrer"
+           class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm text-destaque hover:underline">Abrir link externo</a>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Alertas -->
+  <section class="flex flex-col gap-2">
+    <h2 class="text-base font-semibold text-texto">Alertas</h2>
+    <p th:if="${#lists.isEmpty(ficha.alertas)}"
+       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+      Nenhum alerta para esta despesa.
+    </p>
+    <ul th:unless="${#lists.isEmpty(ficha.alertas)}"
+        class="divide-y divide-borda rounded-painel border border-borda bg-superficie">
+      <li th:each="a : ${ficha.alertas}" class="flex flex-col gap-2 p-3 text-sm"
+          th:classappend="${!a.isRespondido()} ? 'bg-alerta-fundo'">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <span class="font-semibold text-alerta tabular-nums" th:text="${a.regra}">A01</span>
+            <span class="ml-1 text-texto" th:text="${a.mensagem}">Mensagem do alerta</span>
+          </div>
+          <a th:if="${!a.isRespondido() and podeResponderAlerta}" th:href="@{/alertas/{id}/responder(id=${a.id})}"
+             class="inline-flex min-h-11 items-center rounded-campo border border-borda bg-superficie px-3 text-sm font-semibold text-destaque">Responder</a>
+          <span th:if="${a.isRespondido()}" class="text-xs font-semibold text-ok">Respondido</span>
+        </div>
+        <div th:if="${a.isRespondido()}" class="rounded-campo border border-borda bg-superficie p-2.5 text-xs text-texto">
+          <p th:text="${a.resposta}">Resposta</p>
+          <p class="mt-1 text-texto-secundario tabular-nums">
+            <span th:text="${a.respondidoPor != null ? a.respondidoPor.nome : 'Gestão'}">Autor</span>
+            <span> · </span>
+            <span th:text="${@fmt.dataHora(a.respondidoEm)}">16/10/2026 14:32</span>
+          </p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Aprovações (preenchido na fase 3 — FIN-042) -->
+  <section class="flex flex-col gap-2">
+    <h2 class="text-base font-semibold text-texto">Aprovações</h2>
+    <p class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+      Nenhuma aprovação registrada ainda.
+    </p>
+  </section>
+
+  <!-- Histórico de alterações (Envers, recolhido por padrão) -->
+  <details class="rounded-painel border border-borda bg-superficie p-4">
+    <summary class="cursor-pointer text-sm font-semibold text-texto">
+      Histórico de alterações (<span class="tabular-nums" th:text="${#lists.size(ficha.historico)}">0</span>)
+    </summary>
+    <p th:if="${#lists.isEmpty(ficha.historico)}" class="mt-3 text-sm text-texto-secundario">
+      Sem revisões registradas ainda.
+    </p>
+    <div th:unless="${#lists.isEmpty(ficha.historico)}" class="mt-3 overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-borda text-xs text-texto-secundario">
+            <th scope="col" class="h-10 px-2 text-left font-normal">Data/hora</th>
+            <th scope="col" class="h-10 px-2 text-left font-normal">Autor</th>
+            <th scope="col" class="h-10 px-2 text-left font-normal">Ação</th>
+            <th scope="col" class="h-10 px-2 text-left font-normal">Status</th>
+            <th scope="col" class="h-10 px-2 text-right font-normal">Valor total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="h : ${ficha.historico}" class="h-10 border-b border-borda last:border-b-0">
+            <td class="px-2 tabular-nums" th:text="${@fmt.dataHora(h.momento)}">16/10/2026 14:32</td>
+            <td class="px-2" th:text="${h.autor}">usuario@condominio.com</td>
+            <td class="px-2" th:text="${h.acao}">Criado</td>
+            <td class="px-2" th:text="${h.status.rotulo}">Lançada</td>
+            <td class="px-2 text-right tabular-nums" th:text="${@fmt.dinheiro(h.valorTotal)}">R$ 0,00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+</div>
+</body>
+</html>

@@ -76,7 +76,9 @@
         </thead>
         <tbody>
           <tr th:each="d : ${ficha.despesas}" class="h-10 border-b border-borda last:border-b-0">
-            <td class="px-3 font-semibold tabular-nums" th:text="${d.codigo}">D0001</td>
+            <td class="px-3 font-semibold tabular-nums">
+              <a th:href="@{/despesas/{id}(id=${d.id})}" class="text-destaque hover:underline" th:text="${d.codigo}">D0001</a>
+            </td>
             <td class="px-3 tabular-nums" th:text="${@fmt.competencia(d.competencia)}">10/2026</td>
             <td class="px-3 tabular-nums" th:text="${d.parcela + ' de ' + d.totalParcelas}">22 de 36</td>
             <td class="px-3 tabular-nums" th:text="${d.dataPagamento != null} ? ${@fmt.data(d.dataPagamento)} : '—'">16/10/2026</td>

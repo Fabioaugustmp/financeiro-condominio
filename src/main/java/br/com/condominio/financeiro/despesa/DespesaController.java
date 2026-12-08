@@ -17,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -90,6 +91,15 @@ class DespesaController {
     modelo.addAttribute("origensRecurso", OrigemRecurso.values());
     modelo.addAttribute("menuAtivo", "despesas");
     return "despesas/lista";
+  }
+
+  @GetMapping("/{id}")
+  String ficha(@PathVariable Long id, Model modelo) {
+    FichaDespesa ficha = servico.ficha(id);
+    modelo.addAttribute("ficha", ficha);
+    modelo.addAttribute("podeResponderAlerta", verificador.pode(Acao.RESPONDER_ALERTA));
+    modelo.addAttribute("menuAtivo", "despesas");
+    return "despesas/ficha";
   }
 
   @GetMapping("/nova")

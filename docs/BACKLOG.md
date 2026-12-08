@@ -183,7 +183,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Tela Despesas com filtros (mês, fornecedor, categoria, status, com alerta, origem), paginação, ordenação por data e valor; HTMX nos filtros; tabela no computador, lista no celular.
   - Aceite: filtro "com alerta" + "origem fundo de reserva" funciona sobre os dados migrados.
 
-- [ ] **FIN-032 Ficha da despesa** · M · depende de: FIN-031
+- [x] **FIN-032 Ficha da despesa** · M · depende de: FIN-031
   - Detalhe com todos os campos, comprovantes, alertas, aprovações (vazio por enquanto) e histórico Envers recolhido.
   - Aceite: ficha de um migrado mostra `achados_migracao` só para usuários da gestão.
 

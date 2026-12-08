@@ -16,6 +16,7 @@ import br.com.condominio.financeiro.cadastro.contrato.SituacaoContrato;
 import br.com.condominio.financeiro.cadastro.fornecedor.Fornecedor;
 import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.HistoricoEnvers;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.despesa.regras.ContextoDespesa;
 import br.com.condominio.financeiro.despesa.regras.ValidadorDespesa;
@@ -64,6 +65,7 @@ public class DespesaService {
   private final ValidadorDespesa validador;
   private final AlertaService alertaService;
   private final AlertaRepository alertaRepository;
+  private final HistoricoEnvers historicoEnvers;
   private final Clock clock;
 
   public DespesaService(
@@ -80,6 +82,7 @@ public class DespesaService {
       ValidadorDespesa validador,
       AlertaService alertaService,
       AlertaRepository alertaRepository,
+      HistoricoEnvers historicoEnvers,
       Clock clock) {
     this.despesas = despesas;
     this.comprovantes = comprovantes;
@@ -94,6 +97,7 @@ public class DespesaService {
     this.validador = validador;
     this.alertaService = alertaService;
     this.alertaRepository = alertaRepository;
+    this.historicoEnvers = historicoEnvers;
     this.clock = clock;
   }
 
@@ -211,6 +215,45 @@ public class DespesaService {
   public List<Comprovante> listarComprovantes(Long despesaId) {
     buscar(despesaId);
     return comprovantes.findByDespesaIdOrderByIdAsc(despesaId);
+  }
+
+  /** Carrega a ficha completa da despesa com comprovantes, alertas e histórico Envers (FIN-032). */
+  @Transactional(readOnly = true)
+  public FichaDespesa ficha(Long id) {
+    Despesa despesa = buscar(id);
+    if (despesa.getContrato() != null) {
+      despesa.getContrato().getObjeto();
+    }
+    if (despesa.getConta() != null) {
+      despesa.getConta().getNome();
+    }
+    if (despesa.getLancadoPor() != null) {
+      despesa.getLancadoPor().getNome();
+    }
+    if (despesa.getEstornoDe() != null) {
+      despesa.getEstornoDe().getCodigo();
+    }
+    List<Comprovante> listaComprovantes = comprovantes.findByDespesaIdOrderByIdAsc(id);
+    List<Alerta> listaAlertas = alertaService.listarPorDespesa(id);
+    List<HistoricoDespesa> historico =
+        historicoEnvers.listar(Despesa.class, id).stream().map(HistoricoDespesa::de).toList();
+    return new FichaDespesa(despesa, listaComprovantes, listaAlertas, historico);
+  }
+
+  /** Carrega um comprovante interno do armazenamento privado (FIN-018/FIN-032). */
+  @Transactional(readOnly = true)
+  public ConteudoComprovante buscarComprovanteParaDownload(Long comprovanteId) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    Comprovante comprovante =
+        comprovantes
+            .findById(comprovanteId)
+            .orElseThrow(() -> new RegistroNaoEncontradoException("Comprovante não encontrado."));
+    if (comprovante.getArquivoChave() == null || comprovante.getArquivoChave().isBlank()) {
+      throw new RegistroNaoEncontradoException(
+          "Este comprovante possui apenas link externo e não tem arquivo armazenado.");
+    }
+    byte[] bytes = armazenamento.abrir(comprovante.getArquivoChave());
+    return new ConteudoComprovante(comprovante, bytes);
   }
 
   @Transactional(readOnly = true)
