@@ -284,7 +284,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico ENTRADAS
 
-- [ ] **FIN-046 Entrada** · M · depende de: FIN-015, FIN-018
+- [x] **FIN-046 Entrada** · M · depende de: FIN-015, FIN-018
   - Entidade, migração, telas de lançamento e lista. Origens da ESPECIFICACAO. Adiantamento da garantidora destacado como dívida.
   - Aceite: lançamento de adiantamento de R$ 10.000,00 aparece no relatório como dívida, não como receita.
 

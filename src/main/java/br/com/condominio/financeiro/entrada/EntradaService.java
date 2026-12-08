@@ -1,0 +1,184 @@
+package br.com.condominio.financeiro.entrada;
+
+import br.com.condominio.financeiro.armazenamento.ArmazenamentoArquivos;
+import br.com.condominio.financeiro.armazenamento.ArquivoArmazenado;
+import br.com.condominio.financeiro.armazenamento.ArquivoEnviado;
+import br.com.condominio.financeiro.armazenamento.ArquivoInvalidoException;
+import br.com.condominio.financeiro.cadastro.conta.Conta;
+import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
+import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.despesa.Comprovante;
+import br.com.condominio.financeiro.despesa.ComprovanteRepository;
+import br.com.condominio.financeiro.despesa.TipoComprovante;
+import br.com.condominio.financeiro.usuario.Acao;
+import br.com.condominio.financeiro.usuario.Usuario;
+import br.com.condominio.financeiro.usuario.UsuarioAtual;
+import br.com.condominio.financeiro.usuario.UsuarioRepository;
+import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Serviço de entradas financeiras (FIN-046). Separa receitas reais de adiantamentos da garantidora
+ * ({@link OrigemEntrada#GARANTIDORA_ADIANTAMENTO}), que são dívida e não receita.
+ */
+@Service
+public class EntradaService {
+
+  private final EntradaRepository entradas;
+  private final ContaRepository contas;
+  private final ComprovanteRepository comprovantes;
+  private final UsuarioRepository usuarios;
+  private final ArmazenamentoArquivos armazenamento;
+  private final UsuarioAtual usuarioAtual;
+  private final VerificadorPerfil verificador;
+
+  public EntradaService(
+      EntradaRepository entradas,
+      ContaRepository contas,
+      ComprovanteRepository comprovantes,
+      UsuarioRepository usuarios,
+      ArmazenamentoArquivos armazenamento,
+      UsuarioAtual usuarioAtual,
+      VerificadorPerfil verificador) {
+    this.entradas = entradas;
+    this.contas = contas;
+    this.comprovantes = comprovantes;
+    this.usuarios = usuarios;
+    this.armazenamento = armazenamento;
+    this.usuarioAtual = usuarioAtual;
+    this.verificador = verificador;
+  }
+
+  public static String formatarCodigo(long numero) {
+    return String.format("E%04d", numero);
+  }
+
+  @Transactional(readOnly = true)
+  public ResumoEntradas listar(LocalDate competenciaOpcional) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    List<Entrada> lista =
+        competenciaOpcional == null
+            ? entradas.findTodasDetalhadas()
+            : entradas.findPorCompetenciaDetalhadas(competenciaOpcional.withDayOfMonth(1));
+    return resumir(lista);
+  }
+
+  @Transactional(readOnly = true)
+  public Entrada buscar(Long id) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    return entradas
+        .findById(id)
+        .orElseThrow(() -> new RegistroNaoEncontradoException("Entrada não encontrada."));
+  }
+
+  @Transactional(readOnly = true)
+  public List<Comprovante> listarComprovantes(Long entradaId) {
+    buscar(entradaId);
+    return comprovantes.findByEntradaIdOrderByIdAsc(entradaId);
+  }
+
+  @Transactional(readOnly = true)
+  public List<Conta> listarContas() {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    return contas.findAllByOrderByNomeAsc();
+  }
+
+  @Transactional
+  public Entrada lancar(EntradaDados dados) {
+    verificador.exigirAcao(Acao.LANCAR_ENTRADA);
+    validarDados(dados);
+    Conta conta = buscarConta(dados.contaId());
+    String codigo = formatarCodigo(entradas.proximoNumeroCodigo());
+    Entrada salva = entradas.save(Entrada.nova(codigo, conta, usuarioLancador(), dados));
+    salvarComprovanteOpcional(salva, dados.comprovante());
+    return salva;
+  }
+
+  @Transactional
+  public Entrada alterar(Long id, EntradaDados dados) {
+    verificador.exigirAcao(Acao.LANCAR_ENTRADA);
+    validarDados(dados);
+    Entrada existente = buscar(id);
+    Conta conta = buscarConta(dados.contaId());
+    existente.alterar(conta, dados);
+    salvarComprovanteOpcional(existente, dados.comprovante());
+    return existente;
+  }
+
+  private void validarDados(EntradaDados dados) {
+    if (dados.data() == null) {
+      throw new CampoInvalidoException("data", "Informe a data da entrada.");
+    }
+    if (dados.contaId() == null) {
+      throw new CampoInvalidoException("contaId", "Escolha a conta onde o valor entrou.");
+    }
+    if (dados.pagante() == null || dados.pagante().isBlank()) {
+      throw new CampoInvalidoException("pagante", "Informe quem fez o pagamento.");
+    }
+    if (dados.formaRecebimento() == null) {
+      throw new CampoInvalidoException("formaRecebimento", "Escolha a forma de recebimento.");
+    }
+    if (dados.origem() == null) {
+      throw new CampoInvalidoException("origem", "Escolha a origem da entrada.");
+    }
+    if (dados.descricao() == null || dados.descricao().isBlank()) {
+      throw new CampoInvalidoException("descricao", "Informe a descrição da entrada.");
+    }
+    if (dados.valor() == null || dados.valor().signum() <= 0) {
+      throw new CampoInvalidoException("valor", "O valor da entrada precisa ser maior que zero.");
+    }
+    if (dados.competencia() == null) {
+      throw new CampoInvalidoException("competencia", "Informe a competência.");
+    }
+  }
+
+  private Conta buscarConta(Long contaId) {
+    return contas
+        .findById(contaId)
+        .orElseThrow(() -> new CampoInvalidoException("contaId", "Conta não encontrada."));
+  }
+
+  private void salvarComprovanteOpcional(Entrada entrada, ArquivoEnviado arquivo) {
+    if (arquivo == null || arquivo.conteudo() == null || arquivo.conteudo().length == 0) {
+      return;
+    }
+    ArquivoArmazenado guardado;
+    try {
+      guardado = armazenamento.salvar(arquivo);
+    } catch (ArquivoInvalidoException e) {
+      throw new CampoInvalidoException("comprovante", e.getMessage());
+    }
+    comprovantes.save(
+        Comprovante.deArquivoEntrada(entrada, TipoComprovante.COMPROVANTE_PAGAMENTO, guardado));
+  }
+
+  private static ResumoEntradas resumir(List<Entrada> lista) {
+    BigDecimal receitas = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
+    BigDecimal dividas = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
+    BigDecimal geral = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
+    for (Entrada e : lista) {
+      BigDecimal v = e.getValor();
+      geral = geral.add(v);
+      if (e.isDivida()) {
+        dividas = dividas.add(v);
+      } else if (e.getOrigem() != OrigemEntrada.TRANSFERENCIA_INTERNA) {
+        receitas = receitas.add(v);
+      }
+    }
+    return new ResumoEntradas(lista, receitas, dividas, geral);
+  }
+
+  private Usuario usuarioLancador() {
+    Usuario atual = usuarioAtual.obter();
+    if (atual.getId() != null) {
+      return usuarios.getReferenceById(atual.getId());
+    }
+    return usuarios.findByEmail(atual.getEmail()).orElse(null);
+  }
+}

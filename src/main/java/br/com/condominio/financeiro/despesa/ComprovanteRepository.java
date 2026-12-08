@@ -9,6 +9,8 @@ public interface ComprovanteRepository extends JpaRepository<Comprovante, Long> 
 
   List<Comprovante> findByDespesaIdInOrderByIdAsc(List<Long> despesaIds);
 
+  List<Comprovante> findByEntradaIdOrderByIdAsc(Long entradaId);
+
   boolean existsByDespesaIdAndTipo(Long despesaId, TipoComprovante tipo);
 
   boolean existsBySha256AndDespesaIdNot(String sha256, Long despesaId);

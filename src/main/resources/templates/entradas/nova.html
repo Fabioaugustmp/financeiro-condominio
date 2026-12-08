@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Nova entrada</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Nova entrada</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+
+  <form method="post" th:action="@{/entradas}" th:object="${form}" enctype="multipart/form-data"
+        class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div>
+        <label for="data" class="mb-1 block text-xs text-texto-secundario">Data da entrada</label>
+        <input id="data" type="date" th:field="*{data}" required
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
+        <p th:if="${#fields.hasErrors('data')}" th:errors="*{data}" class="mt-1 text-xs text-alerta"></p>
+      </div>
+
+      <div>
+        <label for="competencia" class="mb-1 block text-xs text-texto-secundario">Competência</label>
+        <input id="competencia" type="month" th:field="*{competencia}" required
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
+        <p th:if="${#fields.hasErrors('competencia')}" th:errors="*{competencia}" class="mt-1 text-xs text-alerta"></p>
+      </div>
+
+      <div>
+        <label for="contaId" class="mb-1 block text-xs text-texto-secundario">Conta</label>
+        <select id="contaId" th:field="*{contaId}" required
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Escolha a conta</option>
+          <option th:each="c : ${contas}" th:value="${c.id}" th:text="${c.nome}">Conta</option>
+        </select>
+        <p th:if="${#fields.hasErrors('contaId')}" th:errors="*{contaId}" class="mt-1 text-xs text-alerta"></p>
+      </div>
+
+      <div>
+        <label for="formaRecebimento" class="mb-1 block text-xs text-texto-secundario">Forma de recebimento</label>
+        <select id="formaRecebimento" th:field="*{formaRecebimento}" required
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option th:each="f : ${formas}" th:value="${f}" th:text="${f.rotulo}">Pix</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="origem" class="mb-1 block text-xs text-texto-secundario">Origem</label>
+        <select id="origem" th:field="*{origem}" required
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option th:each="o : ${origens}" th:value="${o}" th:text="${o.rotulo}">Origem</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="valor" class="mb-1 block text-xs text-texto-secundario">Valor (R$)</label>
+        <input id="valor" type="number" step="0.01" min="0.01" th:field="*{valor}" required
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
+        <p th:if="${#fields.hasErrors('valor')}" th:errors="*{valor}" class="mt-1 text-xs text-alerta"></p>
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="pagante" class="mb-1 block text-xs text-texto-secundario">Pagante</label>
+        <input id="pagante" type="text" th:field="*{pagante}" required
+               placeholder="Nome de quem efetuou o pagamento"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <p th:if="${#fields.hasErrors('pagante')}" th:errors="*{pagante}" class="mt-1 text-xs text-alerta"></p>
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="descricao" class="mb-1 block text-xs text-texto-secundario">Descrição</label>
+        <input id="descricao" type="text" th:field="*{descricao}" required
+               placeholder="Ex.: Repasse mensal da garantidora ou reserva da churrasqueira"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <p th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}" class="mt-1 text-xs text-alerta"></p>
+      </div>
+
+      <div class="sm:col-span-2">
+        <label for="comprovante" class="mb-1 block text-xs text-texto-secundario">Comprovante (opcional)</label>
+        <input id="comprovante" type="file" th:field="*{comprovante}"
+               accept="application/pdf,image/jpeg,image/png,image/heic"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 py-2 text-sm text-texto">
+        <p th:if="${#fields.hasErrors('comprovante')}" th:errors="*{comprovante}" class="mt-1 text-xs text-alerta"></p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 pt-2">
+      <button type="submit"
+              class="min-h-11 rounded-campo border border-destaque bg-destaque px-5 text-sm font-semibold text-white">
+        Salvar entrada
+      </button>
+      <a th:href="@{/entradas}"
+         class="inline-flex min-h-11 items-center rounded-campo border border-borda px-4 text-sm text-texto">Cancelar</a>
+    </div>
+  </form>
+
+</div>
+</body>
+</html>
