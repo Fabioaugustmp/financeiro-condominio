@@ -218,6 +218,14 @@ public class Despesa extends BaseEntity {
     this.motivoCancelamento = motivo.trim();
   }
 
+  public void marcarAprovada() {
+    this.status = StatusDespesa.APROVADA;
+  }
+
+  public void marcarRecusada() {
+    this.status = StatusDespesa.RECUSADA;
+  }
+
   public void alterar(
       Fornecedor fornecedor,
       Categoria categoria,

@@ -242,7 +242,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Migração com `REVOKE UPDATE, DELETE` para o usuário da aplicação; entidade imutável (`@Immutable`).
   - Aceite: teste confirma que UPDATE falha no banco.
 
-- [ ] **FIN-040 AprovacaoService** · G · depende de: FIN-039
+- [x] **FIN-040 AprovacaoService** · G · depende de: FIN-039
   - `aprovar` e `recusar` com `@Transactional` e lock pessimista. Regras: aprovações exigidas pela alçada (1 ou 2), uma do FINANCEIRO e outra do SINDICO quando 2, autor diferente de quem lançou, sem aprovação repetida, ATA acima do limite de assembleia, fornecedor ATIVO, motivo obrigatório na recusa.
   - Aceite: testes para cada regra; teste de concorrência com duas threads aprovando ao mesmo tempo resulta em estado consistente.
 

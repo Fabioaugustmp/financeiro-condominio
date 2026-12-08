@@ -1,5 +1,6 @@
 package br.com.condominio.financeiro.despesa;
 
+import jakarta.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Collection;
@@ -7,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -23,6 +25,10 @@ public interface DespesaRepository
   long garantirSequenciaCodigoMinima(@Param("numero") long numero);
 
   Optional<Despesa> findByCodigo(String codigo);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("SELECT d FROM Despesa d WHERE d.id = :id")
+  Optional<Despesa> findByIdComLock(@Param("id") Long id);
 
   boolean existsByCodigo(String codigo);
 

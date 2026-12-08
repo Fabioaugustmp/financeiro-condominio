@@ -9,6 +9,7 @@ import java.util.Optional;
 public class UsuarioAtualFixo implements UsuarioAtual {
 
   private Usuario usuario;
+  private final ThreadLocal<Usuario> porThread = new ThreadLocal<>();
 
   public void definir(Usuario usuario) {
     this.usuario = usuario;
@@ -16,10 +17,21 @@ public class UsuarioAtualFixo implements UsuarioAtual {
 
   public void limpar() {
     this.usuario = null;
+    this.porThread.remove();
+  }
+
+  /** Define o usuário apenas para a thread atual (útil em testes de concorrência). */
+  public void definirNaThread(Usuario usuario) {
+    this.porThread.set(usuario);
+  }
+
+  public void limparNaThread() {
+    this.porThread.remove();
   }
 
   @Override
   public Optional<Usuario> atual() {
-    return Optional.ofNullable(usuario);
+    Usuario daThread = porThread.get();
+    return daThread != null ? Optional.of(daThread) : Optional.ofNullable(usuario);
   }
 }
