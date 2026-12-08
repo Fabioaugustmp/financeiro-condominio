@@ -1,0 +1,10 @@
+Aviso de despesa com origem no Fundo de Reserva.
+
+Código: [(${codigo})]
+Fornecedor: [(${fornecedor})]
+Categoria: [(${categoria})]
+Competência: [(${competencia})]
+Valor total: [(${valorTotal})]
+Descrição: [(${descricao})]
+
+Esta notificação é enviada automaticamente ao síndico e ao conselho fiscal.

@@ -1,0 +1,10 @@
+Uma nova despesa foi lançada e aguarda aprovação.
+
+Código: [(${codigo})]
+Fornecedor: [(${fornecedor})]
+Categoria: [(${categoria})]
+Competência: [(${competencia})]
+Valor total: [(${valorTotal})]
+Descrição: [(${descricao})]
+
+Acesse a fila "A aprovar" no sistema para analisar os comprovantes.

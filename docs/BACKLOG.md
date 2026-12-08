@@ -266,7 +266,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - EmailService com templates Thymeleaf de texto; envio após commit (`@TransactionalEventListener`); Mailpit no local.
   - Aceite: teste de integração verifica e-mail enviado só quando a transação confirma.
 
-- [ ] **FIN-045 E-mails do fluxo de aprovação** · P · depende de: FIN-044, FIN-040
+- [x] **FIN-045 E-mails do fluxo de aprovação** · P · depende de: FIN-044, FIN-040
   - Despesa lançada → FINANCEIRO; 1ª de 2 aprovações → SINDICO; aprovada ou recusada → quem lançou; origem fundo de reserva → SINDICO e REVISOR.
   - Aceite: testes conferem destinatários e assunto de cada evento.
 

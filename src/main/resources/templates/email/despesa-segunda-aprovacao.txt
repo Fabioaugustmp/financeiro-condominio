@@ -1,0 +1,10 @@
+A despesa abaixo recebeu a 1ª aprovação ([(${aprovador})]) e aguarda a 2ª aprovação do síndico.
+
+Código: [(${codigo})]
+Fornecedor: [(${fornecedor})]
+Categoria: [(${categoria})]
+Competência: [(${competencia})]
+Valor total: [(${valorTotal})]
+Descrição: [(${descricao})]
+
+Acesse a fila "A aprovar" no sistema para concluir a aprovação.

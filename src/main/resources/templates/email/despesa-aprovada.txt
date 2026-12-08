@@ -1,0 +1,9 @@
+A despesa lançada por você foi aprovada e já pode ser paga.
+
+Código: [(${codigo})]
+Fornecedor: [(${fornecedor})]
+Competência: [(${competencia})]
+Valor total: [(${valorTotal})]
+Descrição: [(${descricao})]
+
+Acesse a tela "A pagar" no sistema após efetuar o pagamento.

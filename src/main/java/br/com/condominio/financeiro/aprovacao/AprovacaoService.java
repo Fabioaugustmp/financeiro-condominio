@@ -14,6 +14,7 @@ import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
 import br.com.condominio.financeiro.despesa.StatusDespesa;
 import br.com.condominio.financeiro.despesa.TipoComprovante;
+import br.com.condominio.financeiro.notificacao.NotificacaoAprovacaoService;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Perfil;
 import br.com.condominio.financeiro.usuario.Usuario;
@@ -45,6 +46,7 @@ public class AprovacaoService {
   private final VerificadorPerfil verificador;
   private final AlertaService alertaService;
   private final AlertaRepository alertaRepository;
+  private final NotificacaoAprovacaoService notificacaoAprovacao;
   private final Clock clock;
 
   public AprovacaoService(
@@ -57,6 +59,7 @@ public class AprovacaoService {
       VerificadorPerfil verificador,
       AlertaService alertaService,
       AlertaRepository alertaRepository,
+      NotificacaoAprovacaoService notificacaoAprovacao,
       Clock clock) {
     this.despesas = despesas;
     this.aprovacoes = aprovacoes;
@@ -67,6 +70,7 @@ public class AprovacaoService {
     this.verificador = verificador;
     this.alertaService = alertaService;
     this.alertaRepository = alertaRepository;
+    this.notificacaoAprovacao = notificacaoAprovacao;
     this.clock = clock;
   }
 
@@ -280,6 +284,9 @@ public class AprovacaoService {
     if (obtidas >= exigidas) {
       despesa.marcarAprovada();
       alertaService.avaliar(despesa);
+      notificacaoAprovacao.notificarDespesaAprovada(despesa);
+    } else if (obtidas == 1 && exigidas == 2) {
+      notificacaoAprovacao.notificarPrimeiraDeDuasAprovacoes(despesa, aprovador);
     }
 
     return new ResultadoAprovacao(despesa, salva, obtidas, exigidas);
@@ -311,6 +318,7 @@ public class AprovacaoService {
             Aprovacao.recusada(
                 despesa, aprovador, aprovador.getPerfil(), motivo, OffsetDateTime.now(clock)));
     despesa.marcarRecusada();
+    notificacaoAprovacao.notificarDespesaRecusada(despesa, aprovador, motivo);
     return salva;
   }
 

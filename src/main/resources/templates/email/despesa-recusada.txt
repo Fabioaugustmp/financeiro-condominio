@@ -1,0 +1,9 @@
+A despesa lançada por você foi recusada por [(${avaliador})].
+
+Código: [(${codigo})]
+Fornecedor: [(${fornecedor})]
+Competência: [(${competencia})]
+Valor total: [(${valorTotal})]
+Motivo da recusa: [(${motivo})]
+
+Caso necessário, corrija lançando uma nova despesa no sistema.

@@ -21,6 +21,7 @@ import br.com.condominio.financeiro.comum.HistoricoEnvers;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.despesa.regras.ContextoDespesa;
 import br.com.condominio.financeiro.despesa.regras.ValidadorDespesa;
+import br.com.condominio.financeiro.notificacao.NotificacaoAprovacaoService;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
@@ -67,6 +68,7 @@ public class DespesaService {
   private final AlertaService alertaService;
   private final AlertaRepository alertaRepository;
   private final HistoricoEnvers historicoEnvers;
+  private final NotificacaoAprovacaoService notificacaoAprovacao;
   private final Clock clock;
 
   public DespesaService(
@@ -84,6 +86,7 @@ public class DespesaService {
       AlertaService alertaService,
       AlertaRepository alertaRepository,
       HistoricoEnvers historicoEnvers,
+      NotificacaoAprovacaoService notificacaoAprovacao,
       Clock clock) {
     this.despesas = despesas;
     this.comprovantes = comprovantes;
@@ -99,6 +102,7 @@ public class DespesaService {
     this.alertaService = alertaService;
     this.alertaRepository = alertaRepository;
     this.historicoEnvers = historicoEnvers;
+    this.notificacaoAprovacao = notificacaoAprovacao;
     this.clock = clock;
   }
 
@@ -557,6 +561,7 @@ public class DespesaService {
     }
     if (status == StatusDespesa.LANCADA) {
       alertaService.avaliar(salva);
+      notificacaoAprovacao.notificarDespesaLancada(salva);
     }
     return salva;
   }
