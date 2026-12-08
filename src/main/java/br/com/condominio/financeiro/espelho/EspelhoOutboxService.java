@@ -2,6 +2,8 @@ package br.com.condominio.financeiro.espelho;
 
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.StatusDespesa;
+import br.com.condominio.financeiro.entrada.Entrada;
+import br.com.condominio.financeiro.entrada.OrigemEntrada;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -71,6 +73,31 @@ public class EspelhoOutboxService {
       return Optional.empty();
     }
     return Optional.of(enfileirarDespesa(despesa, operacao, linksDrive));
+  }
+
+  /**
+   * Enfileira evento na aba {@code Entradas} (A–I; FIN-085). Entradas com origem {@code
+   * TRANSFERENCIA_INTERNA} nunca geram evento.
+   */
+  @Transactional
+  public Optional<EspelhoEvento> enfileirarEntradaSeAplicavel(
+      Entrada entrada, OperacaoEspelho operacao, List<String> linksDrive) {
+    if (entrada.getOrigem() == OrigemEntrada.TRANSFERENCIA_INTERNA) {
+      return Optional.empty();
+    }
+    OffsetDateTime agora = OffsetDateTime.now(clock);
+    List<Object> linha = new ArrayList<>(formatador.linhaEntrada(entrada, agora, linksDrive));
+    if (operacao == OperacaoEspelho.ATUALIZAR) {
+      preservarCarimboOriginal(entrada.getCodigo(), linha);
+    }
+    return Optional.of(
+        enfileirar(
+            AbaPlanilha.ENTRADAS,
+            "ENTRADA",
+            entrada.getId(),
+            entrada.getCodigo(),
+            operacao,
+            linha));
   }
 
   private void preservarCarimboOriginal(String finId, List<Object> linha) {

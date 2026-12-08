@@ -6,6 +6,9 @@ import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.FormaPagamento;
 import br.com.condominio.financeiro.despesa.OrigemRecurso;
 import br.com.condominio.financeiro.despesa.TipoGasto;
+import br.com.condominio.financeiro.entrada.Entrada;
+import br.com.condominio.financeiro.entrada.FormaRecebimento;
+import br.com.condominio.financeiro.entrada.OrigemEntrada;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -99,6 +102,20 @@ public class FormatadorEspelho {
     };
   }
 
+  public String formaRecebimento(FormaRecebimento forma) {
+    return switch (forma) {
+      case PIX -> "Pix";
+      case TED -> "TED";
+    };
+  }
+
+  public String tipoEntrada(OrigemEntrada origem) {
+    return switch (origem) {
+      case GARANTIDORA_REPASSE, GARANTIDORA_ADIANTAMENTO -> "Garantidora de Crédito";
+      default -> "Entradas Eventuais";
+    };
+  }
+
   public String comprovantes(List<String> linksDrive) {
     if (linksDrive == null || linksDrive.isEmpty()) {
       return "";
@@ -153,6 +170,23 @@ public class FormatadorEspelho {
     linha.add(comprovantes(linksDrive)); // P
     ContratoPlanilha.validarLarguraLinha(AbaPlanilha.DESPESAS, linha);
     return linha;
+  }
+
+  /**
+   * Monta a linha A–I (9 colunas) da aba Entradas a partir da entidade {@link Entrada} (FIN-085).
+   */
+  public List<Object> linhaEntrada(
+      Entrada entrada, OffsetDateTime momentoEvento, List<String> linksDrive) {
+    return linhaEntrada(
+        momentoEvento,
+        entrada.getPagante(),
+        entrada.getValor(),
+        entrada.getData(),
+        entrada.getDescricao(),
+        formaRecebimento(entrada.getFormaRecebimento()),
+        tipoEntrada(entrada.getOrigem()),
+        linksDrive,
+        entrada.getCompetencia());
   }
 
   /** Monta a linha A–I (9 colunas) da aba Entradas (fase 4). */

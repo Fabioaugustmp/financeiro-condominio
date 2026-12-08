@@ -319,20 +319,26 @@ public class EnviadorEspelho {
   }
 
   /**
-   * Envia para a pasta do sistema no Google Drive qualquer comprovante interno da despesa que ainda
-   * não tenha {@code url_drive_espelho} e atualiza a coluna P da linha antes de gravar no Sheets
-   * (FIN-084).
+   * Envia para a pasta do sistema no Google Drive qualquer comprovante interno do registro que
+   * ainda não tenha {@code url_drive_espelho} e atualiza a coluna de comprovantes antes de gravar
+   * no Sheets (Despesas col P = 15, Entradas col H = 7; FIN-084, FIN-085).
    */
   private void sincronizarComprovantesNoDrive(EspelhoEvento evento, List<Object> linhaEsperada) {
-    if (drive == null
-        || comprovantes == null
-        || armazenamento == null
-        || formatador == null
-        || !"DESPESA".equals(evento.getTipoRegistro())
-        || evento.getAba() != AbaPlanilha.DESPESAS) {
+    if (drive == null || comprovantes == null || armazenamento == null || formatador == null) {
       return;
     }
-    List<Comprovante> lista = comprovantes.findByDespesaIdOrderByIdAsc(evento.getRegistroId());
+    List<Comprovante> lista;
+    int colunaComprovantes;
+    if ("DESPESA".equals(evento.getTipoRegistro()) && evento.getAba() == AbaPlanilha.DESPESAS) {
+      lista = comprovantes.findByDespesaIdOrderByIdAsc(evento.getRegistroId());
+      colunaComprovantes = 15;
+    } else if ("ENTRADA".equals(evento.getTipoRegistro())
+        && evento.getAba() == AbaPlanilha.ENTRADAS) {
+      lista = comprovantes.findByEntradaIdOrderByIdAsc(evento.getRegistroId());
+      colunaComprovantes = 7;
+    } else {
+      return;
+    }
     if (lista.isEmpty()) {
       return;
     }
@@ -368,8 +374,7 @@ public class EnviadorEspelho {
       }
     }
     if (!links.isEmpty()) {
-      // Coluna P (índice 15) da aba Despesas.
-      linhaEsperada.set(15, formatador.comprovantes(links));
+      linhaEsperada.set(colunaComprovantes, formatador.comprovantes(links));
     }
   }
 }

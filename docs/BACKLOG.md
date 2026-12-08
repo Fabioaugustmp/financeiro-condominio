@@ -326,7 +326,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico ESPELHO DA PLANILHA (entradas e fundo)
 
-- [ ] **FIN-085 Espelhar entradas** · P · depende de: FIN-083, FIN-046
+- [x] **FIN-085 Espelhar entradas** · P · depende de: FIN-083, FIN-046
   - Entrada lançada gera evento na aba Entradas (A–I); correção em mês aberto gera ATUALIZAR. Origem TRANSFERENCIA_INTERNA não gera evento.
   - Aceite: repasse da garantidora aparece como `Garantidora de Crédito`; reserva de churrasqueira como `Entradas Eventuais`.
 

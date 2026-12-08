@@ -11,6 +11,8 @@ import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.despesa.Comprovante;
 import br.com.condominio.financeiro.despesa.ComprovanteRepository;
 import br.com.condominio.financeiro.despesa.TipoComprovante;
+import br.com.condominio.financeiro.espelho.EspelhoOutboxService;
+import br.com.condominio.financeiro.espelho.OperacaoEspelho;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
@@ -19,6 +21,7 @@ import br.com.condominio.financeiro.usuario.VerificadorPerfil;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +40,7 @@ public class EntradaService {
   private final ArmazenamentoArquivos armazenamento;
   private final UsuarioAtual usuarioAtual;
   private final VerificadorPerfil verificador;
+  private final EspelhoOutboxService espelhoOutbox;
 
   public EntradaService(
       EntradaRepository entradas,
@@ -45,7 +49,8 @@ public class EntradaService {
       UsuarioRepository usuarios,
       ArmazenamentoArquivos armazenamento,
       UsuarioAtual usuarioAtual,
-      VerificadorPerfil verificador) {
+      VerificadorPerfil verificador,
+      EspelhoOutboxService espelhoOutbox) {
     this.entradas = entradas;
     this.contas = contas;
     this.comprovantes = comprovantes;
@@ -53,6 +58,7 @@ public class EntradaService {
     this.armazenamento = armazenamento;
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
+    this.espelhoOutbox = espelhoOutbox;
   }
 
   public static String formatarCodigo(long numero) {
@@ -97,6 +103,7 @@ public class EntradaService {
     String codigo = formatarCodigo(entradas.proximoNumeroCodigo());
     Entrada salva = entradas.save(Entrada.nova(codigo, conta, usuarioLancador(), dados));
     salvarComprovanteOpcional(salva, dados.comprovante());
+    espelhoOutbox.enfileirarEntradaSeAplicavel(salva, OperacaoEspelho.CRIAR, List.of());
     return salva;
   }
 
@@ -108,7 +115,21 @@ public class EntradaService {
     Conta conta = buscarConta(dados.contaId());
     existente.alterar(conta, dados);
     salvarComprovanteOpcional(existente, dados.comprovante());
+    espelhoOutbox.enfileirarEntradaSeAplicavel(
+        existente, OperacaoEspelho.ATUALIZAR, linksComprovantesAtuais(existente.getId()));
     return existente;
+  }
+
+  private List<String> linksComprovantesAtuais(Long entradaId) {
+    List<String> links = new ArrayList<>();
+    for (Comprovante c : comprovantes.findByEntradaIdOrderByIdAsc(entradaId)) {
+      if (c.getUrlDriveEspelho() != null && !c.getUrlDriveEspelho().isBlank()) {
+        links.add(c.getUrlDriveEspelho());
+      } else if (c.getUrlExterna() != null && !c.getUrlExterna().isBlank()) {
+        links.add(c.getUrlExterna());
+      }
+    }
+    return links;
   }
 
   private void validarDados(EntradaDados dados) {
