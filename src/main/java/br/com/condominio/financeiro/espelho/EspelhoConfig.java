@@ -5,10 +5,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.client.RestClient;
 
-/** Registra os beans do cliente Google do espelho (FIN-081). */
+/** Registra os beans do cliente Google do espelho e habilita o agendador da fila (FIN-081/083). */
 @Configuration
+@EnableScheduling
 @EnableConfigurationProperties(EspelhoProperties.class)
 public class EspelhoConfig {
 

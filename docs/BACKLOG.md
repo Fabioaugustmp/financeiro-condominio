@@ -225,7 +225,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - `ContratoPlanilha` com as três abas, faixas de colunas e cabeçalhos exatos da seção 4 do ESPELHO_PLANILHA. `VerificadorPlanilha` confere cabeçalhos e localidade pt_BR. `FormatadorEspelho` converte valores (dinheiro como número, datas `dd/MM/yyyy`, apóstrofo em Parcelas e NF, maiúsculas, mês por extenso da competência).
   - Aceite: testes com os cabeçalhos de `dados/planilha_espelho_FinRPP_modelo.txt`; cabeçalho alterado bloqueia; `'02/06`, `'6.181` e chave de 44 dígitos preservados como texto; 2627.47 enviado como número.
 
-- [ ] **FIN-083 Fila de eventos do espelho (outbox)** · G · depende de: FIN-082
+- [x] **FIN-083 Fila de eventos do espelho (outbox)** · G · depende de: FIN-082
   - Tabela `espelho_evento` (aba, tipo de registro, id do registro, operação CRIAR/ATUALIZAR, conteúdo da linha em JSON, status PENDENTE/ENVIADO/ERRO/DIVERGENTE/BLOQUEADO, tentativas, último erro, linha na planilha, criado_em, enviado_em). Evento gravado na mesma transação da mudança de negócio.
   - Enviador `@Scheduled` a cada minuto, um evento por vez, em ordem: verifica contrato; procura `fin_id` por developer metadata; se não existe, calcula a próxima linha pela coluna A e grava com `values.update` no intervalo exato, depois cria o metadata; se existe, atualiza a mesma linha; lê de volta e compara. Nova tentativa com espera crescente; após 5 falhas, ERRO e alerta.
   - Aceite: testes com um servidor HTTP falso (WireMock ou MockRestServiceServer): queda no meio do envio não duplica a linha; colunas fora da faixa nunca aparecem em nenhuma requisição; nenhuma chamada a `append`, `deleteDimension` ou `insertDimension`; modo SIMULACAO não faz nenhuma escrita.
