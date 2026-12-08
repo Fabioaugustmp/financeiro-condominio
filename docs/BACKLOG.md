@@ -175,7 +175,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Comprovante NF ou BOLETO obrigatório; campos travados após APROVADA; justificativa quando o valor difere mais de 1% do contrato.
   - Aceite: testes para cada regra, incluindo tentativa de editar valor depois de aprovada.
 
-- [ ] **FIN-030 Tela Nova despesa** · G · depende de: FIN-025 a FIN-029, FIN-007
+- [x] **FIN-030 Tela Nova despesa** · G · depende de: FIN-025 a FIN-029, FIN-007
   - Formulário mobile-first conforme `docs/design/telas/nova-despesa.html` (se existir) e DESIGN.md. Busca de fornecedor e contrato (HTMX), preenchimento automático de categoria, parcela, total de parcelas e valor de referência; total exibido como texto; upload por câmera; erros por campo. Botões "Enviar para aprovação" e "Salvar rascunho".
   - Aceite: teste web do fluxo feliz e de cada erro de bloqueio; conferência visual no celular (largura 390 px) e no computador.
 

@@ -10,6 +10,7 @@ import br.com.condominio.financeiro.cadastro.conta.Conta;
 import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
 import br.com.condominio.financeiro.cadastro.contrato.Contrato;
 import br.com.condominio.financeiro.cadastro.contrato.ContratoRepository;
+import br.com.condominio.financeiro.cadastro.contrato.SituacaoContrato;
 import br.com.condominio.financeiro.cadastro.fornecedor.Fornecedor;
 import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
@@ -106,6 +107,72 @@ public class DespesaService {
   public List<Comprovante> listarComprovantes(Long despesaId) {
     buscar(despesaId);
     return comprovantes.findByDespesaIdOrderByIdAsc(despesaId);
+  }
+
+  @Transactional(readOnly = true)
+  public FormularioDespesaAux.Opcoes opcoesFormulario(Long fornecedorId) {
+    verificador.exigirAcao(Acao.LANCAR_DESPESA);
+    List<Contrato> listaContratos =
+        fornecedorId == null
+            ? contratos.findBySituacaoOrderByObjetoAsc(SituacaoContrato.VIGENTE)
+            : contratos.findByFornecedorIdAndSituacaoOrderByObjetoAsc(
+                fornecedorId, SituacaoContrato.VIGENTE);
+    return new FormularioDespesaAux.Opcoes(
+        fornecedores.findAllByOrderByNomeAsc(),
+        categorias.findAllByOrderByNomeAsc(),
+        listaContratos,
+        contas.findAllByOrderByNomeAsc());
+  }
+
+  @Transactional(readOnly = true)
+  public List<Fornecedor> buscarFornecedoresParaLancamento(String trecho) {
+    verificador.exigirAcao(Acao.LANCAR_DESPESA);
+    if (trecho == null || trecho.isBlank()) {
+      return fornecedores.findAllByOrderByNomeAsc();
+    }
+    return fornecedores.findByNomeContainingIgnoreCaseOrderByNomeAsc(trecho.trim());
+  }
+
+  @Transactional(readOnly = true)
+  public FormularioDespesaAux.SugestaoFornecedor sugestaoFornecedor(Long fornecedorId) {
+    verificador.exigirAcao(Acao.LANCAR_DESPESA);
+    if (fornecedorId == null) {
+      return new FormularioDespesaAux.SugestaoFornecedor(
+          null, contratos.findBySituacaoOrderByObjetoAsc(SituacaoContrato.VIGENTE));
+    }
+    Fornecedor f = fornecedor(fornecedorId);
+    Long catId = f.getCategoriaPadrao() == null ? null : f.getCategoriaPadrao().getId();
+    List<Contrato> vigentes =
+        contratos.findByFornecedorIdAndSituacaoOrderByObjetoAsc(
+            fornecedorId, SituacaoContrato.VIGENTE);
+    return new FormularioDespesaAux.SugestaoFornecedor(catId, vigentes);
+  }
+
+  @Transactional(readOnly = true)
+  public FormularioDespesaAux.SugestaoContrato sugestaoContrato(Long contratoId) {
+    verificador.exigirAcao(Acao.LANCAR_DESPESA);
+    if (contratoId == null) {
+      return new FormularioDespesaAux.SugestaoContrato(null, 1, 1, null);
+    }
+    Contrato c = contratoOpcional(contratoId);
+    int total = c.getParcelasTotais() == null ? 1 : c.getParcelasTotais();
+    int proxima = 1;
+    if (c.getParcelasTotais() != null) {
+      Integer maior =
+          despesas.findMaiorParcelaPaga(
+              c.getId(),
+              List.of(
+                  StatusDespesa.LANCADA,
+                  StatusDespesa.APROVADA,
+                  StatusDespesa.PAGA,
+                  StatusDespesa.CONCILIADA,
+                  StatusDespesa.MIGRADA));
+      if (maior != null) {
+        proxima = Math.min(maior + 1, total);
+      }
+    }
+    return new FormularioDespesaAux.SugestaoContrato(
+        c.getCategoria().getId(), proxima, total, c.getValorMensalReferencia());
   }
 
   @Transactional

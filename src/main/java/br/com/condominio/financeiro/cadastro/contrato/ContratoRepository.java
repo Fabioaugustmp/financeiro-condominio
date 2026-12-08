@@ -9,5 +9,10 @@ public interface ContratoRepository extends JpaRepository<Contrato, Long> {
 
   List<Contrato> findByFornecedorIdAndCategoriaId(Long fornecedorId, Long categoriaId);
 
+  List<Contrato> findByFornecedorIdAndSituacaoOrderByObjetoAsc(
+      Long fornecedorId, SituacaoContrato situacao);
+
+  List<Contrato> findBySituacaoOrderByObjetoAsc(SituacaoContrato situacao);
+
   boolean existsByFornecedorIdAndObjetoIgnoreCase(Long fornecedorId, String objeto);
 }
