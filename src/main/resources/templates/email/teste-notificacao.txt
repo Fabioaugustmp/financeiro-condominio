@@ -1,0 +1,6 @@
+Olá, [(${nome})].
+
+[(${mensagem})]
+
+--
+Sistema Financeiro do Condomínio

@@ -262,7 +262,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico NOTIFICAÇÕES
 
-- [ ] **FIN-044 Infraestrutura de e-mail** · P · depende de: FIN-002
+- [x] **FIN-044 Infraestrutura de e-mail** · P · depende de: FIN-002
   - EmailService com templates Thymeleaf de texto; envio após commit (`@TransactionalEventListener`); Mailpit no local.
   - Aceite: teste de integração verifica e-mail enviado só quando a transação confirma.
 
