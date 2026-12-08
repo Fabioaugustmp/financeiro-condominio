@@ -316,7 +316,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Conforme `telas/conciliacao.html`: resumo, seções Sem lançamento, Ambíguos, Conciliados; vincular manualmente com motivo; criar despesa a partir de uma saída.
   - Aceite: vínculo manual grava método MANUAL, autor e motivo.
 
-- [ ] **FIN-053 Aviso de saída sem lançamento** · P · depende de: FIN-051, FIN-044
+- [x] **FIN-053 Aviso de saída sem lançamento** · P · depende de: FIN-051, FIN-044
   - E-mail ao FINANCEIRO e ao SINDICO para cada lançamento SEM_CORRESPONDENTE.
   - Aceite: teste de destinatários.
 

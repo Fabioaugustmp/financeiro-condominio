@@ -10,6 +10,7 @@ import br.com.condominio.financeiro.entrada.Entrada;
 import br.com.condominio.financeiro.entrada.EntradaRepository;
 import br.com.condominio.financeiro.entrada.TransferenciaInterna;
 import br.com.condominio.financeiro.entrada.TransferenciaInternaRepository;
+import br.com.condominio.financeiro.notificacao.NotificacaoExtratoService;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
@@ -44,6 +45,7 @@ public class ConciliacaoService {
   private final UsuarioRepository usuarios;
   private final UsuarioAtual usuarioAtual;
   private final VerificadorPerfil verificador;
+  private final NotificacaoExtratoService notificacaoExtrato;
 
   public ConciliacaoService(
       LancamentoExtratoRepository lancamentos,
@@ -54,7 +56,8 @@ public class ConciliacaoService {
       TransferenciaInternaRepository transferencias,
       UsuarioRepository usuarios,
       UsuarioAtual usuarioAtual,
-      VerificadorPerfil verificador) {
+      VerificadorPerfil verificador,
+      NotificacaoExtratoService notificacaoExtrato) {
     this.lancamentos = lancamentos;
     this.importacoes = importacoes;
     this.contas = contas;
@@ -64,6 +67,7 @@ public class ConciliacaoService {
     this.usuarios = usuarios;
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
+    this.notificacaoExtrato = notificacaoExtrato;
   }
 
   @Transactional
@@ -86,8 +90,10 @@ public class ConciliacaoService {
     int conciliados = 0;
     int ambiguos = 0;
     List<LancamentoExtrato> semCorrespondente = new ArrayList<>();
+    List<LancamentoExtrato> novasSaidasSemCorrespondente = new ArrayList<>();
 
     for (LancamentoExtrato lancamento : pendentes) {
+      StatusConciliacao statusAnterior = lancamento.getStatusConciliacao();
       StatusConciliacao resultado =
           lancamento.isSaida()
               ? conciliarSaida(lancamento, autor, despesasUsadas, transferenciasUsadas)
@@ -95,12 +101,18 @@ public class ConciliacaoService {
       switch (resultado) {
         case CONCILIADO -> conciliados++;
         case AMBIGUO -> ambiguos++;
-        case SEM_CORRESPONDENTE -> semCorrespondente.add(lancamento);
+        case SEM_CORRESPONDENTE -> {
+          semCorrespondente.add(lancamento);
+          if (lancamento.isSaida() && statusAnterior != StatusConciliacao.SEM_CORRESPONDENTE) {
+            novasSaidasSemCorrespondente.add(lancamento);
+          }
+        }
         default -> {
           // não ocorre no fluxo automático
         }
       }
     }
+    notificacaoExtrato.notificarSaidasSemCorrespondente(novasSaidasSemCorrespondente);
     return new ResumoConciliacao(
         conciliados, ambiguos, semCorrespondente.size(), List.copyOf(semCorrespondente));
   }

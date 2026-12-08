@@ -1,0 +1,9 @@
+Uma saída identificada no extrato bancário não possui lançamento correspondente no sistema.
+
+Conta: [(${conta})]
+Data: [(${data})]
+Valor: [(${valor})]
+Descrição do banco: [(${memo})]
+Identificador (FITID): [(${fitid})]
+
+Acesse a tela "Conciliação" no sistema para vincular ou registrar a despesa correspondente.
