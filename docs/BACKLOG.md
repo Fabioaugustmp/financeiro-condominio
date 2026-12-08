@@ -167,7 +167,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Total de parcelas igual ao contrato; parcela não repete no mesmo contrato.
   - Aceite: testes reproduzindo D0037/D0038/D0364/D0365 ("01/01" num contrato de 36) e D0315 (18/46 num contrato de 48).
 
-- [ ] **FIN-028 Regra B07 fundo de reserva** · P · depende de: FIN-024
+- [x] **FIN-028 Regra B07 fundo de reserva** · P · depende de: FIN-024
   - Origem FUNDO_RESERVA só com categoria que permite ou com comprovante tipo ATA.
   - Aceite: testes reproduzindo D0004 e D0005; com ata anexada, passa.
 
