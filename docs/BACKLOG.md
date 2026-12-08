@@ -288,7 +288,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Entidade, migração, telas de lançamento e lista. Origens da ESPECIFICACAO. Adiantamento da garantidora destacado como dívida.
   - Aceite: lançamento de adiantamento de R$ 10.000,00 aparece no relatório como dívida, não como receita.
 
-- [ ] **FIN-047 Transferência interna** · M · depende de: FIN-015
+- [x] **FIN-047 Transferência interna** · M · depende de: FIN-015
   - Entidade, migração, telas. Conta origem e destino, valor, tarifa, motivo. Aplicação e resgate do fundo de reserva usam este registro.
   - Aceite: resgate de R$ 13.567,00 com tarifa de R$ 268,66 registra as duas contas e a tarifa separadamente.
 

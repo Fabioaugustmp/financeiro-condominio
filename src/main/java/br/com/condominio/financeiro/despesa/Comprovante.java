@@ -3,6 +3,7 @@ package br.com.condominio.financeiro.despesa;
 import br.com.condominio.financeiro.armazenamento.ArquivoArmazenado;
 import br.com.condominio.financeiro.comum.BaseEntity;
 import br.com.condominio.financeiro.entrada.Entrada;
+import br.com.condominio.financeiro.entrada.TransferenciaInterna;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -41,6 +42,10 @@ public class Comprovante extends BaseEntity {
   @ManyToOne(fetch = FetchType.LAZY)
   @JoinColumn(name = "entrada_id")
   private Entrada entrada;
+
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "transferencia_id")
+  private TransferenciaInterna transferencia;
 
   @Enumerated(EnumType.STRING)
   @Column(nullable = false, length = 30)
@@ -97,6 +102,19 @@ public class Comprovante extends BaseEntity {
     return c;
   }
 
+  public static Comprovante deArquivoTransferencia(
+      TransferenciaInterna transferencia, TipoComprovante tipo, ArquivoArmazenado arquivo) {
+    Comprovante c = new Comprovante();
+    c.transferencia = transferencia;
+    c.tipo = tipo;
+    c.arquivoChave = arquivo.chave();
+    c.arquivoNome = arquivo.nomeOriginal();
+    c.arquivoTipo = arquivo.tipo();
+    c.arquivoTamanho = arquivo.tamanho();
+    c.sha256 = arquivo.sha256();
+    return c;
+  }
+
   public static Comprovante deUrlExterna(Despesa despesa, TipoComprovante tipo, String urlExterna) {
     Comprovante c = new Comprovante();
     c.despesa = despesa;
@@ -120,6 +138,10 @@ public class Comprovante extends BaseEntity {
 
   public Entrada getEntrada() {
     return entrada;
+  }
+
+  public TransferenciaInterna getTransferencia() {
+    return transferencia;
   }
 
   public TipoComprovante getTipo() {
