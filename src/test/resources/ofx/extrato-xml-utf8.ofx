@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?OFX OFXHEADER="200" VERSION="220" SECURITY="NONE" OLDFILEUID="NONE" NEWFILEUID="NONE"?>
+<OFX>
+  <BANKMSGSRSV1>
+    <STMTTRNRS>
+      <TRNUID>1</TRNUID>
+      <STMTRS>
+        <CURDEF>BRL</CURDEF>
+        <BANKACCTFROM>
+          <BANKID>756</BANKID>
+          <ACCTID>99887-0</ACCTID>
+          <ACCTTYPE>CHECKING</ACCTTYPE>
+        </BANKACCTFROM>
+        <BANKTRANLIST>
+          <DTSTART>20261001</DTSTART>
+          <DTEND>20261031</DTEND>
+          <STMTTRN>
+            <TRNTYPE>CREDIT</TRNTYPE>
+            <DTPOSTED>20261010140000[-3:BRT]</DTPOSTED>
+            <TRNAMT>500.00</TRNAMT>
+            <FITID>XML-001</FITID>
+            <NAME>PJ BANK &amp; CIA</NAME>
+            <MEMO>Reserva de salão de festas</MEMO>
+          </STMTTRN>
+          <STMTTRN>
+            <TRNTYPE>DEBIT</TRNTYPE>
+            <DTPOSTED>20261016150000[-3:BRT]</DTPOSTED>
+            <TRNAMT>-126.35</TRNAMT>
+            <FITID>XML-002</FITID>
+            <NAME>EQUATORIAL ENERGIA</NAME>
+            <MEMO>Débito automático manutenção</MEMO>
+          </STMTTRN>
+        </BANKTRANLIST>
+        <LEDGERBAL>
+          <BALAMT>10373.65</BALAMT>
+          <DTASOF>20261031</DTASOF>
+        </LEDGERBAL>
+      </STMTRS>
+    </STMTTRNRS>
+  </BANKMSGSRSV1>
+</OFX>

@@ -298,7 +298,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico EXTRATO
 
-- [ ] **FIN-049 Parser OFX** · M · depende de: FIN-001
+- [x] **FIN-049 Parser OFX** · M · depende de: FIN-001
   - Lê SGML (OFX 1.x) e XML (OFX 2.x), ISO-8859-1 e UTF-8: `ACCTID`, `STMTTRN` (`FITID`, `DTPOSTED`, `TRNAMT`, `NAME`, `MEMO`), saldo final (`LEDGERBAL`). Valores com ponto ou vírgula decimal.
   - Aceite: testes com fixtures SGML e XML criadas no projeto, incluindo crédito, débito, memo com acento e data com fuso.
 
