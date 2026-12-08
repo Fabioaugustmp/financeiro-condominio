@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Ficha do contrato</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina" th:text="${ficha.contrato.objeto}">Contrato</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4" th:with="c=${ficha.contrato}">
+
+  <div class="flex flex-wrap gap-3">
+    <a th:if="${podeEditar}" th:href="@{/cadastros/contratos/{id}/editar(id=${c.id})}"
+       class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Editar contrato</a>
+    <a th:href="@{/cadastros/contratos}"
+       class="inline-flex min-h-11 items-center justify-center rounded-campo border border-borda px-4 text-sm text-texto">Voltar para contratos</a>
+  </div>
+
+  <section class="grid grid-cols-2 gap-4 rounded-painel border border-borda bg-superficie p-4 md:grid-cols-4">
+    <div>
+      <p class="text-xs text-texto-secundario">Fornecedor</p>
+      <p class="mt-1 text-sm font-semibold text-texto" th:text="${c.fornecedor.nome}">Fornecedor</p>
+    </div>
+    <div>
+      <p class="text-xs text-texto-secundario">Categoria</p>
+      <p class="mt-1 text-sm text-texto" th:text="${c.categoria.nome}">Categoria</p>
+    </div>
+    <div>
+      <p class="text-xs text-texto-secundario">Valor mensal de referência</p>
+      <p class="mt-1 text-sm font-semibold tabular-nums text-texto"
+         th:text="${c.valorMensalReferencia != null} ? ${@fmt.dinheiro(c.valorMensalReferencia)} : 'Variável'">R$ 0,00</p>
+    </div>
+    <div>
+      <p class="text-xs text-texto-secundario">Situação</p>
+      <p class="mt-1 text-sm text-texto" th:text="${c.situacao.rotulo}">Vigente</p>
+    </div>
+    <div>
+      <p class="text-xs text-texto-secundario">Parcelas pagas</p>
+      <p class="mt-1 text-sm font-semibold tabular-nums text-texto" th:text="${ficha.resumoParcelas()}">22 de 36</p>
+    </div>
+    <div>
+      <p class="text-xs text-texto-secundario">Próxima parcela</p>
+      <p class="mt-1 text-sm tabular-nums text-texto" th:text="${ficha.resumoProximaParcela()}">23 de 36</p>
+    </div>
+    <div>
+      <p class="text-xs text-texto-secundario">Último reajuste observado</p>
+      <p class="mt-1 text-sm tabular-nums text-texto"
+         th:text="${ficha.ultimoReajuste != null} ? ${ficha.ultimoReajuste} : 'Sem reajuste observado'">—</p>
+    </div>
+    <div>
+      <p class="text-xs text-texto-secundario">Índice / data-base</p>
+      <p class="mt-1 text-sm text-texto"
+         th:text="${c.indiceReajuste != null and !#strings.isEmpty(c.indiceReajuste)} ? ${c.indiceReajuste + (c.dataBaseReajuste != null ? ' · ' + @fmt.data(c.dataBaseReajuste) : '')} : 'Não informado'">—</p>
+    </div>
+  </section>
+
+  <section class="flex flex-col gap-2">
+    <h2 class="text-base font-semibold text-texto">Despesas ligadas</h2>
+
+    <p th:if="${#lists.isEmpty(ficha.despesas)}"
+       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+      Nenhuma despesa vinculada a este contrato.
+    </p>
+
+    <div th:unless="${#lists.isEmpty(ficha.despesas)}"
+         class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-borda text-xs text-texto-secundario">
+            <th scope="col" class="h-10 px-3 text-left font-normal">Código</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Competência</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Parcela</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Pagamento</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Valor total</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="d : ${ficha.despesas}" class="h-10 border-b border-borda last:border-b-0">
+            <td class="px-3 font-semibold tabular-nums" th:text="${d.codigo}">D0001</td>
+            <td class="px-3 tabular-nums" th:text="${@fmt.competencia(d.competencia)}">10/2026</td>
+            <td class="px-3 tabular-nums" th:text="${d.parcela + ' de ' + d.totalParcelas}">22 de 36</td>
+            <td class="px-3 tabular-nums" th:text="${d.dataPagamento != null} ? ${@fmt.data(d.dataPagamento)} : '—'">16/10/2026</td>
+            <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(d.valorTotal)}">R$ 6.500,00</td>
+            <td class="px-3" th:text="${d.status.rotulo}">Migrada</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

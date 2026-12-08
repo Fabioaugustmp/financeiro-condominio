@@ -32,13 +32,20 @@
       </thead>
       <tbody>
         <tr th:each="c : ${contratos}" class="h-10 border-b border-borda last:border-b-0">
-          <td class="px-3" th:text="${c.objeto}">Objeto</td>
+          <td class="px-3">
+            <a th:href="@{/cadastros/contratos/{id}(id=${c.id})}"
+               class="text-destaque hover:underline" th:text="${c.objeto}">Objeto</a>
+          </td>
           <td class="px-3" th:text="${c.fornecedor.nome}">Fornecedor</td>
           <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(c.valorMensalReferencia)}">R$ 0,00</td>
           <td class="px-3" th:text="${c.situacao.rotulo}">Vigente</td>
           <td class="px-3 text-right">
-            <a th:if="${podeEditar}" th:href="@{/cadastros/contratos/{id}/editar(id=${c.id})}"
-               class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${c.objeto}"></th:block></span></a>
+            <div class="inline-flex items-center justify-end gap-3">
+              <a th:href="@{/cadastros/contratos/{id}(id=${c.id})}"
+                 class="inline-flex min-h-11 items-center text-sm text-destaque">Ficha<span class="sr-only"> de <th:block th:text="${c.objeto}"></th:block></span></a>
+              <a th:if="${podeEditar}" th:href="@{/cadastros/contratos/{id}/editar(id=${c.id})}"
+                 class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${c.objeto}"></th:block></span></a>
+            </div>
           </td>
         </tr>
       </tbody>

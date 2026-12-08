@@ -106,4 +106,16 @@ public interface DespesaRepository extends JpaRepository<Despesa, Long> {
       @Param("competencia") LocalDate competencia,
       @Param("statusExcluidos") Collection<StatusDespesa> statusExcluidos,
       @Param("idIgnorado") Long idIgnorado);
+
+  List<Despesa> findByContratoIdOrderByCompetenciaDescIdDesc(Long contratoId);
+
+  @Query(
+      """
+      SELECT MAX(d.parcela) FROM Despesa d
+      WHERE d.contrato.id = :contratoId
+        AND d.status IN :statusPagos
+      """)
+  Integer findMaiorParcelaPaga(
+      @Param("contratoId") Long contratoId,
+      @Param("statusPagos") Collection<StatusDespesa> statusPagos);
 }

@@ -8,9 +8,16 @@ import br.com.condominio.financeiro.cadastro.categoria.CategoriaRepository;
 import br.com.condominio.financeiro.cadastro.fornecedor.Fornecedor;
 import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.Formatadores;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.despesa.Despesa;
+import br.com.condominio.financeiro.despesa.DespesaRepository;
+import br.com.condominio.financeiro.despesa.StatusDespesa;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,24 +27,32 @@ import org.springframework.transaction.annotation.Transactional;
 public class ContratoService {
 
   private static final String PDF = "application/pdf";
+  private static final List<StatusDespesa> STATUS_PAGOS =
+      List.of(StatusDespesa.PAGA, StatusDespesa.CONCILIADA, StatusDespesa.MIGRADA);
 
   private final ContratoRepository contratos;
   private final FornecedorRepository fornecedores;
   private final CategoriaRepository categorias;
+  private final DespesaRepository despesas;
   private final ArmazenamentoArquivos armazenamento;
   private final VerificadorPerfil verificador;
+  private final Formatadores fmt;
 
   public ContratoService(
       ContratoRepository contratos,
       FornecedorRepository fornecedores,
       CategoriaRepository categorias,
+      DespesaRepository despesas,
       ArmazenamentoArquivos armazenamento,
-      VerificadorPerfil verificador) {
+      VerificadorPerfil verificador,
+      Formatadores fmt) {
     this.contratos = contratos;
     this.fornecedores = fornecedores;
     this.categorias = categorias;
+    this.despesas = despesas;
     this.armazenamento = armazenamento;
     this.verificador = verificador;
+    this.fmt = fmt;
   }
 
   @Transactional(readOnly = true)
@@ -52,6 +67,52 @@ public class ContratoService {
     return contratos
         .findById(id)
         .orElseThrow(() -> new RegistroNaoEncontradoException("Contrato não encontrado."));
+  }
+
+  /**
+   * Ficha completa do contrato com despesas ligadas, parcelas pagas, próxima parcela e reajuste.
+   */
+  @Transactional(readOnly = true)
+  public FichaContrato ficha(Long id) {
+    Contrato contrato = buscar(id);
+    List<Despesa> ligadas = despesas.findByContratoIdOrderByCompetenciaDescIdDesc(id);
+    Integer parcelasPagas = null;
+    Integer proximaParcela = null;
+    if (contrato.getParcelasTotais() != null) {
+      Integer maior = despesas.findMaiorParcelaPaga(id, STATUS_PAGOS);
+      parcelasPagas = maior == null ? 0 : maior;
+      proximaParcela = parcelasPagas < contrato.getParcelasTotais() ? parcelasPagas + 1 : null;
+    }
+    String ultimoReajuste = calcularUltimoReajuste(ligadas, contrato);
+    return new FichaContrato(contrato, ligadas, parcelasPagas, proximaParcela, ultimoReajuste);
+  }
+
+  private String calcularUltimoReajuste(List<Despesa> ligadasDesc, Contrato contrato) {
+    if (contrato.isPagamentoEmPartes()) {
+      return null;
+    }
+    List<Despesa> cronologica = new ArrayList<>();
+    for (Despesa d : ligadasDesc) {
+      if (STATUS_PAGOS.contains(d.getStatus())) {
+        cronologica.add(d);
+      }
+    }
+    Collections.reverse(cronologica);
+    String ultimo = null;
+    BigDecimal anterior = null;
+    for (Despesa d : cronologica) {
+      BigDecimal atual = d.getValorTotal();
+      if (anterior != null && atual.compareTo(anterior) > 0) {
+        ultimo =
+            fmt.competencia(d.getCompetencia())
+                + ": "
+                + fmt.dinheiro(anterior)
+                + " → "
+                + fmt.dinheiro(atual);
+      }
+      anterior = atual;
+    }
+    return ultimo;
   }
 
   @Transactional

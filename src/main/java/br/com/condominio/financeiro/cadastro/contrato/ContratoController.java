@@ -46,6 +46,14 @@ class ContratoController {
     return "cadastros/contratos/lista";
   }
 
+  @GetMapping("/{id}")
+  String ficha(@PathVariable Long id, Model modelo) {
+    modelo.addAttribute("ficha", servico.ficha(id));
+    modelo.addAttribute("podeEditar", verificador.pode(Acao.EDITAR_CADASTROS));
+    modelo.addAttribute("menuAtivo", "contratos");
+    return "cadastros/contratos/ficha";
+  }
+
   @GetMapping("/novo")
   String novo(Model modelo) {
     modelo.addAttribute("form", new ContratoForm());

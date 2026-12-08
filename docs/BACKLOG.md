@@ -109,7 +109,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Entidade, migração, CRUD (FINANCEIRO). Tipos CORRENTE, APLICACAO_FUNDO_RESERVA, CARTEIRA_DIGITAL; saldo inicial e data.
   - Aceite: CRUD funcional; só FINANCEIRO edita.
 
-- [ ] **FIN-016 Contrato** · M · depende de: FIN-014, FIN-012
+- [x] **FIN-016 Contrato** · M · depende de: FIN-014, FIN-012
   - Entidade, migração, CRUD com upload do PDF (usa FIN-018). Campos da ESPECIFICACAO. Ficha mostra despesas ligadas, parcelas pagas x totais e próxima parcela (calculados por consulta).
   - Aceite: ficha mostra "22 de 36" para o contrato de monitoramento após a carga das despesas (verificado na fase 2).
 
