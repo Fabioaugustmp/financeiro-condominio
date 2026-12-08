@@ -84,6 +84,12 @@
              th:classappend="${menuAtivo == 'transferencias'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'transferencias'} ? 'page' : null">Transferências</a>
         </li>
+        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).IMPORTAR_EXTRATO)}">
+          <a th:href="@{/extrato}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'extrato'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'extrato'} ? 'page' : null">Extrato</a>
+        </li>
         <li>
           <a th:href="@{/alertas}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"

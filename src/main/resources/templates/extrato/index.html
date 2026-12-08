@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Extrato bancário</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Extrato bancário</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block>
+
+  <section class="rounded-painel border border-borda bg-superficie p-4">
+    <h2 class="text-base font-semibold text-texto">Importar arquivo OFX</h2>
+    <p class="mt-1 text-xs text-texto-secundario">
+      A conta é identificada automaticamente pelo código ACCTID do extrato. Reimportar o mesmo arquivo não duplica lançamentos.
+    </p>
+    <form method="post" th:action="@{/extrato/importar}" enctype="multipart/form-data"
+          class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div>
+        <label for="arquivo-ofx" class="mb-1 block text-xs text-texto-secundario">Arquivo OFX</label>
+        <input id="arquivo-ofx" name="arquivo" type="file" accept=".ofx,application/x-ofx,text/plain" required
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 py-2 text-sm text-texto">
+      </div>
+      <div>
+        <label for="conta-ofx" class="mb-1 block text-xs text-texto-secundario">Conta (opcional — sobrescreve ACCTID)</label>
+        <select id="conta-ofx" name="contaId"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Identificar pelo ACCTID</option>
+          <option th:each="c : ${contas}" th:value="${c.id}" th:text="${c.nome}">Conta</option>
+        </select>
+      </div>
+      <div class="flex items-end">
+        <button type="submit"
+                class="min-h-11 w-full rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
+          Importar OFX
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="flex flex-col gap-2">
+    <h2 class="text-base font-semibold text-texto">Importações recentes</h2>
+    <p th:if="${#lists.isEmpty(importacoes)}"
+       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+      Nenhum extrato importado ainda.
+    </p>
+    <div th:unless="${#lists.isEmpty(importacoes)}"
+         class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-borda text-xs text-texto-secundario">
+            <th scope="col" class="h-10 px-3 text-left font-normal">Importado em</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Conta</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Arquivo</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Período</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Lançamentos</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Saldo final informado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="imp : ${importacoes}" class="h-10 border-b border-borda last:border-b-0">
+            <td class="px-3 tabular-nums" th:text="${@fmt.dataHora(imp.importadoEm)}">16/10/2026 14:00</td>
+            <td class="px-3 font-semibold text-texto" th:text="${imp.conta.nome}">Sicoob</td>
+            <td class="px-3 text-texto-secundario" th:text="${imp.arquivoNome}">extrato.ofx</td>
+            <td class="px-3 tabular-nums text-xs text-texto-secundario">
+              <span th:if="${imp.dataInicio != null and imp.dataFim != null}"
+                    th:text="${@fmt.data(imp.dataInicio) + ' a ' + @fmt.data(imp.dataFim)}">01/10 a 31/10</span>
+              <span th:unless="${imp.dataInicio != null and imp.dataFim != null}">—</span>
+            </td>
+            <td class="px-3 text-right tabular-nums"
+                th:text="${imp.totalLancamentos + ' (' + imp.novosLancamentos + ' novos)'}">61 (61 novos)</td>
+            <td class="px-3 text-right font-semibold tabular-nums"
+                th:text="${imp.saldoFinal != null} ? ${@fmt.dinheiro(imp.saldoFinal)} : '—'">R$ 0,00</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

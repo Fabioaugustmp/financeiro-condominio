@@ -302,7 +302,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Lê SGML (OFX 1.x) e XML (OFX 2.x), ISO-8859-1 e UTF-8: `ACCTID`, `STMTTRN` (`FITID`, `DTPOSTED`, `TRNAMT`, `NAME`, `MEMO`), saldo final (`LEDGERBAL`). Valores com ponto ou vírgula decimal.
   - Aceite: testes com fixtures SGML e XML criadas no projeto, incluindo crédito, débito, memo com acento e data com fuso.
 
-- [ ] **FIN-050 Importação de extrato** · M · depende de: FIN-049, FIN-015
+- [x] **FIN-050 Importação de extrato** · M · depende de: FIN-049, FIN-015
   - Upload de OFX na tela; associa à Conta pelo `ACCTID` (ou escolha manual); grava `LancamentoExtrato` idempotente (conta + FITID); guarda o arquivo original; registra saldo final informado pelo banco.
   - Aceite: importar o mesmo arquivo duas vezes não duplica; resumo "61 lançamentos, 0 novos" na segunda vez.
 
