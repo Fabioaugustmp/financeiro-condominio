@@ -221,7 +221,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - `google-auth-library-oauth2-http` + `RestClient` para Sheets v4 e Drive v3 (sem os clientes Java gerados). Comando documentado no README que faz a autorização OAuth uma vez e grava o refresh token em `ESPELHO_TOKEN_PATH`, fora do repositório. O comando roda no contêiner `ferramentas`, com a porta de retorno do OAuth mapeada, e o token fica num volume nomeado montado também no contêiner `app`. Configuração: `espelho.planilha.id`, `espelho.modo` (`DESLIGADO`, `SIMULACAO`, `ATIVO`), padrão `DESLIGADO`.
   - Aceite: com uma **cópia** da planilha, o comando de diagnóstico lê o título e os cabeçalhos das três abas; nenhum segredo no repositório.
 
-- [ ] **FIN-082 Contrato de colunas e verificação** · M · depende de: FIN-081
+- [x] **FIN-082 Contrato de colunas e verificação** · M · depende de: FIN-081
   - `ContratoPlanilha` com as três abas, faixas de colunas e cabeçalhos exatos da seção 4 do ESPELHO_PLANILHA. `VerificadorPlanilha` confere cabeçalhos e localidade pt_BR. `FormatadorEspelho` converte valores (dinheiro como número, datas `dd/MM/yyyy`, apóstrofo em Parcelas e NF, maiúsculas, mês por extenso da competência).
   - Aceite: testes com os cabeçalhos de `dados/planilha_espelho_FinRPP_modelo.txt`; cabeçalho alterado bloqueia; `'02/06`, `'6.181` e chave de 44 dígitos preservados como texto; 2627.47 enviado como número.
 

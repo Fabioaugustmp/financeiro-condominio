@@ -9,12 +9,6 @@ import java.util.List;
  */
 public class DiagnosticoEspelho {
 
-  public static final List<AbaAlvo> ABAS_PADRAO =
-      List.of(
-          new AbaAlvo("Despesas", "P"),
-          new AbaAlvo("Entradas", "I"),
-          new AbaAlvo("Fundo de Reserva/Poupança", "J"));
-
   private final ClienteSheets sheets;
   private final EspelhoProperties props;
 
@@ -27,14 +21,12 @@ public class DiagnosticoEspelho {
     String planilhaId = props.getPlanilha().getId();
     MetadadosPlanilha meta = sheets.lerMetadados(planilhaId);
     List<AbaDiagnostico> abas = new ArrayList<>();
-    for (AbaAlvo alvo : ABAS_PADRAO) {
-      List<String> cabecalhos = sheets.lerCabecalho(planilhaId, alvo.nome(), alvo.colunaFinal());
-      abas.add(new AbaDiagnostico(alvo.nome(), alvo.colunaFinal(), cabecalhos));
+    for (AbaPlanilha aba : AbaPlanilha.values()) {
+      List<String> cabecalhos = sheets.lerCabecalho(planilhaId, aba.nome(), aba.colunaFinal());
+      abas.add(new AbaDiagnostico(aba.nome(), aba.colunaFinal(), cabecalhos));
     }
     return new ResultadoDiagnostico(meta.titulo(), meta.locale(), abas);
   }
-
-  public record AbaAlvo(String nome, String colunaFinal) {}
 
   public record AbaDiagnostico(String nome, String colunaFinal, List<String> cabecalhos) {}
 

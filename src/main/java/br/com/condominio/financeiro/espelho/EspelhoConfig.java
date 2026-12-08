@@ -55,4 +55,14 @@ public class EspelhoConfig {
   DiagnosticoEspelho diagnosticoEspelho(ClienteSheets sheets, EspelhoProperties props) {
     return new DiagnosticoEspelho(sheets, props);
   }
+
+  @Bean
+  VerificadorPlanilha verificadorPlanilha(ClienteSheets sheets) {
+    return new VerificadorPlanilha(sheets);
+  }
+
+  @Bean
+  FormatadorEspelho formatadorEspelho() {
+    return new FormatadorEspelho();
+  }
 }
