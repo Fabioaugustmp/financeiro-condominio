@@ -12,7 +12,9 @@ import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
 import jakarta.validation.Valid;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.Set;
@@ -221,9 +223,30 @@ class DespesaController {
   }
 
   @GetMapping("/nova")
-  String nova(Model modelo) {
+  String nova(
+      @RequestParam(required = false) BigDecimal valor,
+      @RequestParam(required = false) LocalDate dataPagamento,
+      @RequestParam(required = false) Long contaId,
+      @RequestParam(required = false) String descricao,
+      Model modelo) {
     DespesaForm form = new DespesaForm();
-    form.setCompetencia(YearMonth.now(clock).toString());
+    form.setCompetencia(
+        dataPagamento != null
+            ? YearMonth.from(dataPagamento).toString()
+            : YearMonth.now(clock).toString());
+    if (valor != null) {
+      form.setValorLiquido(valor.abs());
+    }
+    if (dataPagamento != null) {
+      form.setDataPagamento(dataPagamento);
+      form.setVencimento(dataPagamento);
+    }
+    if (contaId != null) {
+      form.setContaId(contaId);
+    }
+    if (descricao != null && !descricao.isBlank()) {
+      form.setDescricao(descricao.trim());
+    }
     modelo.addAttribute("form", form);
     return renderizarFormulario(modelo, form);
   }

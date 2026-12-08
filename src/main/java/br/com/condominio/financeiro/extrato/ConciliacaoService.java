@@ -1,5 +1,9 @@
 package br.com.condominio.financeiro.extrato;
 
+import br.com.condominio.financeiro.cadastro.conta.Conta;
+import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
+import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
 import br.com.condominio.financeiro.entrada.Entrada;
@@ -21,9 +25,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Conciliação automática de lançamentos de extrato bancário com despesas, entradas e transferências
- * internas (FIN-051). Tolerância: mesma conta, diferença de valor menor que R$ 0,01 e data a até 3
- * dias.
+ * Conciliação automática e manual de lançamentos de extrato bancário com despesas, entradas e
+ * transferências internas (FIN-051, FIN-052). Tolerância automática: mesma conta, diferença de
+ * valor menor que R$ 0,01 e data a até 3 dias.
  */
 @Service
 public class ConciliacaoService {
@@ -32,6 +36,8 @@ public class ConciliacaoService {
   private static final BigDecimal TOLERANCIA_VALOR = new BigDecimal("0.01");
 
   private final LancamentoExtratoRepository lancamentos;
+  private final ImportacaoExtratoRepository importacoes;
+  private final ContaRepository contas;
   private final DespesaRepository despesas;
   private final EntradaRepository entradas;
   private final TransferenciaInternaRepository transferencias;
@@ -41,6 +47,8 @@ public class ConciliacaoService {
 
   public ConciliacaoService(
       LancamentoExtratoRepository lancamentos,
+      ImportacaoExtratoRepository importacoes,
+      ContaRepository contas,
       DespesaRepository despesas,
       EntradaRepository entradas,
       TransferenciaInternaRepository transferencias,
@@ -48,6 +56,8 @@ public class ConciliacaoService {
       UsuarioAtual usuarioAtual,
       VerificadorPerfil verificador) {
     this.lancamentos = lancamentos;
+    this.importacoes = importacoes;
+    this.contas = contas;
     this.despesas = despesas;
     this.entradas = entradas;
     this.transferencias = transferencias;
@@ -93,6 +103,165 @@ public class ConciliacaoService {
     }
     return new ResumoConciliacao(
         conciliados, ambiguos, semCorrespondente.size(), List.copyOf(semCorrespondente));
+  }
+
+  /** Monta o painel completo da tela de conciliação (FIN-052). */
+  @Transactional(readOnly = true)
+  public PainelConciliacao painel(Long contaIdOpcional) {
+    verificador.exigirAcao(Acao.CONCILIAR);
+    List<Conta> todasContas = contas.findAllByOrderByNomeAsc();
+    ImportacaoExtrato ultima =
+        importacoes.findTodasRecentes().stream()
+            .filter(i -> contaIdOpcional == null || i.getConta().getId().equals(contaIdOpcional))
+            .findFirst()
+            .orElse(null);
+
+    List<LancamentoExtrato> todos = lancamentos.findDetalhados(contaIdOpcional);
+    List<LancamentoExtrato> pendentes = new ArrayList<>();
+    List<LancamentoExtrato> semLancamento = new ArrayList<>();
+    List<ItemAmbiguo> ambiguos = new ArrayList<>();
+    List<LancamentoExtrato> conciliados = new ArrayList<>();
+    List<LancamentoExtrato> ignorados = new ArrayList<>();
+
+    for (LancamentoExtrato l : todos) {
+      switch (l.getStatusConciliacao()) {
+        case PENDENTE -> pendentes.add(l);
+        case SEM_CORRESPONDENTE -> semLancamento.add(l);
+        case AMBIGUO ->
+            ambiguos.add(new ItemAmbiguo(l, candidatasDespesa(l), candidatasEntrada(l)));
+        case CONCILIADO -> conciliados.add(l);
+        case IGNORADO -> ignorados.add(l);
+      }
+    }
+
+    List<Despesa> despDisponiveis =
+        despesas.findParaConciliacaoManual(contaIdOpcional).stream()
+            .filter(d -> !lancamentos.existsByDespesaId(d.getId()))
+            .toList();
+    List<Entrada> entDisponiveis =
+        entradas.findParaConciliacaoManual(contaIdOpcional).stream()
+            .filter(e -> !lancamentos.existsByEntradaId(e.getId()))
+            .toList();
+    List<TransferenciaInterna> transfDisponiveis =
+        transferencias.findTodasDetalhadas().stream()
+            .filter(t ->
+                contaIdOpcional == null
+                    || t.getContaOrigem().getId().equals(contaIdOpcional)
+                    || t.getContaDestino().getId().equals(contaIdOpcional))
+            .toList();
+
+    return new PainelConciliacao(
+        todasContas,
+        contaIdOpcional,
+        ultima,
+        pendentes,
+        semLancamento,
+        ambiguos,
+        conciliados,
+        ignorados,
+        despDisponiveis,
+        entDisponiveis,
+        transfDisponiveis);
+  }
+
+  /**
+   * Vincula manualmente uma saída do extrato a uma despesa, gravando método MANUAL, autor e motivo.
+   */
+  @Transactional
+  public LancamentoExtrato vincularDespesaManual(Long lancamentoId, Long despesaId, String motivo) {
+    verificador.exigirAcao(Acao.CONCILIAR);
+    String motivoLimpo = exigirMotivo(motivo);
+    LancamentoExtrato lancamento = buscarLancamento(lancamentoId);
+    if (!lancamento.isSaida()) {
+      throw new CampoInvalidoException(
+          "despesaId", "Somente saídas do extrato podem ser vinculadas a uma despesa.");
+    }
+    Despesa despesa =
+        despesas
+            .findById(despesaId)
+            .orElseThrow(() -> new CampoInvalidoException("despesaId", "Despesa não encontrada."));
+    if (lancamentos.existsByDespesaId(despesa.getId())) {
+      throw new CampoInvalidoException(
+          "despesaId", "Esta despesa já está vinculada a outro lançamento do extrato.");
+    }
+    lancamento.conciliarComDespesa(
+        despesa, MetodoConciliacao.MANUAL, usuarioConciliador(), motivoLimpo);
+    despesa.marcarConciliada();
+    return lancamento;
+  }
+
+  /**
+   * Vincula manualmente um crédito do extrato a uma entrada, gravando método MANUAL, autor e
+   * motivo.
+   */
+  @Transactional
+  public LancamentoExtrato vincularEntradaManual(Long lancamentoId, Long entradaId, String motivo) {
+    verificador.exigirAcao(Acao.CONCILIAR);
+    String motivoLimpo = exigirMotivo(motivo);
+    LancamentoExtrato lancamento = buscarLancamento(lancamentoId);
+    if (!lancamento.isEntrada()) {
+      throw new CampoInvalidoException(
+          "entradaId", "Somente créditos do extrato podem ser vinculados a uma entrada.");
+    }
+    Entrada entrada =
+        entradas
+            .findById(entradaId)
+            .orElseThrow(() -> new CampoInvalidoException("entradaId", "Entrada não encontrada."));
+    if (lancamentos.existsByEntradaId(entrada.getId())) {
+      throw new CampoInvalidoException(
+          "entradaId", "Esta entrada já está vinculada a outro lançamento do extrato.");
+    }
+    lancamento.conciliarComEntrada(
+        entrada, MetodoConciliacao.MANUAL, usuarioConciliador(), motivoLimpo);
+    entrada.marcarConciliada();
+    return lancamento;
+  }
+
+  /** Vincula manualmente um lançamento do extrato a uma transferência interna com motivo. */
+  @Transactional
+  public LancamentoExtrato vincularTransferenciaManual(
+      Long lancamentoId, Long transferenciaId, String motivo) {
+    verificador.exigirAcao(Acao.CONCILIAR);
+    String motivoLimpo = exigirMotivo(motivo);
+    LancamentoExtrato lancamento = buscarLancamento(lancamentoId);
+    TransferenciaInterna transferencia =
+        transferencias
+            .findById(transferenciaId)
+            .orElseThrow(() ->
+                new CampoInvalidoException("transferenciaId", "Transferência não encontrada."));
+    Long contaId = lancamento.getConta().getId();
+    if (lancamentos.existsByTransferenciaIdAndContaId(transferencia.getId(), contaId)) {
+      throw new CampoInvalidoException(
+          "transferenciaId", "Esta transferência já está conciliada nesta conta.");
+    }
+    lancamento.conciliarComTransferencia(
+        transferencia, MetodoConciliacao.MANUAL, usuarioConciliador(), motivoLimpo);
+    transferencia.marcarConciliada();
+    return lancamento;
+  }
+
+  /** Marca manualmente um lançamento do extrato como ignorado, registrando autor e motivo. */
+  @Transactional
+  public LancamentoExtrato ignorarManual(Long lancamentoId, String motivo) {
+    verificador.exigirAcao(Acao.CONCILIAR);
+    String motivoLimpo = exigirMotivo(motivo);
+    LancamentoExtrato lancamento = buscarLancamento(lancamentoId);
+    lancamento.marcarIgnorado(usuarioConciliador(), motivoLimpo);
+    return lancamento;
+  }
+
+  private LancamentoExtrato buscarLancamento(Long lancamentoId) {
+    return lancamentos
+        .findById(lancamentoId)
+        .orElseThrow(
+            () -> new RegistroNaoEncontradoException("Lançamento do extrato não encontrado."));
+  }
+
+  private static String exigirMotivo(String motivo) {
+    if (motivo == null || motivo.isBlank()) {
+      throw new CampoInvalidoException("motivo", "Informe o motivo da conciliação manual.");
+    }
+    return motivo.trim();
   }
 
   /** Lista despesas candidatas para um lançamento de saída (usado também na tela manual). */

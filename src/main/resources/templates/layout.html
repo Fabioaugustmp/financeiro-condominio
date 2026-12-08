@@ -90,6 +90,12 @@
              th:classappend="${menuAtivo == 'extrato'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'extrato'} ? 'page' : null">Extrato</a>
         </li>
+        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).CONCILIAR)}">
+          <a th:href="@{/conciliacao}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'conciliacao'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'conciliacao'} ? 'page' : null">Conciliação</a>
+        </li>
         <li>
           <a th:href="@{/alertas}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"

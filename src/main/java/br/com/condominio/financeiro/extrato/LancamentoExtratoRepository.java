@@ -16,7 +16,8 @@ public interface LancamentoExtratoRepository extends JpaRepository<LancamentoExt
       """
       SELECT l FROM LancamentoExtrato l
       JOIN FETCH l.conta
-      LEFT JOIN FETCH l.despesa
+      LEFT JOIN FETCH l.despesa d
+      LEFT JOIN FETCH d.fornecedor
       LEFT JOIN FETCH l.entrada
       LEFT JOIN FETCH l.transferencia
       LEFT JOIN FETCH l.conciliadoPor

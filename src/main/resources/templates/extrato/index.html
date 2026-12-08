@@ -12,7 +12,13 @@
   <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block>
 
   <section class="rounded-painel border border-borda bg-superficie p-4">
-    <h2 class="text-base font-semibold text-texto">Importar arquivo OFX</h2>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-semibold text-texto">Importar arquivo OFX</h2>
+      <a th:href="@{/conciliacao}"
+         class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm font-semibold text-destaque">
+        Abrir conciliação
+      </a>
+    </div>
     <p class="mt-1 text-xs text-texto-secundario">
       A conta é identificada automaticamente pelo código ACCTID do extrato. Reimportar o mesmo arquivo não duplica lançamentos.
     </p>

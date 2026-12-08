@@ -312,7 +312,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Saídas: despesa PAGA ou MIGRADA, mesmo valor líquido, mesma conta, data até 3 dias; senão transferência; senão SEM_CORRESPONDENTE; mais de uma candidata: AMBIGUO. Entradas: mesma lógica com Entrada. Despesa conciliada vira CONCILIADA.
   - Aceite: teste com fixture que contém os três casos; caso ambíguo real: duas contas da Equatorial de R$ 126,35 em 16/10/2026 (D0525 e D0526).
 
-- [ ] **FIN-052 Tela de conciliação** · M · depende de: FIN-051
+- [x] **FIN-052 Tela de conciliação** · M · depende de: FIN-051
   - Conforme `telas/conciliacao.html`: resumo, seções Sem lançamento, Ambíguos, Conciliados; vincular manualmente com motivo; criar despesa a partir de uma saída.
   - Aceite: vínculo manual grava método MANUAL, autor e motivo.
 

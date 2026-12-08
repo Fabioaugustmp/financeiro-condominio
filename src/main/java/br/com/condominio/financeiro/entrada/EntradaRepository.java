@@ -44,4 +44,14 @@ public interface EntradaRepository extends JpaRepository<Entrada, Long> {
       @Param("contaId") Long contaId,
       @Param("inicio") LocalDate inicio,
       @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT e FROM Entrada e
+      JOIN FETCH e.conta
+      WHERE (:contaId IS NULL OR e.conta.id = :contaId)
+        AND e.status = br.com.condominio.financeiro.entrada.StatusEntrada.LANCADA
+      ORDER BY e.data DESC, e.id DESC
+      """)
+  List<Entrada> findParaConciliacaoManual(@Param("contaId") Long contaId);
 }
