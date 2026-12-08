@@ -193,7 +193,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico ALERTAS
 
-- [ ] **FIN-034 Entidade Alerta e AlertaService** · P · depende de: FIN-024
+- [x] **FIN-034 Entidade Alerta e AlertaService** · P · depende de: FIN-024
   - Alerta com regra, mensagem, resposta, quem respondeu e quando. Serviço roda as regras ao salvar e ao mudar status, sem duplicar alerta igual. Tela para responder alerta.
   - Aceite: responder alerta grava autor e data; alerta respondido continua visível.
 

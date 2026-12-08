@@ -49,6 +49,12 @@
              th:aria-current="${menuAtivo == 'inicio'} ? 'page' : null">Início</a>
         </li>
         <li>
+          <a th:href="@{/alertas}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'alertas'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'alertas'} ? 'page' : null">Alertas</a>
+        </li>
+        <li>
           <a th:href="@{/cadastros/categorias}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'cadastros'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"

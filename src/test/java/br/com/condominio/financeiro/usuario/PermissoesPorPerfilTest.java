@@ -36,17 +36,20 @@ class PermissoesPorPerfilTest extends IntegracaoTest {
             Acao.LANCAR_DESPESA,
             Acao.LANCAR_ENTRADA,
             Acao.MARCAR_DESPESA_PAGA,
-            Acao.PROPOR_FORNECEDOR));
+            Acao.PROPOR_FORNECEDOR,
+            Acao.RESPONDER_ALERTA));
     PERMITIDO.put(
         Perfil.FINANCEIRO,
         EnumSet.of(
             Acao.VISUALIZAR,
             Acao.APROVAR_DESPESA,
+            Acao.RESPONDER_ALERTA,
             Acao.EDITAR_CADASTROS,
             Acao.IMPORTAR_EXTRATO,
             Acao.CONCILIAR,
             Acao.FECHAR_MES));
-    PERMITIDO.put(Perfil.SINDICO, EnumSet.of(Acao.VISUALIZAR, Acao.APROVAR_DESPESA));
+    PERMITIDO.put(
+        Perfil.SINDICO, EnumSet.of(Acao.VISUALIZAR, Acao.APROVAR_DESPESA, Acao.RESPONDER_ALERTA));
     PERMITIDO.put(
         Perfil.REVISOR,
         EnumSet.of(Acao.VISUALIZAR, Acao.COMENTAR_DESPESA, Acao.ASSINAR_FECHAMENTO));

@@ -1,5 +1,6 @@
 package br.com.condominio.financeiro.despesa;
 
+import br.com.condominio.financeiro.alerta.AlertaService;
 import br.com.condominio.financeiro.armazenamento.ArmazenamentoArquivos;
 import br.com.condominio.financeiro.armazenamento.ArquivoArmazenado;
 import br.com.condominio.financeiro.armazenamento.ArquivoInvalidoException;
@@ -48,6 +49,7 @@ public class DespesaService {
   private final UsuarioAtual usuarioAtual;
   private final VerificadorPerfil verificador;
   private final ValidadorDespesa validador;
+  private final AlertaService alertaService;
   private final Clock clock;
 
   public DespesaService(
@@ -62,6 +64,7 @@ public class DespesaService {
       UsuarioAtual usuarioAtual,
       VerificadorPerfil verificador,
       ValidadorDespesa validador,
+      AlertaService alertaService,
       Clock clock) {
     this.despesas = despesas;
     this.comprovantes = comprovantes;
@@ -74,6 +77,7 @@ public class DespesaService {
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
     this.validador = validador;
+    this.alertaService = alertaService;
     this.clock = clock;
   }
 
@@ -156,6 +160,9 @@ public class DespesaService {
         salvarComprovante(existente, anexo);
       }
     }
+    if (existente.getStatus() != StatusDespesa.RASCUNHO) {
+      alertaService.avaliar(existente);
+    }
     return existente;
   }
 
@@ -212,6 +219,9 @@ public class DespesaService {
       for (AnexoComprovante anexo : dados.comprovantes()) {
         salvarComprovante(salva, anexo);
       }
+    }
+    if (status == StatusDespesa.LANCADA) {
+      alertaService.avaliar(salva);
     }
     return salva;
   }

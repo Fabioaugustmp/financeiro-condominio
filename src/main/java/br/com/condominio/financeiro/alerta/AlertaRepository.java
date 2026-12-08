@@ -1,0 +1,56 @@
+package br.com.condominio.financeiro.alerta;
+
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface AlertaRepository extends JpaRepository<Alerta, Long> {
+
+  boolean existsByDespesaIdAndRegraAndMensagem(Long despesaId, String regra, String mensagem);
+
+  @Query(
+      """
+      SELECT a FROM Alerta a
+      JOIN FETCH a.despesa d
+      JOIN FETCH d.fornecedor
+      LEFT JOIN FETCH a.respondidoPor
+      WHERE d.id = :despesaId
+      ORDER BY a.criadoEm ASC, a.id ASC
+      """)
+  List<Alerta> findDetalhadosPorDespesa(@Param("despesaId") Long despesaId);
+
+  @Query(
+      """
+      SELECT a FROM Alerta a
+      JOIN FETCH a.despesa d
+      JOIN FETCH d.fornecedor
+      LEFT JOIN FETCH a.respondidoPor
+      ORDER BY CASE WHEN a.respondidoEm IS NULL THEN 0 ELSE 1 END, a.criadoEm DESC, a.id DESC
+      """)
+  List<Alerta> findTodosDetalhados();
+
+  @Query(
+      """
+      SELECT a FROM Alerta a
+      JOIN FETCH a.despesa d
+      JOIN FETCH d.fornecedor
+      LEFT JOIN FETCH a.respondidoPor
+      WHERE a.respondidoEm IS NULL
+      ORDER BY a.criadoEm DESC, a.id DESC
+      """)
+  List<Alerta> findPendentesDetalhados();
+
+  @Query(
+      """
+      SELECT a FROM Alerta a
+      JOIN FETCH a.despesa d
+      JOIN FETCH d.fornecedor
+      LEFT JOIN FETCH a.respondidoPor
+      WHERE a.id = :id
+      """)
+  Optional<Alerta> findDetalhadoById(@Param("id") Long id);
+
+  long countByDespesaIdAndRespondidoEmIsNull(Long despesaId);
+}
