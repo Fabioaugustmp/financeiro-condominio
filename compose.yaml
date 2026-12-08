@@ -16,6 +16,11 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: 1025
+      ESPELHO_MODO: ${ESPELHO_MODO:-DESLIGADO}
+      ESPELHO_PLANILHA_ID: ${ESPELHO_PLANILHA_ID:-}
+      ESPELHO_TOKEN_PATH: /espelho-token/google-token.json
+      ESPELHO_CLIENT_ID: ${ESPELHO_CLIENT_ID:-}
+      ESPELHO_CLIENT_SECRET: ${ESPELHO_CLIENT_SECRET:-}
     ports:
       - "8080:8080"
     volumes:
@@ -23,6 +28,7 @@ services:
       # Cache do Gradle separado do ferramentas: o bootRun mantém o lock do cache enquanto roda.
       - gradle-cache-app:/gradle-cache
       - armazenamento:/app/armazenamento-local
+      - espelho-token:/espelho-token
     depends_on:
       db:
         condition: service_healthy
@@ -90,9 +96,16 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: test
       TESTCONTAINERS_HOST_OVERRIDE: host.docker.internal
+      ESPELHO_MODO: ${ESPELHO_MODO:-DESLIGADO}
+      ESPELHO_PLANILHA_ID: ${ESPELHO_PLANILHA_ID:-}
+      ESPELHO_TOKEN_PATH: /espelho-token/google-token.json
+      ESPELHO_CLIENT_ID: ${ESPELHO_CLIENT_ID:-}
+      ESPELHO_CLIENT_SECRET: ${ESPELHO_CLIENT_SECRET:-}
+      ESPELHO_OAUTH_PORT: ${ESPELHO_OAUTH_PORT:-8888}
     volumes:
       - .:/app
       - gradle-cache-ferramentas:/gradle-cache
+      - espelho-token:/espelho-token
       - /var/run/docker.sock:/var/run/docker.sock
     profiles: ["ferramentas"]
 
@@ -102,3 +115,4 @@ volumes:
   gradle-cache-ferramentas:
   gradle-cache-css:
   armazenamento:
+  espelho-token:

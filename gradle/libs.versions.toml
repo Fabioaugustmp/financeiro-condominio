@@ -6,9 +6,11 @@ spotless = "8.11.0"
 googleJavaFormat = "2.0.0"
 jacoco = "0.8.16"
 tailwindcss = "4.3.5"
+googleAuthLibrary = "1.59.0"
 
 [libraries]
 thymeleaf-layout-dialect = { module = "nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect", version.ref = "thymeleafLayoutDialect" }
+google-auth-library-oauth2-http = { module = "com.google.auth:google-auth-library-oauth2-http", version.ref = "googleAuthLibrary" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }

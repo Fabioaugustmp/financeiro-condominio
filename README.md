@@ -30,7 +30,23 @@ Só Docker Desktop (com WSL 2) e Git. Na primeira vez, na pasta do projeto:
 .\dev.ps1 down      # para tudo; os dados do banco são preservados
 ```
 
-Outros comandos: `logs [servico]`, `test`, `format`, `gradle <tarefa>`, `psql`.
+Outros comandos: `logs [servico]`, `test`, `format`, `gradle <tarefa>`, `psql`, `espelho-auth`, `espelho-diagnostico`.
+
+## Espelho na planilha Google (FIN-081)
+
+O espelho nasce desligado (`ESPELHO_MODO=DESLIGADO`). Para testar contra uma **cópia** da planilha FinRPP (nunca a planilha real antes da virada):
+
+1. Preencha no `.env` (fora do Git): `ESPELHO_CLIENT_ID`, `ESPELHO_CLIENT_SECRET` e `ESPELHO_PLANILHA_ID` (ID da cópia).
+2. Faça a autorização OAuth única (abre uma URL no navegador e grava o *refresh token* no volume nomeado `espelho-token`, montado em `/espelho-token/google-token.json` tanto em `ferramentas` quanto em `app`):
+   ```powershell
+   .\dev.ps1 espelho-auth
+   ```
+3. Rode o diagnóstico para conferir o título, a localidade (`pt_BR`) e os cabeçalhos das três abas (`Despesas`, `Entradas`, `Fundo de Reserva/Poupança`):
+   ```powershell
+   .\dev.ps1 espelho-diagnostico
+   ```
+
+Nenhum segredo ou token é gravado no repositório.
 
 O serviço `css` recompila `app.css` (Tailwind standalone, sem Node) quando um template muda. Ele usa polling de 1 segundo, porque o bind mount do Windows não repassa eventos de arquivo.
 

@@ -41,6 +41,9 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-mail")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 
+	// Espelho na planilha Google (FIN-081): só OAuth2, chamadas REST via RestClient do Spring.
+	implementation(libs.google.auth.library.oauth2.http)
+
 	developmentOnly("org.springframework.boot:spring-boot-devtools")
 
 	// Testes
@@ -165,4 +168,12 @@ sourceSets.main {
 
 tasks.processResources {
 	dependsOn(gerarCss)
+}
+
+// Ferramenta CLI do espelho Google (FIN-081): roda em ferramentas sem subir servidor web nem banco.
+tasks.register<JavaExec>("executarEspelhoCli") {
+	group = "application"
+	description = "Executa autorização OAuth (auth) ou diagnóstico da planilha (diagnostico)."
+	classpath = sourceSets.main.get().runtimeClasspath
+	mainClass.set("br.com.condominio.financeiro.espelho.EspelhoCli")
 }

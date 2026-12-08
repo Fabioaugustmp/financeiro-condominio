@@ -217,7 +217,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico ESPELHO DA PLANILHA (base)
 
-- [ ] **FIN-081 Cliente Google e autorização única** · M · depende de: FIN-001
+- [x] **FIN-081 Cliente Google e autorização única** · M · depende de: FIN-001
   - `google-auth-library-oauth2-http` + `RestClient` para Sheets v4 e Drive v3 (sem os clientes Java gerados). Comando documentado no README que faz a autorização OAuth uma vez e grava o refresh token em `ESPELHO_TOKEN_PATH`, fora do repositório. O comando roda no contêiner `ferramentas`, com a porta de retorno do OAuth mapeada, e o token fica num volume nomeado montado também no contêiner `app`. Configuração: `espelho.planilha.id`, `espelho.modo` (`DESLIGADO`, `SIMULACAO`, `ATIVO`), padrão `DESLIGADO`.
   - Aceite: com uma **cópia** da planilha, o comando de diagnóstico lê o título e os cabeçalhos das três abas; nenhum segredo no repositório.
 

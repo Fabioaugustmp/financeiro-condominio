@@ -1,4 +1,4 @@
-# Comandos do dia a dia. So chama docker compose; Java e Gradle rodam em contêineres.
+﻿# Comandos do dia a dia. So chama docker compose; Java e Gradle rodam em contêineres.
 # Uso: .\dev.ps1 <comando> [argumentos]
 #   up       sobe o ambiente (app, db, mailpit) em segundo plano
 #   down     para o ambiente; os volumes (banco, cache, comprovantes) são preservados
@@ -8,6 +8,8 @@
 #   format   corrige a formatação (./gradlew spotlessApply; disponível a partir do FIN-003)
 #   gradle   qualquer tarefa do Gradle; ex.: .\dev.ps1 gradle dependencies
 #   psql     abre o psql no banco local
+#   espelho-auth         faz a autorização OAuth única do Google (porta 8888)
+#   espelho-diagnostico  lê título e cabeçalhos das 3 abas na planilha configurada
 
 param(
     [Parameter(Position = 0)]
@@ -73,7 +75,17 @@ switch ($Comando) {
         Garantir-Env
         docker compose exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
     }
+    "espelho-auth" {
+        Garantir-Env
+        docker compose run --rm -p 8888:8888 ferramentas sh -c "chmod +x gradlew && ./gradlew executarEspelhoCli --args=auth --no-daemon --project-cache-dir /gradle-cache/project-tools"
+        if ($LASTEXITCODE -ne 0) { throw "Autorizacao do espelho terminou com erro (codigo $LASTEXITCODE)." }
+    }
+    "espelho-diagnostico" {
+        Garantir-Env
+        docker compose run --rm ferramentas sh -c "chmod +x gradlew && ./gradlew executarEspelhoCli --args=diagnostico --no-daemon --project-cache-dir /gradle-cache/project-tools"
+        if ($LASTEXITCODE -ne 0) { throw "Diagnostico do espelho terminou com erro (codigo $LASTEXITCODE)." }
+    }
     default {
-        Write-Host "Comandos: up, down, logs, build, test, format, gradle <args>, psql"
+        Write-Host "Comandos: up, down, logs, build, test, format, gradle <args>, psql, espelho-auth, espelho-diagnostico"
     }
 }
