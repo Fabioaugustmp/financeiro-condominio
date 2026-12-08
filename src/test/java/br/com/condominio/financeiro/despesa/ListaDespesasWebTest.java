@@ -48,6 +48,7 @@ class ListaDespesasWebTest extends IntegracaoTest {
     jdbc.execute("DELETE FROM alerta");
     jdbc.execute("DELETE FROM comprovante");
     jdbc.execute("DELETE FROM despesa");
+    jdbc.execute("DELETE FROM transferencia_interna");
     jdbc.execute("DELETE FROM contrato");
     jdbc.execute("DELETE FROM orcamento");
     jdbc.execute("DELETE FROM fornecedor");
@@ -61,9 +62,10 @@ class ListaDespesasWebTest extends IntegracaoTest {
 
     usuarioAtual.definir(Usuario.novo("fin-lista@condominio.com", "Financeiro", Perfil.FINANCEIRO));
 
-    // Lista geral paginada mostra total 553.
+    // Lista geral paginada mostra total 535 (as 18 transferências migradas não aparecem como
+    // despesa).
     var paginaInicial = mvc.perform(get("/despesas")).andExpect(status().isOk()).andReturn();
-    assertThat(paginaInicial.getResponse().getContentAsString()).contains("553").contains("Página");
+    assertThat(paginaInicial.getResponse().getContentAsString()).contains("535").contains("Página");
 
     // Aceite FIN-031: filtro "com alerta" + "origem fundo de reserva" sobre os dados migrados.
     FiltroDespesas filtroAceite =

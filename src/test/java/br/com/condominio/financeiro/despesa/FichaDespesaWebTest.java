@@ -201,6 +201,7 @@ class FichaDespesaWebTest extends IntegracaoTest {
     jdbc.execute("DELETE FROM alerta");
     jdbc.execute("DELETE FROM comprovante");
     jdbc.execute("DELETE FROM despesa");
+    jdbc.execute("DELETE FROM transferencia_interna");
     jdbc.execute("DELETE FROM contrato");
     jdbc.execute("DELETE FROM orcamento");
     jdbc.execute("DELETE FROM fornecedor");

@@ -62,4 +62,6 @@ public interface AlertaRepository extends JpaRepository<Alerta, Long> {
   Optional<Alerta> findDetalhadoById(@Param("id") Long id);
 
   long countByDespesaIdAndRespondidoEmIsNull(Long despesaId);
+
+  void deleteByDespesaId(Long despesaId);
 }

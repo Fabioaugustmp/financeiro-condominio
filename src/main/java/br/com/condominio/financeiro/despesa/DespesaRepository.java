@@ -26,6 +26,8 @@ public interface DespesaRepository
 
   Optional<Despesa> findByCodigo(String codigo);
 
+  List<Despesa> findByTransferenciaMigradaTrueOrderByCodigoAsc();
+
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("SELECT d FROM Despesa d WHERE d.id = :id")
   Optional<Despesa> findByIdComLock(@Param("id") Long id);

@@ -19,6 +19,7 @@ import br.com.condominio.financeiro.despesa.FormaPagamento;
 import br.com.condominio.financeiro.despesa.OrigemRecurso;
 import br.com.condominio.financeiro.despesa.TipoComprovante;
 import br.com.condominio.financeiro.despesa.TipoGasto;
+import br.com.condominio.financeiro.entrada.TransferenciaInternaRepository;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -76,6 +77,7 @@ class CargaDespesasMigradas implements ImportadorCarga {
   private final ContratoRepository contratos;
   private final ContaRepository contas;
   private final AlertaService alertaService;
+  private final TransferenciaInternaRepository transferencias;
   private final Path arquivo;
 
   CargaDespesasMigradas(
@@ -86,6 +88,7 @@ class CargaDespesasMigradas implements ImportadorCarga {
       ContratoRepository contratos,
       ContaRepository contas,
       AlertaService alertaService,
+      TransferenciaInternaRepository transferencias,
       @Value("${carga.pasta:dados}") String pasta) {
     this.despesas = despesas;
     this.comprovantes = comprovantes;
@@ -94,6 +97,7 @@ class CargaDespesasMigradas implements ImportadorCarga {
     this.contratos = contratos;
     this.contas = contas;
     this.alertaService = alertaService;
+    this.transferencias = transferencias;
     this.arquivo = Path.of(pasta, "despesas_migradas.csv");
   }
 
@@ -121,7 +125,7 @@ class CargaDespesasMigradas implements ImportadorCarga {
         continue;
       }
       maiorNumeroCodigo = Math.max(maiorNumeroCodigo, extrairNumeroCodigo(codigo));
-      if (despesas.existsByCodigo(codigo)) {
+      if (despesas.existsByCodigo(codigo) || transferencias.existsByOrigemMigracaoCodigo(codigo)) {
         ignorados++;
         continue;
       }

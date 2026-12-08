@@ -128,6 +128,14 @@ public class Comprovante extends BaseEntity {
         urlDriveEspelho == null || urlDriveEspelho.isBlank() ? null : urlDriveEspelho.trim();
   }
 
+  /**
+   * Reassocia o comprovante da linha migrada temporária para a transferência convertida (FIN-048).
+   */
+  public void moverParaTransferencia(TransferenciaInterna transferencia) {
+    this.despesa = null;
+    this.transferencia = transferencia;
+  }
+
   public Long getId() {
     return id;
   }

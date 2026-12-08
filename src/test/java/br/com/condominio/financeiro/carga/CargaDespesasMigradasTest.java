@@ -10,6 +10,8 @@ import br.com.condominio.financeiro.despesa.ComprovanteRepository;
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
 import br.com.condominio.financeiro.despesa.StatusDespesa;
+import br.com.condominio.financeiro.entrada.TransferenciaInterna;
+import br.com.condominio.financeiro.entrada.TransferenciaInternaRepository;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,6 +30,7 @@ class CargaDespesasMigradasTest extends IntegracaoTest {
 
   @Autowired List<ImportadorCarga> importadores;
   @Autowired DespesaRepository despesas;
+  @Autowired TransferenciaInternaRepository transferencias;
   @Autowired ComprovanteRepository comprovantes;
   @Autowired AlertaRepository alertas;
   @Autowired JdbcTemplate jdbc;
@@ -42,6 +45,7 @@ class CargaDespesasMigradasTest extends IntegracaoTest {
     jdbc.execute("DELETE FROM alerta");
     jdbc.execute("DELETE FROM comprovante");
     jdbc.execute("DELETE FROM despesa");
+    jdbc.execute("DELETE FROM transferencia_interna");
     jdbc.execute("DELETE FROM contrato");
     jdbc.execute("DELETE FROM orcamento");
     jdbc.execute("DELETE FROM fornecedor");
@@ -53,18 +57,39 @@ class CargaDespesasMigradasTest extends IntegracaoTest {
       imp.importar();
     }
 
+    // Após FIN-048: 535 despesas + 18 transferências internas (R$ 4.399,50) = 553 linhas (R$
+    // 2.278.731,57).
     List<Despesa> todas = despesas.findAll();
-    assertThat(todas).hasSize(553);
+    assertThat(todas).hasSize(535);
     assertThat(todas).allMatch(d -> d.getStatus() == StatusDespesa.MIGRADA);
+    assertThat(todas).noneMatch(Despesa::isTransferenciaMigrada);
 
-    long transferencias = todas.stream().filter(Despesa::isTransferenciaMigrada).count();
-    long despesasComuns = todas.size() - transferencias;
-    assertThat(despesasComuns).isEqualTo(535);
-    assertThat(transferencias).isEqualTo(18);
+    List<TransferenciaInterna> listaTransf = transferencias.findTodasDetalhadas();
+    assertThat(listaTransf).hasSize(18);
+    assertThat(listaTransf)
+        .allSatisfy(t -> {
+          assertThat(t.getContaOrigem().getNome()).isEqualTo("Sicoob conta corrente");
+          assertThat(t.getContaDestino().getNome()).isEqualTo("Conta Mercado Pago do condomínio");
+        });
 
-    BigDecimal somaLiquido =
+    BigDecimal somaTransf =
+        listaTransf.stream()
+            .map(TransferenciaInterna::getValor)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    assertThat(somaTransf).isEqualByComparingTo("4399.50");
+
+    BigDecimal somaDespesas =
         todas.stream().map(Despesa::getValorLiquido).reduce(BigDecimal.ZERO, BigDecimal::add);
-    assertThat(somaLiquido).isEqualByComparingTo("2278731.57");
+    assertThat(somaDespesas.add(somaTransf)).isEqualByComparingTo("2278731.57");
+
+    // Reexecutar todos os importadores é 100% idempotente.
+    for (ImportadorCarga imp : importadores) {
+      ResumoImportacao r = imp.importar();
+      assertThat(r.criados()).as("idempotência de %s", imp.nome()).isZero();
+      assertThat(r.erros()).as("erros de %s", imp.nome()).isEmpty();
+    }
+    assertThat(despesas.count()).isEqualTo(535);
+    assertThat(transferencias.count()).isEqualTo(18);
 
     // Comprovantes externos separados por vírgula (D0002 tem 4 links do Drive).
     Despesa d0002 = despesas.findByCodigo("D0002").orElseThrow();

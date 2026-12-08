@@ -67,7 +67,13 @@ class CargaInicialTest extends IntegracaoTest {
     assertThat(importadores)
         .extracting(ImportadorCarga::nome)
         .containsExactly(
-            "categorias", "fornecedores", "contratos", "alcadas", "contas", "despesas");
+            "categorias",
+            "fornecedores",
+            "contratos",
+            "alcadas",
+            "contas",
+            "despesas",
+            "transferencias_migradas");
 
     Map<String, ResumoImportacao> primeira = executarTodos();
     Map<String, ResumoImportacao> segunda = executarTodos();
@@ -91,6 +97,9 @@ class CargaInicialTest extends IntegracaoTest {
     assertThat(primeira.get("despesas").criados()).isEqualTo(553);
     assertThat(primeira.get("despesas").erros()).isEmpty();
 
+    assertThat(primeira.get("transferencias_migradas").criados()).isEqualTo(18);
+    assertThat(primeira.get("transferencias_migradas").erros()).isEmpty();
+
     // Segunda execução não duplica nada.
     assertThat(segunda.get("categorias")).isEqualTo(new ResumoImportacao(0, 29, List.of()));
     assertThat(segunda.get("fornecedores")).isEqualTo(new ResumoImportacao(0, 52, List.of()));
@@ -98,6 +107,8 @@ class CargaInicialTest extends IntegracaoTest {
     assertThat(segunda.get("alcadas")).isEqualTo(new ResumoImportacao(0, 1, List.of()));
     assertThat(segunda.get("contas")).isEqualTo(new ResumoImportacao(0, 3, List.of()));
     assertThat(segunda.get("despesas")).isEqualTo(new ResumoImportacao(0, 553, List.of()));
+    assertThat(segunda.get("transferencias_migradas"))
+        .isEqualTo(new ResumoImportacao(0, 18, List.of()));
 
     // Confere detalhes importantes dos dados reais.
     Fornecedor adVisual =
@@ -231,6 +242,7 @@ class CargaInicialTest extends IntegracaoTest {
     jdbc.execute("DELETE FROM alerta");
     jdbc.execute("DELETE FROM comprovante");
     jdbc.execute("DELETE FROM despesa");
+    jdbc.execute("DELETE FROM transferencia_interna");
     jdbc.execute("DELETE FROM contrato");
     jdbc.execute("DELETE FROM orcamento");
     jdbc.execute("DELETE FROM fornecedor");

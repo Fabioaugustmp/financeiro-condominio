@@ -292,7 +292,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Entidade, migração, telas. Conta origem e destino, valor, tarifa, motivo. Aplicação e resgate do fundo de reserva usam este registro.
   - Aceite: resgate de R$ 13.567,00 com tarifa de R$ 268,66 registra as duas contas e a tarifa separadamente.
 
-- [ ] **FIN-048 Converter transferências migradas** · P · depende de: FIN-047, FIN-038
+- [x] **FIN-048 Converter transferências migradas** · P · depende de: FIN-047, FIN-038
   - As 18 linhas da categoria "Transferência interna" viram TransferenciaInterna (Sicoob → Mercado Pago).
   - Aceite: 18 transferências, R$ 4.399,50; nenhuma delas aparece como despesa.
 
