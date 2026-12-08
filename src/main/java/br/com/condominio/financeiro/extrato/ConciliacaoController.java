@@ -1,6 +1,7 @@
 package br.com.condominio.financeiro.extrato;
 
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.despesa.Despesa;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -100,6 +101,22 @@ class ConciliacaoController {
           "Lançamento vinculado manualmente à transferência "
               + conciliado.getTransferencia().getCodigo()
               + ".");
+    } catch (CampoInvalidoException e) {
+      redirecionamento.addFlashAttribute("erro", e.getMessage());
+    }
+    return redirecionar(contaId);
+  }
+
+  @PostMapping("/{lancamentoId}/gerar-tarifa")
+  String gerarTarifa(
+      @PathVariable Long lancamentoId,
+      @RequestParam(required = false) Long contaId,
+      RedirectAttributes redirecionamento) {
+    try {
+      Despesa gerada = servico.gerarDespesaTarifa(lancamentoId);
+      redirecionamento.addFlashAttribute(
+          "mensagem",
+          "Tarifa " + gerada.getCodigo() + " lançada em Tarifas bancárias e conciliada.");
     } catch (CampoInvalidoException e) {
       redirecionamento.addFlashAttribute("erro", e.getMessage());
     }

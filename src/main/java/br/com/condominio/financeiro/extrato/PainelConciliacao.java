@@ -5,8 +5,9 @@ import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.entrada.Entrada;
 import br.com.condominio.financeiro.entrada.TransferenciaInterna;
 import java.util.List;
+import java.util.Set;
 
-/** Dados consolidados exibidos na tela de conciliação bancária (FIN-052). */
+/** Dados consolidados exibidos na tela de conciliação bancária (FIN-052, FIN-054). */
 public record PainelConciliacao(
     List<Conta> contas,
     Long contaSelecionadaId,
@@ -18,4 +19,5 @@ public record PainelConciliacao(
     List<LancamentoExtrato> ignorados,
     List<Despesa> despesasDisponiveis,
     List<Entrada> entradasDisponiveis,
-    List<TransferenciaInterna> transferenciasDisponiveis) {}
+    List<TransferenciaInterna> transferenciasDisponiveis,
+    Set<Long> lancamentosTarifaIds) {}

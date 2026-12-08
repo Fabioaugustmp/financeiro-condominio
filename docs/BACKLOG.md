@@ -320,7 +320,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - E-mail ao FINANCEIRO e ao SINDICO para cada lançamento SEM_CORRESPONDENTE.
   - Aceite: teste de destinatários.
 
-- [ ] **FIN-054 Tarifas bancárias pelo extrato** · P · depende de: FIN-051
+- [x] **FIN-054 Tarifas bancárias pelo extrato** · P · depende de: FIN-051
   - Saída identificada como tarifa (memo configurável, ex.: "TARIFA", "TAR ") pode gerar despesa de categoria "Tarifas bancárias" já conciliada, dispensando comprovante (exceção à B08 documentada).
   - Aceite: tarifa do extrato vira despesa conciliada sem comprovante e sem violar B08.
 

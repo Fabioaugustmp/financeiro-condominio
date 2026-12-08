@@ -342,6 +342,68 @@ public class DespesaService {
     return salvarNova(dados, StatusDespesa.RASCUNHO);
   }
 
+  /**
+   * Gera uma despesa de tarifa bancária diretamente a partir de uma saída do extrato já conciliada
+   * (FIN-054). Passa pelo validador com {@code geradaPeloExtrato = true}, aplicando a exceção
+   * documentada à regra B08 (o comprovante é o próprio extrato) e preservando todas as demais
+   * regras.
+   */
+  @Transactional
+  public Despesa lancarTarifaDeExtrato(
+      Fornecedor fornecedor,
+      Categoria categoria,
+      Conta conta,
+      LocalDate data,
+      BigDecimal valor,
+      String descricao) {
+    verificador.exigirAcao(Acao.CONCILIAR);
+    DespesaDados dados =
+        new DespesaDados(
+            fornecedor.getId(),
+            categoria.getId(),
+            null,
+            descricao,
+            data.withDayOfMonth(1),
+            null,
+            null,
+            1,
+            1,
+            data,
+            data,
+            FormaPagamento.DEBITO_AUTOMATICO,
+            conta.getId(),
+            OrigemRecurso.SALDO_EM_CONTA,
+            valor,
+            BigDecimal.ZERO,
+            BigDecimal.ZERO,
+            TipoGasto.FIXO,
+            null,
+            List.of());
+    BigDecimal valorTotal = calcularValorTotal(valor, BigDecimal.ZERO, BigDecimal.ZERO);
+    LocalDate dataLancamento = LocalDate.now(clock);
+    validador.validar(
+        ContextoDespesa.paraTarifaExtrato(
+            dataLancamento, fornecedor, categoria, conta, dados, valorTotal));
+
+    String codigo = formatarCodigo(despesas.proximoNumeroCodigo());
+    Despesa salva =
+        despesas.save(
+            Despesa.nova(
+                codigo,
+                dataLancamento,
+                usuarioLancador(),
+                fornecedor,
+                categoria,
+                null,
+                conta,
+                dados,
+                valorTotal,
+                StatusDespesa.CONCILIADA));
+    alertaService.avaliar(salva);
+    espelhoOutbox.enfileirarDespesa(salva, OperacaoEspelho.CRIAR, List.of());
+    return salva;
+  }
+
   @Transactional
   public Despesa alterar(Long id, DespesaDados dados) {
     verificador.exigirAcao(Acao.LANCAR_DESPESA);

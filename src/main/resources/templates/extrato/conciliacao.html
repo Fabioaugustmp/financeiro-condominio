@@ -150,6 +150,15 @@
           </form>
 
           <div class="flex flex-wrap items-center gap-3 pt-1">
+            <form th:if="${painel.lancamentosTarifaIds.contains(l.id)}"
+                  method="post"
+                  th:action="@{/conciliacao/{id}/gerar-tarifa(id=${l.id})}">
+              <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
+              <button type="submit"
+                      class="min-h-11 rounded-campo border border-destaque px-3 text-sm font-semibold text-destaque">
+                Gerar despesa de tarifa
+              </button>
+            </form>
             <a th:if="${l.isSaida()}"
                th:href="@{/despesas/nova(valor=${l.valorAbsoluto()},dataPagamento=${l.data},contaId=${l.conta.id},descricao=${l.memo})}"
                class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm font-semibold text-destaque">

@@ -1,11 +1,16 @@
 package br.com.condominio.financeiro.extrato;
 
+import br.com.condominio.financeiro.cadastro.categoria.Categoria;
+import br.com.condominio.financeiro.cadastro.categoria.CategoriaRepository;
 import br.com.condominio.financeiro.cadastro.conta.Conta;
 import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
+import br.com.condominio.financeiro.cadastro.fornecedor.Fornecedor;
+import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
+import br.com.condominio.financeiro.despesa.DespesaService;
 import br.com.condominio.financeiro.entrada.Entrada;
 import br.com.condominio.financeiro.entrada.EntradaRepository;
 import br.com.condominio.financeiro.entrada.TransferenciaInterna;
@@ -34,40 +39,53 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConciliacaoService {
 
   public static final int TOLERANCIA_DIAS = 3;
+  public static final String CATEGORIA_TARIFAS_BANCARIAS = "Tarifas bancárias";
   private static final BigDecimal TOLERANCIA_VALOR = new BigDecimal("0.01");
 
   private final LancamentoExtratoRepository lancamentos;
   private final ImportacaoExtratoRepository importacoes;
   private final ContaRepository contas;
   private final DespesaRepository despesas;
+  private final DespesaService despesaService;
+  private final CategoriaRepository categorias;
+  private final FornecedorRepository fornecedores;
   private final EntradaRepository entradas;
   private final TransferenciaInternaRepository transferencias;
   private final UsuarioRepository usuarios;
   private final UsuarioAtual usuarioAtual;
   private final VerificadorPerfil verificador;
   private final NotificacaoExtratoService notificacaoExtrato;
+  private final TarifaExtratoProperties tarifaProperties;
 
   public ConciliacaoService(
       LancamentoExtratoRepository lancamentos,
       ImportacaoExtratoRepository importacoes,
       ContaRepository contas,
       DespesaRepository despesas,
+      DespesaService despesaService,
+      CategoriaRepository categorias,
+      FornecedorRepository fornecedores,
       EntradaRepository entradas,
       TransferenciaInternaRepository transferencias,
       UsuarioRepository usuarios,
       UsuarioAtual usuarioAtual,
       VerificadorPerfil verificador,
-      NotificacaoExtratoService notificacaoExtrato) {
+      NotificacaoExtratoService notificacaoExtrato,
+      TarifaExtratoProperties tarifaProperties) {
     this.lancamentos = lancamentos;
     this.importacoes = importacoes;
     this.contas = contas;
     this.despesas = despesas;
+    this.despesaService = despesaService;
+    this.categorias = categorias;
+    this.fornecedores = fornecedores;
     this.entradas = entradas;
     this.transferencias = transferencias;
     this.usuarios = usuarios;
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
     this.notificacaoExtrato = notificacaoExtrato;
+    this.tarifaProperties = tarifaProperties;
   }
 
   @Transactional
@@ -162,6 +180,13 @@ public class ConciliacaoService {
                     || t.getContaDestino().getId().equals(contaIdOpcional))
             .toList();
 
+    Set<Long> tarifasIds = new HashSet<>();
+    for (LancamentoExtrato l : semLancamento) {
+      if (ehTarifaBancaria(l)) {
+        tarifasIds.add(l.getId());
+      }
+    }
+
     return new PainelConciliacao(
         todasContas,
         contaIdOpcional,
@@ -173,7 +198,77 @@ public class ConciliacaoService {
         ignorados,
         despDisponiveis,
         entDisponiveis,
-        transfDisponiveis);
+        transfDisponiveis,
+        Set.copyOf(tarifasIds));
+  }
+
+  public boolean ehTarifaBancaria(LancamentoExtrato lancamento) {
+    return lancamento != null
+        && lancamento.isSaida()
+        && tarifaProperties.corresponde(lancamento.getMemo());
+  }
+
+  /**
+   * Gera despesa na categoria {@code Tarifas bancárias} já conciliada a partir de uma saída do
+   * extrato cujo memo corresponde aos termos configurados, dispensando comprovante (exceção à B08;
+   * FIN-054).
+   */
+  @Transactional
+  public Despesa gerarDespesaTarifa(Long lancamentoId) {
+    verificador.exigirAcao(Acao.CONCILIAR);
+    LancamentoExtrato lancamento = buscarLancamento(lancamentoId);
+    if (lancamento.getStatusConciliacao() == StatusConciliacao.CONCILIADO) {
+      throw new CampoInvalidoException("lancamentoId", "Este lançamento já está conciliado.");
+    }
+    if (!ehTarifaBancaria(lancamento)) {
+      throw new CampoInvalidoException(
+          "lancamentoId",
+          "Este lançamento não corresponde aos termos configurados de tarifa bancária.");
+    }
+    Categoria categoriaTarifa =
+        categorias
+            .findByNomeIgnoreCase(CATEGORIA_TARIFAS_BANCARIAS)
+            .orElseThrow(() ->
+                new CampoInvalidoException(
+                    "categoria",
+                    "Cadastre a categoria \"Tarifas bancárias\" antes de gerar tarifas pelo extrato."));
+    Fornecedor fornecedorBanco = resolverFornecedorBanco(lancamento.getConta(), categoriaTarifa);
+
+    Despesa despesa =
+        despesaService.lancarTarifaDeExtrato(
+            fornecedorBanco,
+            categoriaTarifa,
+            lancamento.getConta(),
+            lancamento.getData(),
+            lancamento.valorAbsoluto(),
+            lancamento.getMemo());
+    lancamento.conciliarComDespesa(
+        despesa,
+        MetodoConciliacao.MANUAL,
+        usuarioConciliador(),
+        "Tarifa bancária gerada a partir do extrato");
+    return despesa;
+  }
+
+  private Fornecedor resolverFornecedorBanco(Conta conta, Categoria categoriaTarifa) {
+    if (conta.getBanco() != null && !conta.getBanco().isBlank()) {
+      List<Fornecedor> porBanco =
+          fornecedores.findByNomeContainingIgnoreCaseOrderByNomeAsc(conta.getBanco().trim());
+      if (!porBanco.isEmpty()) {
+        return porBanco.get(0);
+      }
+    }
+    return fornecedores.findAllByOrderByNomeAsc().stream()
+        .filter(f ->
+            f.getCategoriaPadrao() != null
+                && f.getCategoriaPadrao().getId().equals(categoriaTarifa.getId()))
+        .findFirst()
+        .orElseThrow(() ->
+            new CampoInvalidoException(
+                "fornecedor",
+                "Cadastre um fornecedor para o banco "
+                    + conta.getBanco()
+                    + " antes de gerar tarifas pelo extrato."));
   }
 
   /**

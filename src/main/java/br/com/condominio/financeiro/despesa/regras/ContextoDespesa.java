@@ -62,6 +62,51 @@ public record ContextoDespesa(
       BigDecimal valorTotal,
       StatusDespesa statusAlvo,
       List<TipoComprovante> tiposComprovante) {
+    return criarNovo(
+        dataLancamento,
+        fornecedor,
+        categoria,
+        contrato,
+        conta,
+        dados,
+        valorTotal,
+        statusAlvo,
+        tiposComprovante,
+        false);
+  }
+
+  /** Contexto para tarifa bancária gerada a partir do extrato (exceção documentada à regra B08). */
+  public static ContextoDespesa paraTarifaExtrato(
+      LocalDate dataLancamento,
+      Fornecedor fornecedor,
+      Categoria categoria,
+      Conta conta,
+      DespesaDados dados,
+      BigDecimal valorTotal) {
+    return criarNovo(
+        dataLancamento,
+        fornecedor,
+        categoria,
+        null,
+        conta,
+        dados,
+        valorTotal,
+        StatusDespesa.LANCADA,
+        List.of(),
+        true);
+  }
+
+  private static ContextoDespesa criarNovo(
+      LocalDate dataLancamento,
+      Fornecedor fornecedor,
+      Categoria categoria,
+      Contrato contrato,
+      Conta conta,
+      DespesaDados dados,
+      BigDecimal valorTotal,
+      StatusDespesa statusAlvo,
+      List<TipoComprovante> tiposComprovante,
+      boolean geradaPeloExtrato) {
     return new ContextoDespesa(
         null,
         null,
@@ -88,7 +133,7 @@ public record ContextoDespesa(
         dados.tipoGasto(),
         dados.justificativaValor(),
         tiposComprovante,
-        false);
+        geradaPeloExtrato);
   }
 
   public static ContextoDespesa paraEdicao(
