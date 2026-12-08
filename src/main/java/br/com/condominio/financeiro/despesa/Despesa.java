@@ -232,6 +232,12 @@ public class Despesa extends BaseEntity {
     this.status = StatusDespesa.PAGA;
   }
 
+  public void marcarConciliada() {
+    if (this.status == StatusDespesa.PAGA) {
+      this.status = StatusDespesa.CONCILIADA;
+    }
+  }
+
   public void alterar(
       Fornecedor fornecedor,
       Categoria categoria,

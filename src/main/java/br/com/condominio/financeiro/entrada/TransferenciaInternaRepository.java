@@ -42,11 +42,32 @@ public interface TransferenciaInternaRepository extends JpaRepository<Transferen
       JOIN FETCH t.contaOrigem
       JOIN FETCH t.contaDestino
       WHERE t.contaOrigem.id = :contaId
-        AND t.status = br.com.condominio.financeiro.entrada.StatusEntrada.LANCADA
+        AND t.status IN (
+          br.com.condominio.financeiro.entrada.StatusEntrada.LANCADA,
+          br.com.condominio.financeiro.entrada.StatusEntrada.CONCILIADA
+        )
         AND t.data BETWEEN :inicio AND :fim
       ORDER BY t.data ASC, t.id ASC
       """)
   List<TransferenciaInterna> findCandidatasSaidaConciliacao(
+      @Param("contaId") Long contaId,
+      @Param("inicio") LocalDate inicio,
+      @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT t FROM TransferenciaInterna t
+      JOIN FETCH t.contaOrigem
+      JOIN FETCH t.contaDestino
+      WHERE t.contaDestino.id = :contaId
+        AND t.status IN (
+          br.com.condominio.financeiro.entrada.StatusEntrada.LANCADA,
+          br.com.condominio.financeiro.entrada.StatusEntrada.CONCILIADA
+        )
+        AND t.data BETWEEN :inicio AND :fim
+      ORDER BY t.data ASC, t.id ASC
+      """)
+  List<TransferenciaInterna> findCandidatasEntradaConciliacao(
       @Param("contaId") Long contaId,
       @Param("inicio") LocalDate inicio,
       @Param("fim") LocalDate fim);

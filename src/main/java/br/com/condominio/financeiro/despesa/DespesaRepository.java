@@ -149,6 +149,24 @@ public interface DespesaRepository
 
   @Query(
       """
+      SELECT d FROM Despesa d
+      JOIN FETCH d.fornecedor
+      JOIN FETCH d.categoria
+      WHERE d.conta.id = :contaId
+        AND d.status IN (
+            br.com.condominio.financeiro.despesa.StatusDespesa.PAGA,
+            br.com.condominio.financeiro.despesa.StatusDespesa.MIGRADA
+        )
+        AND d.dataPagamento BETWEEN :inicio AND :fim
+      ORDER BY d.dataPagamento ASC, d.id ASC
+      """)
+  List<Despesa> findCandidatasConciliacao(
+      @Param("contaId") Long contaId,
+      @Param("inicio") LocalDate inicio,
+      @Param("fim") LocalDate fim);
+
+  @Query(
+      """
       SELECT MAX(d.parcela) FROM Despesa d
       WHERE d.contrato.id = :contratoId
         AND d.status IN :statusPagos
