@@ -205,7 +205,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Valor recorrente fora da média ± 2 desvios (mínimo 6 ocorrências); reajuste sem registro no contrato.
   - Aceite: A04 dispara para Guardia (jan/2026), síndico, Otis (dez/2025) e advogado nos dados migrados quando o contrato não tem reajuste registrado.
 
-- [ ] **FIN-037 Regras A06 e A10** · P · depende de: FIN-034
+- [x] **FIN-037 Regras A06 e A10** · P · depende de: FIN-034
   - Mesma competência duas vezes para fornecedor e categoria (exceto contratos marcados como "pagamento em partes"); mesmo SHA-256 em duas despesas.
   - Aceite: A06 dispara para D0141 e D0188; contrato da obra da cobertura não dispara.
 

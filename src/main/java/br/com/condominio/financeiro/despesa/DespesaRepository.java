@@ -84,4 +84,20 @@ public interface DespesaRepository extends JpaRepository<Despesa, Long> {
       @Param("competencia") LocalDate competencia,
       @Param("statusExcluidos") Collection<StatusDespesa> statusExcluidos,
       @Param("idIgnorado") Long idIgnorado);
+
+  @Query(
+      """
+      SELECT COUNT(d) > 0 FROM Despesa d
+      WHERE d.fornecedor.id = :fornecedorId
+        AND d.categoria.id = :categoriaId
+        AND d.competencia = :competencia
+        AND d.status NOT IN :statusExcluidos
+        AND (:idIgnorado IS NULL OR d.id <> :idIgnorado)
+      """)
+  boolean existsOutraNaMesmaCompetencia(
+      @Param("fornecedorId") Long fornecedorId,
+      @Param("categoriaId") Long categoriaId,
+      @Param("competencia") LocalDate competencia,
+      @Param("statusExcluidos") Collection<StatusDespesa> statusExcluidos,
+      @Param("idIgnorado") Long idIgnorado);
 }
