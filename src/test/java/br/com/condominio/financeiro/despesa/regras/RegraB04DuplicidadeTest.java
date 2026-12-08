@@ -12,6 +12,7 @@ import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorDados;
 import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.cadastro.fornecedor.SituacaoFornecedor;
 import br.com.condominio.financeiro.cadastro.fornecedor.TipoFornecedor;
+import br.com.condominio.financeiro.despesa.AnexoComprovante;
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaDados;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
@@ -19,6 +20,7 @@ import br.com.condominio.financeiro.despesa.DespesaService;
 import br.com.condominio.financeiro.despesa.FormaPagamento;
 import br.com.condominio.financeiro.despesa.OrigemRecurso;
 import br.com.condominio.financeiro.despesa.StatusDespesa;
+import br.com.condominio.financeiro.despesa.TipoComprovante;
 import br.com.condominio.financeiro.despesa.TipoGasto;
 import br.com.condominio.financeiro.usuario.Perfil;
 import br.com.condominio.financeiro.usuario.Usuario;
@@ -109,7 +111,9 @@ class RegraB04DuplicidadeTest extends IntegracaoTest {
         BigDecimal.ZERO,
         TipoGasto.EVENTUAL,
         null,
-        List.of());
+        List.of(
+            AnexoComprovante.deUrlExterna(
+                TipoComprovante.NF, "https://drive.google.com/open?id=b04-nf")));
   }
 
   @Test

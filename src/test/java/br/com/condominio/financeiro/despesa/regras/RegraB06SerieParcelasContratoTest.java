@@ -16,6 +16,7 @@ import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorDados;
 import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.cadastro.fornecedor.SituacaoFornecedor;
 import br.com.condominio.financeiro.cadastro.fornecedor.TipoFornecedor;
+import br.com.condominio.financeiro.despesa.AnexoComprovante;
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaDados;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
@@ -23,6 +24,7 @@ import br.com.condominio.financeiro.despesa.DespesaService;
 import br.com.condominio.financeiro.despesa.FormaPagamento;
 import br.com.condominio.financeiro.despesa.OrigemRecurso;
 import br.com.condominio.financeiro.despesa.StatusDespesa;
+import br.com.condominio.financeiro.despesa.TipoComprovante;
 import br.com.condominio.financeiro.despesa.TipoGasto;
 import br.com.condominio.financeiro.usuario.Perfil;
 import br.com.condominio.financeiro.usuario.Usuario;
@@ -164,8 +166,10 @@ class RegraB06SerieParcelasContratoTest extends IntegracaoTest {
         BigDecimal.ZERO,
         BigDecimal.ZERO,
         TipoGasto.FIXO,
-        null,
-        List.of());
+        "Valor conferido no teste B06",
+        List.of(
+            AnexoComprovante.deUrlExterna(
+                TipoComprovante.NF, "https://drive.google.com/open?id=b06-nf")));
   }
 
   @ParameterizedTest(name = "B06 bloqueia {0} lançado como 01/01 em contrato de 36 parcelas")

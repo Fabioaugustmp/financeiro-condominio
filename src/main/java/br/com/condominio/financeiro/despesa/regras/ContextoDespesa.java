@@ -90,4 +90,43 @@ public record ContextoDespesa(
         tiposComprovante,
         false);
   }
+
+  public static ContextoDespesa paraEdicao(
+      Despesa anterior,
+      Fornecedor fornecedor,
+      Categoria categoria,
+      Contrato contrato,
+      Conta conta,
+      DespesaDados dados,
+      BigDecimal valorTotal,
+      StatusDespesa statusAlvo,
+      List<TipoComprovante> tiposComprovante) {
+    return new ContextoDespesa(
+        anterior.getId(),
+        anterior,
+        statusAlvo,
+        anterior.getDataLancamento(),
+        fornecedor,
+        categoria,
+        contrato,
+        conta,
+        dados.descricao(),
+        dados.competencia() == null ? null : dados.competencia().withDayOfMonth(1),
+        dados.nfNumero() == null || dados.nfNumero().isBlank() ? null : dados.nfNumero().trim(),
+        dados.nfData(),
+        dados.parcela(),
+        dados.totalParcelas(),
+        dados.vencimento(),
+        dados.dataPagamento(),
+        dados.formaPagamento(),
+        dados.origemRecurso(),
+        dados.valorLiquido(),
+        dados.issRetido() == null ? BigDecimal.ZERO : dados.issRetido(),
+        dados.federalRetido() == null ? BigDecimal.ZERO : dados.federalRetido(),
+        valorTotal,
+        dados.tipoGasto(),
+        dados.justificativaValor(),
+        tiposComprovante,
+        false);
+  }
 }

@@ -218,6 +218,35 @@ public class Despesa extends BaseEntity {
     this.motivoCancelamento = motivo.trim();
   }
 
+  public void alterar(
+      Fornecedor fornecedor,
+      Categoria categoria,
+      Contrato contrato,
+      Conta conta,
+      DespesaDados dados,
+      BigDecimal valorTotalCalculado) {
+    this.fornecedor = fornecedor;
+    this.categoria = categoria;
+    this.contrato = contrato;
+    this.conta = conta;
+    this.descricao = dados.descricao().trim();
+    this.competencia = dados.competencia().withDayOfMonth(1);
+    this.nfNumero = normalizarOpcional(dados.nfNumero());
+    this.nfData = dados.nfData();
+    this.parcela = dados.parcela();
+    this.totalParcelas = dados.totalParcelas();
+    this.vencimento = dados.vencimento();
+    this.dataPagamento = dados.dataPagamento();
+    this.formaPagamento = dados.formaPagamento();
+    this.origemRecurso = dados.origemRecurso();
+    this.valorLiquido = dinheiro(dados.valorLiquido());
+    this.issRetido = dinheiroOuZero(dados.issRetido());
+    this.federalRetido = dinheiroOuZero(dados.federalRetido());
+    this.valorTotal = dinheiro(valorTotalCalculado);
+    this.tipoGasto = dados.tipoGasto();
+    this.justificativaValor = normalizarOpcional(dados.justificativaValor());
+  }
+
   private static BigDecimal dinheiro(BigDecimal valor) {
     return valor.setScale(2, RoundingMode.HALF_EVEN);
   }

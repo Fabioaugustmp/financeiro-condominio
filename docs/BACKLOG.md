@@ -171,7 +171,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Origem FUNDO_RESERVA só com categoria que permite ou com comprovante tipo ATA.
   - Aceite: testes reproduzindo D0004 e D0005; com ata anexada, passa.
 
-- [ ] **FIN-029 Regras B08, B10, B11** · M · depende de: FIN-024
+- [x] **FIN-029 Regras B08, B10, B11** · M · depende de: FIN-024
   - Comprovante NF ou BOLETO obrigatório; campos travados após APROVADA; justificativa quando o valor difere mais de 1% do contrato.
   - Aceite: testes para cada regra, incluindo tentativa de editar valor depois de aprovada.
 

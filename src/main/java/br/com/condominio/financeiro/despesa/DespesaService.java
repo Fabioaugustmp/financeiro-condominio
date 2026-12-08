@@ -24,6 +24,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -111,6 +112,51 @@ public class DespesaService {
   @Transactional
   public Despesa salvarRascunho(DespesaDados dados) {
     return salvarNova(dados, StatusDespesa.RASCUNHO);
+  }
+
+  @Transactional
+  public Despesa alterar(Long id, DespesaDados dados) {
+    verificador.exigirAcao(Acao.LANCAR_DESPESA);
+    Despesa existente = buscar(id);
+    Fornecedor fornecedor = fornecedor(dados.fornecedorId());
+    Categoria categoria = categoria(dados.categoriaId());
+    Contrato contrato = contratoOpcional(dados.contratoId());
+    Conta conta = contaOpcional(dados.contaId());
+
+    BigDecimal valorTotal =
+        calcularValorTotal(dados.valorLiquido(), dados.issRetido(), dados.federalRetido());
+
+    List<TipoComprovante> tipos = new ArrayList<>();
+    for (Comprovante atual : comprovantes.findByDespesaIdOrderByIdAsc(id)) {
+      tipos.add(atual.getTipo());
+    }
+    if (dados.comprovantes() != null) {
+      for (AnexoComprovante anexo : dados.comprovantes()) {
+        if (anexo.tipo() != null) {
+          tipos.add(anexo.tipo());
+        }
+      }
+    }
+
+    validador.validar(
+        ContextoDespesa.paraEdicao(
+            existente,
+            fornecedor,
+            categoria,
+            contrato,
+            conta,
+            dados,
+            valorTotal,
+            existente.getStatus(),
+            tipos));
+
+    existente.alterar(fornecedor, categoria, contrato, conta, dados, valorTotal);
+    if (dados.comprovantes() != null) {
+      for (AnexoComprovante anexo : dados.comprovantes()) {
+        salvarComprovante(existente, anexo);
+      }
+    }
+    return existente;
   }
 
   private Despesa salvarNova(DespesaDados dados, StatusDespesa status) {
