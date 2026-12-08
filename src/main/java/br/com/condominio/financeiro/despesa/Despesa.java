@@ -226,6 +226,12 @@ public class Despesa extends BaseEntity {
     this.status = StatusDespesa.RECUSADA;
   }
 
+  public void marcarPaga(LocalDate dataPagamento, Conta conta) {
+    this.dataPagamento = dataPagamento;
+    this.conta = conta;
+    this.status = StatusDespesa.PAGA;
+  }
+
   public void alterar(
       Fornecedor fornecedor,
       Categoria categoria,

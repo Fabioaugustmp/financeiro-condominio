@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">A pagar</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">A pagar</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block>
+
+  <p class="text-xs text-texto-secundario tabular-nums">
+    <span th:text="${#lists.size(despesas)}">0</span> despesa(s) aprovada(s) aguardando pagamento.
+  </p>
+
+  <p th:if="${#lists.isEmpty(despesas)}"
+     class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+    Nenhuma despesa aprovada aguardando pagamento.
+  </p>
+
+  <ul th:unless="${#lists.isEmpty(despesas)}" class="flex flex-col gap-3">
+    <li th:each="d : ${despesas}"
+        class="flex flex-col gap-3 rounded-painel border border-borda bg-superficie p-4">
+
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <a th:href="@{/despesas/{id}(id=${d.id})}"
+             class="text-base font-semibold text-texto hover:text-destaque"
+             th:text="${d.fornecedor.nome}">Fornecedor</a>
+          <p class="mt-0.5 text-sm text-texto-secundario" th:text="${d.descricao}">Descrição</p>
+        </div>
+        <p class="text-xl font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(d.valorTotal)}">R$ 0,00</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-secundario tabular-nums">
+        <span class="font-semibold text-texto" th:text="${d.codigo}">D0001</span>
+        <span th:text="${d.categoria.nome}">Categoria</span>
+        <span>Competência <strong th:text="${@fmt.competencia(d.competencia)}">10/2026</strong></span>
+        <span th:classappend="${d.vencimento != null and d.vencimento.isBefore(hoje)} ? 'font-semibold text-alerta'">
+          Vencimento <strong th:text="${d.vencimento != null} ? ${@fmt.data(d.vencimento)} : '—'">15/10/2026</strong>
+        </span>
+        <span th:text="${d.formaPagamento.rotulo}">Pix</span>
+        <a th:href="@{/despesas/{id}(id=${d.id})}" class="text-destaque hover:underline">Ver ficha</a>
+      </div>
+
+      <form method="post" th:action="@{/a-pagar/{id}/pagar(id=${d.id})}" enctype="multipart/form-data"
+            class="grid grid-cols-1 gap-3 border-t border-borda pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <label th:for="${'data-pag-' + d.id}" class="mb-1 block text-xs text-texto-secundario">
+            Data do pagamento
+          </label>
+          <input th:id="${'data-pag-' + d.id}" name="dataPagamento" type="date" required
+                 th:value="${hoje}"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
+        </div>
+
+        <div>
+          <label th:for="${'conta-pag-' + d.id}" class="mb-1 block text-xs text-texto-secundario">
+            Conta
+          </label>
+          <select th:id="${'conta-pag-' + d.id}" name="contaId" required
+                  class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+            <option value="">Escolha a conta</option>
+            <option th:each="c : ${contas}" th:value="${c.id}"
+                    th:selected="${d.conta != null and d.conta.id == c.id}"
+                    th:text="${c.nome}">Conta</option>
+          </select>
+        </div>
+
+        <div>
+          <label th:for="${'comp-pag-' + d.id}" class="mb-1 block text-xs text-texto-secundario">
+            Comprovante de pagamento (opcional)
+          </label>
+          <input th:id="${'comp-pag-' + d.id}" name="comprovante" type="file"
+                 accept="application/pdf,image/jpeg,image/png,image/heic"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 py-2 text-sm text-texto">
+        </div>
+
+        <div class="flex items-end">
+          <button type="submit"
+                  class="min-h-11 w-full rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
+            Marcar como paga
+          </button>
+        </div>
+      </form>
+    </li>
+  </ul>
+
+</div>
+</body>
+</html>

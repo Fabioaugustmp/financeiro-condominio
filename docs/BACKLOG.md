@@ -256,7 +256,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico PAGAMENTO
 
-- [ ] **FIN-043 Tela A pagar e marcar como paga** · M · depende de: FIN-040
+- [x] **FIN-043 Tela A pagar e marcar como paga** · M · depende de: FIN-040
   - Lista de APROVADAS por vencimento; marcar como paga com data, conta e comprovante de pagamento (opcional).
   - Aceite: status muda para PAGA; só campos permitidos por B10 são aceitos.
 

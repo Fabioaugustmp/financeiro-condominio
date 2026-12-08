@@ -133,6 +133,20 @@ public interface DespesaRepository
 
   @Query(
       """
+      SELECT d FROM Despesa d
+      JOIN FETCH d.fornecedor
+      JOIN FETCH d.categoria
+      LEFT JOIN FETCH d.conta
+      WHERE d.status = br.com.condominio.financeiro.despesa.StatusDespesa.APROVADA
+      ORDER BY CASE WHEN d.vencimento IS NULL THEN 1 ELSE 0 END,
+               d.vencimento ASC,
+               d.dataLancamento ASC,
+               d.id ASC
+      """)
+  List<Despesa> findAprovadasParaPagamento();
+
+  @Query(
+      """
       SELECT MAX(d.parcela) FROM Despesa d
       WHERE d.contrato.id = :contratoId
         AND d.status IN :statusPagos

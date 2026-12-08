@@ -66,6 +66,12 @@
              th:classappend="${menuAtivo == 'a-aprovar'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'a-aprovar'} ? 'page' : null">A aprovar</a>
         </li>
+        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).MARCAR_DESPESA_PAGA)}">
+          <a th:href="@{/a-pagar}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'a-pagar'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'a-pagar'} ? 'page' : null">A pagar</a>
+        </li>
         <li>
           <a th:href="@{/alertas}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
@@ -152,6 +158,11 @@
         <a th:href="@{/despesas/nova}"
            class="flex min-h-11 items-center justify-center text-sm"
            th:classappend="${menuAtivo == 'nova-despesa'} ? 'font-semibold text-destaque' : 'text-texto'">Nova</a>
+      </li>
+      <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).MARCAR_DESPESA_PAGA)}">
+        <a th:href="@{/a-pagar}"
+           class="flex min-h-11 items-center justify-center text-sm"
+           th:classappend="${menuAtivo == 'a-pagar'} ? 'font-semibold text-destaque' : 'text-texto'">Pagar</a>
       </li>
       <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).APROVAR_DESPESA)}">
         <a th:href="@{/a-aprovar}"

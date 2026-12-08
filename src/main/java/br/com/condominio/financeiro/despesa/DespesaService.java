@@ -5,6 +5,7 @@ import br.com.condominio.financeiro.alerta.AlertaRepository;
 import br.com.condominio.financeiro.alerta.AlertaService;
 import br.com.condominio.financeiro.armazenamento.ArmazenamentoArquivos;
 import br.com.condominio.financeiro.armazenamento.ArquivoArmazenado;
+import br.com.condominio.financeiro.armazenamento.ArquivoEnviado;
 import br.com.condominio.financeiro.armazenamento.ArquivoInvalidoException;
 import br.com.condominio.financeiro.cadastro.categoria.Categoria;
 import br.com.condominio.financeiro.cadastro.categoria.CategoriaRepository;
@@ -397,6 +398,106 @@ public class DespesaService {
           "status", "Só é possível cancelar despesas com status Lançada ou Recusada.");
     }
     despesa.cancelar(motivo);
+    return despesa;
+  }
+
+  /** Lista despesas aprovadas aguardando pagamento, ordenadas por vencimento (FIN-043). */
+  @Transactional(readOnly = true)
+  public List<Despesa> listarAPagar() {
+    verificador.exigirAcao(Acao.MARCAR_DESPESA_PAGA);
+    return despesas.findAprovadasParaPagamento();
+  }
+
+  @Transactional(readOnly = true)
+  public List<Conta> listarContasParaPagamento() {
+    verificador.exigirAcao(Acao.MARCAR_DESPESA_PAGA);
+    return contas.findAllByOrderByNomeAsc();
+  }
+
+  /**
+   * Marca uma despesa {@code APROVADA} como {@code PAGA} atualizando apenas os campos permitidos
+   * pela regra B10 ({@code data_pagamento}, {@code conta} e comprovante de pagamento opcional;
+   * FIN-043).
+   */
+  @Transactional
+  public Despesa marcarComoPaga(
+      Long id, LocalDate dataPagamento, Long contaId, ArquivoEnviado comprovantePagamento) {
+    verificador.exigirAcao(Acao.MARCAR_DESPESA_PAGA);
+    if (dataPagamento == null) {
+      throw new CampoInvalidoException("dataPagamento", "Informe a data do pagamento.");
+    }
+    if (contaId == null) {
+      throw new CampoInvalidoException("contaId", "Escolha a conta usada no pagamento.");
+    }
+
+    Despesa despesa =
+        despesas
+            .findByIdComLock(id)
+            .orElseThrow(() -> new RegistroNaoEncontradoException("Despesa não encontrada."));
+    if (despesa.getStatus() != StatusDespesa.APROVADA) {
+      throw new CampoInvalidoException(
+          "status", "Só é possível marcar como paga uma despesa aprovada.");
+    }
+
+    Conta conta =
+        contas
+            .findById(contaId)
+            .orElseThrow(() -> new CampoInvalidoException("contaId", "Conta não encontrada."));
+
+    List<TipoComprovante> tipos = new ArrayList<>();
+    for (Comprovante atual : comprovantes.findByDespesaIdOrderByIdAsc(id)) {
+      tipos.add(atual.getTipo());
+    }
+    boolean temNovoComprovante =
+        comprovantePagamento != null
+            && comprovantePagamento.conteudo() != null
+            && comprovantePagamento.conteudo().length > 0;
+    if (temNovoComprovante) {
+      tipos.add(TipoComprovante.COMPROVANTE_PAGAMENTO);
+    }
+
+    DespesaDados dadosPagamento =
+        new DespesaDados(
+            despesa.getFornecedor().getId(),
+            despesa.getCategoria().getId(),
+            despesa.getContrato() == null ? null : despesa.getContrato().getId(),
+            despesa.getDescricao(),
+            despesa.getCompetencia(),
+            despesa.getNfNumero(),
+            despesa.getNfData(),
+            despesa.getParcela(),
+            despesa.getTotalParcelas(),
+            despesa.getVencimento(),
+            dataPagamento,
+            despesa.getFormaPagamento(),
+            conta.getId(),
+            despesa.getOrigemRecurso(),
+            despesa.getValorLiquido(),
+            despesa.getIssRetido(),
+            despesa.getFederalRetido(),
+            despesa.getTipoGasto(),
+            despesa.getJustificativaValor(),
+            List.of());
+
+    validador.validar(
+        ContextoDespesa.paraEdicao(
+            despesa,
+            despesa.getFornecedor(),
+            despesa.getCategoria(),
+            despesa.getContrato(),
+            conta,
+            dadosPagamento,
+            despesa.getValorTotal(),
+            despesa.getStatus(),
+            tipos));
+
+    despesa.marcarPaga(dataPagamento, conta);
+    if (temNovoComprovante) {
+      salvarComprovante(
+          despesa,
+          new AnexoComprovante(TipoComprovante.COMPROVANTE_PAGAMENTO, comprovantePagamento, null));
+    }
+    alertaService.avaliar(despesa);
     return despesa;
   }
 
