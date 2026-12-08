@@ -3,18 +3,22 @@ package br.com.condominio.financeiro.despesa;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.despesa.regras.ValidacaoDespesaException;
 import br.com.condominio.financeiro.despesa.regras.ViolacaoRegra;
+import br.com.condominio.financeiro.usuario.Acao;
+import br.com.condominio.financeiro.usuario.VerificadorPerfil;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.Set;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -46,12 +50,46 @@ class DespesaController {
           "tipoGasto",
           "justificativaValor");
 
+  private static final int TAMANHO_PAGINA = 25;
+
   private final DespesaService servico;
+  private final VerificadorPerfil verificador;
   private final Clock clock;
 
-  DespesaController(DespesaService servico, Clock clock) {
+  DespesaController(DespesaService servico, VerificadorPerfil verificador, Clock clock) {
     this.servico = servico;
+    this.verificador = verificador;
     this.clock = clock;
+  }
+
+  @GetMapping
+  String lista(
+      @RequestParam(required = false) String mes,
+      @RequestParam(required = false) Long fornecedorId,
+      @RequestParam(required = false) Long categoriaId,
+      @RequestParam(required = false) StatusDespesa status,
+      @RequestParam(required = false) OrigemRecurso origem,
+      @RequestParam(defaultValue = "false") boolean comAlerta,
+      @RequestParam(defaultValue = "data_desc") String ordenar,
+      @RequestParam(defaultValue = "0") int pagina,
+      @RequestHeader(name = "HX-Request", required = false) String htmx,
+      Model modelo) {
+    FiltroDespesas filtro =
+        new FiltroDespesas(mes, fornecedorId, categoriaId, status, origem, comAlerta, ordenar);
+    Page<ItemListaDespesa> resultado = servico.listar(filtro, pagina, TAMANHO_PAGINA);
+    modelo.addAttribute("filtro", filtro);
+    modelo.addAttribute("pagina", resultado);
+    modelo.addAttribute("podeLancar", verificador.pode(Acao.LANCAR_DESPESA));
+    if (htmx != null) {
+      return "despesas/lista :: resultados";
+    }
+    FormularioDespesaAux.Opcoes opcoes = servico.opcoesFiltro();
+    modelo.addAttribute("fornecedores", opcoes.fornecedores());
+    modelo.addAttribute("categorias", opcoes.categorias());
+    modelo.addAttribute("todosStatus", StatusDespesa.values());
+    modelo.addAttribute("origensRecurso", OrigemRecurso.values());
+    modelo.addAttribute("menuAtivo", "despesas");
+    return "despesas/lista";
   }
 
   @GetMapping("/nova")

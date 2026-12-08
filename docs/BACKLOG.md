@@ -179,7 +179,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Formulário mobile-first conforme `docs/design/telas/nova-despesa.html` (se existir) e DESIGN.md. Busca de fornecedor e contrato (HTMX), preenchimento automático de categoria, parcela, total de parcelas e valor de referência; total exibido como texto; upload por câmera; erros por campo. Botões "Enviar para aprovação" e "Salvar rascunho".
   - Aceite: teste web do fluxo feliz e de cada erro de bloqueio; conferência visual no celular (largura 390 px) e no computador.
 
-- [ ] **FIN-031 Lista e filtros de despesas** · M · depende de: FIN-023, FIN-007
+- [x] **FIN-031 Lista e filtros de despesas** · M · depende de: FIN-023, FIN-007
   - Tela Despesas com filtros (mês, fornecedor, categoria, status, com alerta, origem), paginação, ordenação por data e valor; HTMX nos filtros; tabela no computador, lista no celular.
   - Aceite: filtro "com alerta" + "origem fundo de reserva" funciona sobre os dados migrados.
 

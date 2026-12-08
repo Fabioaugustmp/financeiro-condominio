@@ -1,5 +1,7 @@
 package br.com.condominio.financeiro.despesa;
 
+import br.com.condominio.financeiro.alerta.Alerta;
+import br.com.condominio.financeiro.alerta.AlertaRepository;
 import br.com.condominio.financeiro.alerta.AlertaService;
 import br.com.condominio.financeiro.armazenamento.ArmazenamentoArquivos;
 import br.com.condominio.financeiro.armazenamento.ArquivoArmazenado;
@@ -22,12 +24,22 @@ import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
 import br.com.condominio.financeiro.usuario.UsuarioRepository;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,6 +63,7 @@ public class DespesaService {
   private final VerificadorPerfil verificador;
   private final ValidadorDespesa validador;
   private final AlertaService alertaService;
+  private final AlertaRepository alertaRepository;
   private final Clock clock;
 
   public DespesaService(
@@ -66,6 +79,7 @@ public class DespesaService {
       VerificadorPerfil verificador,
       ValidadorDespesa validador,
       AlertaService alertaService,
+      AlertaRepository alertaRepository,
       Clock clock) {
     this.despesas = despesas;
     this.comprovantes = comprovantes;
@@ -79,6 +93,7 @@ public class DespesaService {
     this.verificador = verificador;
     this.validador = validador;
     this.alertaService = alertaService;
+    this.alertaRepository = alertaRepository;
     this.clock = clock;
   }
 
@@ -101,6 +116,95 @@ public class DespesaService {
     return despesas
         .findById(id)
         .orElseThrow(() -> new RegistroNaoEncontradoException("Despesa não encontrada."));
+  }
+
+  /** Lista paginada e filtrada de despesas para todos os perfis (FIN-031). */
+  @Transactional(readOnly = true)
+  public Page<ItemListaDespesa> listar(FiltroDespesas filtro, int pagina, int tamanho) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    int paginaSegura = Math.max(0, pagina);
+    int tamanhoSeguro = Math.min(Math.max(1, tamanho), 100);
+    PageRequest paginacao = PageRequest.of(paginaSegura, tamanhoSeguro, ordenacao(filtro));
+    Page<Despesa> resultado = despesas.findAll(especificacao(filtro), paginacao);
+    List<Despesa> conteudo = resultado.getContent();
+    if (conteudo.isEmpty()) {
+      return new PageImpl<>(List.of(), paginacao, resultado.getTotalElements());
+    }
+    List<Long> ids = conteudo.stream().map(Despesa::getId).toList();
+    Map<Long, List<Alerta>> alertasPorDespesa = new LinkedHashMap<>();
+    for (Alerta alerta : alertaRepository.findPorDespesas(ids)) {
+      alertasPorDespesa
+          .computeIfAbsent(alerta.getDespesa().getId(), k -> new ArrayList<>())
+          .add(alerta);
+    }
+    List<ItemListaDespesa> itens =
+        conteudo.stream()
+            .map(d -> {
+              List<Alerta> lista = alertasPorDespesa.getOrDefault(d.getId(), List.of());
+              String resumo =
+                  lista.isEmpty()
+                      ? null
+                      : lista.get(0).getRegra() + ": " + lista.get(0).getMensagem();
+              return new ItemListaDespesa(d, lista.size(), resumo);
+            })
+            .toList();
+    return new PageImpl<>(itens, paginacao, resultado.getTotalElements());
+  }
+
+  @Transactional(readOnly = true)
+  public FormularioDespesaAux.Opcoes opcoesFiltro() {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    return new FormularioDespesaAux.Opcoes(
+        fornecedores.findAllByOrderByNomeAsc(),
+        categorias.findAllByOrderByNomeAsc(),
+        List.of(),
+        List.of());
+  }
+
+  private static Specification<Despesa> especificacao(FiltroDespesas filtro) {
+    return (root, query, cb) -> {
+      List<Predicate> predicados = new ArrayList<>();
+      LocalDate comp = filtro.competencia();
+      if (comp != null) {
+        predicados.add(cb.equal(root.get("competencia"), comp));
+      }
+      if (filtro.fornecedorId() != null) {
+        predicados.add(cb.equal(root.get("fornecedor").get("id"), filtro.fornecedorId()));
+      }
+      if (filtro.categoriaId() != null) {
+        predicados.add(cb.equal(root.get("categoria").get("id"), filtro.categoriaId()));
+      }
+      if (filtro.status() != null) {
+        predicados.add(cb.equal(root.get("status"), filtro.status()));
+      }
+      if (filtro.origem() != null) {
+        predicados.add(cb.equal(root.get("origemRecurso"), filtro.origem()));
+      }
+      if (filtro.comAlerta()) {
+        Subquery<Long> sub = query.subquery(Long.class);
+        Root<Alerta> alertaRoot = sub.from(Alerta.class);
+        sub.select(cb.literal(1L)).where(cb.equal(alertaRoot.get("despesa"), root));
+        predicados.add(cb.exists(sub));
+      }
+      return cb.and(predicados.toArray(new Predicate[0]));
+    };
+  }
+
+  private static Sort ordenacao(FiltroDespesas filtro) {
+    return switch (filtro.ordenarEfetivo()) {
+      case "data_asc" ->
+          Sort.by(
+              Sort.Order.asc("competencia"),
+              Sort.Order.asc("dataLancamento"),
+              Sort.Order.asc("id"));
+      case "valor_desc" -> Sort.by(Sort.Order.desc("valorTotal"), Sort.Order.desc("id"));
+      case "valor_asc" -> Sort.by(Sort.Order.asc("valorTotal"), Sort.Order.asc("id"));
+      default ->
+          Sort.by(
+              Sort.Order.desc("competencia"),
+              Sort.Order.desc("dataLancamento"),
+              Sort.Order.desc("id"));
+    };
   }
 
   @Transactional(readOnly = true)

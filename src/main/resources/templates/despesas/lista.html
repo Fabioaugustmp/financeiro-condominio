@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Despesas</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Despesas</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="text-xs text-texto-secundario">Consulte todas as despesas lançadas e migradas.</p>
+    <a th:if="${podeLancar}" th:href="@{/despesas/nova}"
+       class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Nova despesa</a>
+  </div>
+
+  <form method="get" th:action="@{/despesas}"
+        hx-get="/despesas" hx-target="#resultados-despesas" hx-swap="outerHTML" hx-push-url="true"
+        class="grid grid-cols-1 gap-3 rounded-painel border border-borda bg-superficie p-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <label for="mes" class="mb-1 block text-xs text-texto-secundario">Mês (competência)</label>
+      <input id="mes" name="mes" type="month" th:value="${filtro.mes}"
+             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
+    </div>
+    <div>
+      <label for="fornecedorId" class="mb-1 block text-xs text-texto-secundario">Fornecedor</label>
+      <select id="fornecedorId" name="fornecedorId"
+              class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="">Todos</option>
+        <option th:each="f : ${fornecedores}" th:value="${f.id}"
+                th:selected="${filtro.fornecedorId == f.id}" th:text="${f.nome}">Fornecedor</option>
+      </select>
+    </div>
+    <div>
+      <label for="categoriaId" class="mb-1 block text-xs text-texto-secundario">Categoria</label>
+      <select id="categoriaId" name="categoriaId"
+              class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="">Todas</option>
+        <option th:each="c : ${categorias}" th:value="${c.id}"
+                th:selected="${filtro.categoriaId == c.id}" th:text="${c.nome}">Categoria</option>
+      </select>
+    </div>
+    <div>
+      <label for="status" class="mb-1 block text-xs text-texto-secundario">Status</label>
+      <select id="status" name="status"
+              class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="">Todos</option>
+        <option th:each="s : ${todosStatus}" th:value="${s}"
+                th:selected="${filtro.status == s}" th:text="${s.rotulo}">Status</option>
+      </select>
+    </div>
+    <div>
+      <label for="origem" class="mb-1 block text-xs text-texto-secundario">Origem do recurso</label>
+      <select id="origem" name="origem"
+              class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="">Todas</option>
+        <option th:each="o : ${origensRecurso}" th:value="${o}"
+                th:selected="${filtro.origem == o}" th:text="${o.rotulo}">Origem</option>
+      </select>
+    </div>
+    <div>
+      <label for="ordenar" class="mb-1 block text-xs text-texto-secundario">Ordenar por</label>
+      <select id="ordenar" name="ordenar"
+              class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="data_desc" th:selected="${filtro.ordenarEfetivo() == 'data_desc'}">Data (mais recente)</option>
+        <option value="data_asc" th:selected="${filtro.ordenarEfetivo() == 'data_asc'}">Data (mais antiga)</option>
+        <option value="valor_desc" th:selected="${filtro.ordenarEfetivo() == 'valor_desc'}">Valor (maior primeiro)</option>
+        <option value="valor_asc" th:selected="${filtro.ordenarEfetivo() == 'valor_asc'}">Valor (menor primeiro)</option>
+      </select>
+    </div>
+    <label class="flex min-h-11 items-center gap-2 self-end text-sm text-texto">
+      <input type="checkbox" name="comAlerta" value="true" th:checked="${filtro.comAlerta}" class="size-5 accent-destaque">
+      Apenas com alerta
+    </label>
+    <div class="flex items-end gap-2">
+      <button type="submit"
+              class="min-h-11 rounded-campo border border-borda bg-superficie px-4 text-sm font-semibold text-texto">Filtrar</button>
+      <a th:href="@{/despesas}"
+         class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm text-texto-secundario">Limpar</a>
+    </div>
+  </form>
+
+  <div id="resultados-despesas" th:fragment="resultados" class="flex flex-col gap-3">
+    <p class="text-xs text-texto-secundario tabular-nums">
+      <span th:text="${pagina.totalElements}">0</span> despesa(s) encontrada(s).
+    </p>
+
+    <p th:if="${pagina.isEmpty()}"
+       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+      Nenhuma despesa encontrada para os filtros selecionados.
+    </p>
+
+    <!-- Tabela no computador -->
+    <div th:unless="${pagina.isEmpty()}"
+         class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-borda text-xs text-texto-secundario">
+            <th scope="col" class="h-10 px-3 text-left font-normal">Código</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Fornecedor</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Categoria</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Competência</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Origem</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Valor total</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="item : ${pagina.content}" th:with="d=${item.despesa}"
+              class="border-b border-borda last:border-b-0"
+              th:classappend="${item.temAlerta()} ? 'bg-alerta-fundo'">
+            <td class="h-10 px-3 font-semibold tabular-nums">
+              <a th:href="@{/despesas/{id}(id=${d.id})}" class="text-destaque hover:underline" th:text="${d.codigo}">D0001</a>
+            </td>
+            <td class="px-3 py-2">
+              <a th:href="@{/despesas/{id}(id=${d.id})}" class="text-texto hover:text-destaque" th:text="${d.fornecedor.nome}">Fornecedor</a>
+              <p th:if="${item.temAlerta()}" class="mt-0.5 text-xs text-alerta" th:text="${item.primeiroAlerta}">Alerta</p>
+            </td>
+            <td class="px-3" th:text="${d.categoria.nome}">Categoria</td>
+            <td class="px-3 tabular-nums" th:text="${@fmt.competencia(d.competencia)}">10/2026</td>
+            <td class="px-3 text-xs text-texto-secundario" th:text="${d.origemRecurso.rotulo}">Origem</td>
+            <td class="px-3 text-right font-semibold tabular-nums" th:text="${@fmt.dinheiro(d.valorTotal)}">R$ 0,00</td>
+            <td class="px-3" th:text="${d.status.rotulo}">Lançada</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Lista no celular -->
+    <ul th:unless="${pagina.isEmpty()}" class="flex flex-col divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+      <li th:each="item : ${pagina.content}" th:with="d=${item.despesa}"
+          class="p-3" th:classappend="${item.temAlerta()} ? 'bg-alerta-fundo'">
+        <a th:href="@{/despesas/{id}(id=${d.id})}" class="flex flex-col gap-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-semibold text-texto" th:text="${d.fornecedor.nome}">Fornecedor</span>
+            <span class="shrink-0 font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(d.valorTotal)}">R$ 0,00</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-2 text-xs text-texto-secundario">
+            <span class="tabular-nums" th:text="${d.codigo}">D0001</span>
+            <span>·</span>
+            <span th:text="${d.categoria.nome}">Categoria</span>
+            <span>·</span>
+            <span class="tabular-nums" th:text="${@fmt.competencia(d.competencia)}">10/2026</span>
+            <span>·</span>
+            <span th:text="${d.status.rotulo}">Status</span>
+          </div>
+          <p th:if="${item.temAlerta()}" class="text-xs text-alerta" th:text="${item.primeiroAlerta}">Alerta</p>
+        </a>
+      </li>
+    </ul>
+
+    <!-- Paginação -->
+    <nav th:if="${pagina.totalPages > 1}" aria-label="Paginação"
+         class="flex items-center justify-between gap-3 rounded-painel border border-borda bg-superficie px-4 py-2 text-sm">
+      <a th:if="${pagina.hasPrevious()}"
+         th:href="@{/despesas(mes=${filtro.mes},fornecedorId=${filtro.fornecedorId},categoriaId=${filtro.categoriaId},status=${filtro.status},origem=${filtro.origem},comAlerta=${filtro.comAlerta},ordenar=${filtro.ordenarEfetivo()},pagina=${pagina.number - 1})}"
+         th:attr="hx-get=@{/despesas(mes=${filtro.mes},fornecedorId=${filtro.fornecedorId},categoriaId=${filtro.categoriaId},status=${filtro.status},origem=${filtro.origem},comAlerta=${filtro.comAlerta},ordenar=${filtro.ordenarEfetivo()},pagina=${pagina.number - 1})}"
+         hx-target="#resultados-despesas" hx-swap="outerHTML" hx-push-url="true"
+         class="inline-flex min-h-11 items-center text-destaque">Anterior</a>
+      <span th:unless="${pagina.hasPrevious()}" class="text-texto-secundario">Anterior</span>
+
+      <span class="text-xs text-texto-secundario tabular-nums">
+        Página <span th:text="${pagina.number + 1}">1</span> de <span th:text="${pagina.totalPages}">1</span>
+      </span>
+
+      <a th:if="${pagina.hasNext()}"
+         th:href="@{/despesas(mes=${filtro.mes},fornecedorId=${filtro.fornecedorId},categoriaId=${filtro.categoriaId},status=${filtro.status},origem=${filtro.origem},comAlerta=${filtro.comAlerta},ordenar=${filtro.ordenarEfetivo()},pagina=${pagina.number + 1})}"
+         th:attr="hx-get=@{/despesas(mes=${filtro.mes},fornecedorId=${filtro.fornecedorId},categoriaId=${filtro.categoriaId},status=${filtro.status},origem=${filtro.origem},comAlerta=${filtro.comAlerta},ordenar=${filtro.ordenarEfetivo()},pagina=${pagina.number + 1})}"
+         hx-target="#resultados-despesas" hx-swap="outerHTML" hx-push-url="true"
+         class="inline-flex min-h-11 items-center text-destaque">Próxima</a>
+      <span th:unless="${pagina.hasNext()}" class="text-texto-secundario">Próxima</span>
+    </nav>
+  </div>
+
+</div>
+</body>
+</html>

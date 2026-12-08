@@ -24,6 +24,14 @@ public interface AlertaRepository extends JpaRepository<Alerta, Long> {
   @Query(
       """
       SELECT a FROM Alerta a
+      WHERE a.despesa.id IN :despesaIds
+      ORDER BY a.criadoEm ASC, a.id ASC
+      """)
+  List<Alerta> findPorDespesas(@Param("despesaIds") List<Long> despesaIds);
+
+  @Query(
+      """
+      SELECT a FROM Alerta a
       JOIN FETCH a.despesa d
       JOIN FETCH d.fornecedor
       LEFT JOIN FETCH a.respondidoPor

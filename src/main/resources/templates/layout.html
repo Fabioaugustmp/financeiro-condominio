@@ -48,6 +48,12 @@
              th:classappend="${menuAtivo == 'inicio'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'inicio'} ? 'page' : null">Início</a>
         </li>
+        <li>
+          <a th:href="@{/despesas}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'despesas'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'despesas'} ? 'page' : null">Despesas</a>
+        </li>
         <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).LANCAR_DESPESA)}">
           <a th:href="@{/despesas/nova}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
@@ -130,6 +136,11 @@
         <a th:href="@{/}"
            class="flex min-h-11 items-center justify-center text-sm"
            th:classappend="${menuAtivo == 'inicio'} ? 'font-semibold text-destaque' : 'text-texto'">Início</a>
+      </li>
+      <li class="flex-1">
+        <a th:href="@{/despesas}"
+           class="flex min-h-11 items-center justify-center text-sm"
+           th:classappend="${menuAtivo == 'despesas'} ? 'font-semibold text-destaque' : 'text-texto'">Despesas</a>
       </li>
       <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).LANCAR_DESPESA)}">
         <a th:href="@{/despesas/nova}"
