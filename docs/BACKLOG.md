@@ -238,7 +238,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico APROVAÇÃO
 
-- [ ] **FIN-039 Entidade Aprovacao (só inserção)** · P · depende de: FIN-023
+- [x] **FIN-039 Entidade Aprovacao (só inserção)** · P · depende de: FIN-023
   - Migração com `REVOKE UPDATE, DELETE` para o usuário da aplicação; entidade imutável (`@Immutable`).
   - Aceite: teste confirma que UPDATE falha no banco.
 
