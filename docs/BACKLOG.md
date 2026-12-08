@@ -246,7 +246,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - `aprovar` e `recusar` com `@Transactional` e lock pessimista. Regras: aprovações exigidas pela alçada (1 ou 2), uma do FINANCEIRO e outra do SINDICO quando 2, autor diferente de quem lançou, sem aprovação repetida, ATA acima do limite de assembleia, fornecedor ATIVO, motivo obrigatório na recusa.
   - Aceite: testes para cada regra; teste de concorrência com duas threads aprovando ao mesmo tempo resulta em estado consistente.
 
-- [ ] **FIN-041 Fila A aprovar** · M · depende de: FIN-040, FIN-031
+- [x] **FIN-041 Fila A aprovar** · M · depende de: FIN-040, FIN-031
   - Tela conforme `telas/a-aprovar.html` e DESIGN.md; filtros Todas, Com alerta, Acima do limite; contador "1 de 2"; mostra só o que o usuário pode aprovar.
   - Aceite: SINDICO só vê na fila as que já têm a aprovação do FINANCEIRO ou que ele pode aprovar; LANCADOR não acessa.
 

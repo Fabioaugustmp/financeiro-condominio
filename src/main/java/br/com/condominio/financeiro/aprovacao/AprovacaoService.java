@@ -1,11 +1,14 @@
 package br.com.condominio.financeiro.aprovacao;
 
+import br.com.condominio.financeiro.alerta.Alerta;
+import br.com.condominio.financeiro.alerta.AlertaRepository;
 import br.com.condominio.financeiro.alerta.AlertaService;
 import br.com.condominio.financeiro.cadastro.alcada.Alcada;
 import br.com.condominio.financeiro.cadastro.alcada.AlcadaRepository;
 import br.com.condominio.financeiro.cadastro.fornecedor.SituacaoFornecedor;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.despesa.Comprovante;
 import br.com.condominio.financeiro.despesa.ComprovanteRepository;
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
@@ -19,7 +22,10 @@ import br.com.condominio.financeiro.usuario.UsuarioRepository;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +44,7 @@ public class AprovacaoService {
   private final UsuarioAtual usuarioAtual;
   private final VerificadorPerfil verificador;
   private final AlertaService alertaService;
+  private final AlertaRepository alertaRepository;
   private final Clock clock;
 
   public AprovacaoService(
@@ -49,6 +56,7 @@ public class AprovacaoService {
       UsuarioAtual usuarioAtual,
       VerificadorPerfil verificador,
       AlertaService alertaService,
+      AlertaRepository alertaRepository,
       Clock clock) {
     this.despesas = despesas;
     this.aprovacoes = aprovacoes;
@@ -58,6 +66,7 @@ public class AprovacaoService {
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
     this.alertaService = alertaService;
+    this.alertaRepository = alertaRepository;
     this.clock = clock;
   }
 
@@ -85,6 +94,92 @@ public class AprovacaoService {
   public List<Aprovacao> listarPorDespesa(Long despesaId) {
     verificador.exigirAcao(Acao.VISUALIZAR);
     return aprovacoes.findDetalhadasPorDespesa(despesaId);
+  }
+
+  /**
+   * Lista a fila "A aprovar" com apenas as despesas que o usuário atual pode aprovar (FIN-041).
+   * Para 2 aprovações, o SÍNDICO vê apenas as que já receberam a 1ª aprovação do FINANCEIRO.
+   */
+  @Transactional(readOnly = true)
+  public List<ItemFilaAprovacao> listarFila(FiltroFilaAprovacao filtro) {
+    verificador.exigirAcao(Acao.APROVAR_DESPESA);
+    Usuario atual = usuarioAtual.obter();
+    Perfil perfil = atual.getPerfil();
+    Alcada alcada = alcadaVigente();
+
+    List<Despesa> candidatas = despesas.findAguardandoAprovacao();
+    if (candidatas.isEmpty()) {
+      return List.of();
+    }
+
+    List<Long> ids = candidatas.stream().map(Despesa::getId).toList();
+    Map<Long, List<Aprovacao>> aprovacoesPorDespesa = new LinkedHashMap<>();
+    for (Aprovacao a : aprovacoes.findDetalhadasPorDespesas(ids)) {
+      if (a.getDecisao() == DecisaoAprovacao.APROVADA) {
+        aprovacoesPorDespesa.computeIfAbsent(a.getDespesa().getId(), k -> new ArrayList<>()).add(a);
+      }
+    }
+    Map<Long, List<Alerta>> alertasPorDespesa = new LinkedHashMap<>();
+    for (Alerta a : alertaRepository.findPorDespesas(ids)) {
+      alertasPorDespesa.computeIfAbsent(a.getDespesa().getId(), k -> new ArrayList<>()).add(a);
+    }
+    Map<Long, List<Comprovante>> comprovantesPorDespesa = new LinkedHashMap<>();
+    for (Comprovante c : comprovantes.findByDespesaIdInOrderByIdAsc(ids)) {
+      comprovantesPorDespesa.computeIfAbsent(c.getDespesa().getId(), k -> new ArrayList<>()).add(c);
+    }
+
+    List<ItemFilaAprovacao> itens = new ArrayList<>();
+    for (Despesa d : candidatas) {
+      if (mesmoUsuario(atual, d.getLancadoPor())) {
+        continue;
+      }
+      List<Aprovacao> aprs = aprovacoesPorDespesa.getOrDefault(d.getId(), List.of());
+      if (aprs.stream().anyMatch(a -> mesmoUsuario(a.getUsuario(), atual))) {
+        continue;
+      }
+      int exigidas = aprovacoesExigidas(d, alcada);
+      boolean temFinanceiro =
+          aprs.stream().anyMatch(a -> a.getPerfilNoMomento() == Perfil.FINANCEIRO);
+      boolean temSindico = aprs.stream().anyMatch(a -> a.getPerfilNoMomento() == Perfil.SINDICO);
+
+      if (!elegivelParaFila(perfil, exigidas, temFinanceiro, temSindico)) {
+        continue;
+      }
+
+      List<Alerta> listaAlertas = alertasPorDespesa.getOrDefault(d.getId(), List.of());
+      boolean acimaDoLimite = exigidas == 2;
+      if (filtro == FiltroFilaAprovacao.COM_ALERTA && listaAlertas.isEmpty()) {
+        continue;
+      }
+      if (filtro == FiltroFilaAprovacao.ACIMA_DO_LIMITE && !acimaDoLimite) {
+        continue;
+      }
+
+      itens.add(
+          new ItemFilaAprovacao(
+              d,
+              aprs.size(),
+              exigidas,
+              acimaDoLimite,
+              acimaDoLimiteAssembleia(d, alcada),
+              listaAlertas,
+              comprovantesPorDespesa.getOrDefault(d.getId(), List.of())));
+    }
+    return itens;
+  }
+
+  private static boolean elegivelParaFila(
+      Perfil perfil, int exigidas, boolean temFinanceiro, boolean temSindico) {
+    if (exigidas == 1) {
+      return !temFinanceiro && !temSindico;
+    }
+    if (perfil == Perfil.FINANCEIRO) {
+      return !temFinanceiro;
+    }
+    if (perfil == Perfil.SINDICO) {
+      return temFinanceiro && !temSindico;
+    }
+    return false;
   }
 
   @Transactional

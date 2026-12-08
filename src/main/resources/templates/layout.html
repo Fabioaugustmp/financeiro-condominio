@@ -60,6 +60,12 @@
              th:classappend="${menuAtivo == 'nova-despesa'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'nova-despesa'} ? 'page' : null">Nova despesa</a>
         </li>
+        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).APROVAR_DESPESA)}">
+          <a th:href="@{/a-aprovar}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'a-aprovar'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'a-aprovar'} ? 'page' : null">A aprovar</a>
+        </li>
         <li>
           <a th:href="@{/alertas}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
@@ -146,6 +152,11 @@
         <a th:href="@{/despesas/nova}"
            class="flex min-h-11 items-center justify-center text-sm"
            th:classappend="${menuAtivo == 'nova-despesa'} ? 'font-semibold text-destaque' : 'text-texto'">Nova</a>
+      </li>
+      <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).APROVAR_DESPESA)}">
+        <a th:href="@{/a-aprovar}"
+           class="flex min-h-11 items-center justify-center text-sm"
+           th:classappend="${menuAtivo == 'a-aprovar'} ? 'font-semibold text-destaque' : 'text-texto'">Aprovar</a>
       </li>
       <li class="flex-1">
         <a th:href="@{/cadastros/categorias}"
