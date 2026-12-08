@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fornecedores — Residencial Padre Pereira</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#bfc9c3",
+            "tertiary-fixed": "#ffdad5",
+            "inverse-on-surface": "#eff1ed",
+            "tertiary-fixed-dim": "#ffb4aa",
+            "inverse-surface": "#2e312f",
+            "on-error": "#ffffff",
+            "on-primary-container": "#f5fff8",
+            "primary-fixed": "#b1efd7",
+            "outline": "#707974",
+            "surface-container-high": "#e7e9e5",
+            "primary-fixed-dim": "#96d3bc",
+            "surface": "#f8faf6",
+            "on-secondary-fixed-variant": "#354b43",
+            "inverse-primary": "#96d3bc",
+            "surface-dim": "#d8dbd7",
+            "on-secondary-fixed": "#091f18",
+            "error": "#ba1a1a",
+            "secondary-fixed-dim": "#b4ccc0",
+            "surface-container": "#eceeeb",
+            "secondary-container": "#cfe8dc",
+            "surface-variant": "#e1e3df",
+            "surface-container-highest": "#e1e3df",
+            "on-tertiary-fixed-variant": "#6d3731",
+            "surface-bright": "#f8faf6",
+            "background": "#f8faf6",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#f2f4f0",
+            "on-background": "#191c1a",
+            "surface-container-lowest": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-primary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#cfe8dc",
+            "tertiary-container": "#a6665e",
+            "on-primary-fixed-variant": "#0e503f",
+            "surface-tint": "#2d6956",
+            "on-tertiary-container": "#150000",
+            "primary": "#2a6653",
+            "on-primary-fixed": "#002117",
+            "on-secondary-container": "#536960",
+            "on-surface": "#191c1a",
+            "on-surface-variant": "#404945",
+            "primary-container": "#447f6c",
+            "tertiary": "#8a4e46",
+            "secondary": "#4d635a",
+            "on-tertiary-fixed": "#370d09",
+            "on-tertiary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xl": "1.5rem",
+            "space-md": "0.75rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "gutter-compact": "0.75rem",
+            "space-lg": "1rem",
+            "space-2xl": "2rem",
+            "gutter": "1rem",
+            "margin": "1.5rem",
+            "margin-mobile": "1rem"
+          },
+          "fontFamily": {
+            "label-compact": ["IBM Plex Sans"],
+            "table-data": ["IBM Plex Sans"],
+            "body-desktop-bold": ["IBM Plex Sans"],
+            "table-header": ["IBM Plex Sans"],
+            "label-compact-bold": ["IBM Plex Sans"],
+            "body-desktop": ["IBM Plex Sans"],
+            "headline-section": ["IBM Plex Sans"],
+            "body-mobile-bold": ["IBM Plex Sans"],
+            "stat-metric": ["IBM Plex Sans"],
+            "headline-page": ["IBM Plex Sans"],
+            "body-mobile": ["IBM Plex Sans"]
+          },
+          "fontSize": {
+            "label-compact": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "table-data": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-desktop-bold": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "table-header": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-compact-bold": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-desktop": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-section": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-mobile-bold": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "stat-metric": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-page": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-mobile": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-size: 20px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex">
+<!-- SideNavBar (Fixed Left Sidebar) -->
+<aside class="docked fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest border-r border-outline-variant z-20 flex flex-col justify-between py-space-lg px-space-md">
+<div>
+<!-- Sidebar Brand Header -->
+<div class="flex items-center gap-space-md px-space-sm pb-space-lg mb-space-md border-b border-outline-variant">
+<div class="w-9 h-9 rounded-lg bg-primary-container/15 border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary">apartment</span>
+</div>
+<div class="min-w-0">
+<p class="font-headline-section text-headline-section text-on-surface truncate">Residencial Padre Pereira</p>
+<p class="font-label-compact text-label-compact text-on-surface-variant">Gestão Financeira</p>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Navegação principal" class="space-y-space-xs">
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">home</span>
+<span>Início</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span>Despesas</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span>A aprovar</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span>Extrato</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span>Relatórios</span>
+</a>
+<a aria-current="page" class="flex items-center gap-space-md py-space-sm rounded-r-lg text-primary font-body-desktop-bold text-body-desktop-bold border-l-2 border-primary pl-3 bg-surface-container-low/60 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">folder_shared</span>
+<span>Cadastros</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="pt-space-md border-t border-outline-variant px-space-sm">
+<p class="font-label-compact text-label-compact text-on-surface-variant">Competência ativa</p>
+<p class="font-label-compact-bold text-label-compact-bold text-on-surface">Outubro/2026</p>
+</div>
+</aside>
+<!-- Main Shell (Offset by Sidebar Width) -->
+<div class="flex-1 pl-64 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="docked w-full bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-10">
+<div class="flex justify-between items-center w-full max-w-[1200px] mx-auto px-space-xl py-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="font-headline-page text-headline-page text-on-surface">Residencial Padre Pereira</span>
+</div>
+<div class="flex items-center gap-space-lg">
+<button class="flex items-center gap-space-sm px-space-md py-space-xs rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-on-surface-variant">calendar_month</span>
+<span>Outubro/2026</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg text-on-surface-variant font-body-desktop text-body-desktop hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span>Usando como: <strong class="font-body-desktop-bold text-on-surface">Responsável financeiro</strong></span>
+<span class="material-symbols-outlined">expand_more</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="flex-1 w-full max-w-[1200px] mx-auto px-space-xl py-space-xl">
+<!-- 1. Header Row -->
+<div class="flex items-center justify-between mb-space-lg">
+<h1 class="font-headline-page text-headline-page text-on-surface">Fornecedores</h1>
+<button class="bg-primary text-on-primary font-body-desktop-bold text-body-desktop-bold px-space-lg py-space-sm rounded-lg hover:bg-primary-container transition-colors duration-150" id="btn-novo-fornecedor" type="button">
+          Novo fornecedor
+        </button>
+</div>
+<!-- 2. Toolbar: Search + Filter Chips -->
+<div class="flex flex-wrap items-center justify-between gap-space-md mb-space-lg">
+<div class="relative w-full sm:w-80">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">search</span>
+<input class="w-full h-9 pl-9 pr-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-desktop text-body-desktop text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-0" id="search-input" placeholder="Buscar" type="text"/>
+</div>
+<div aria-label="Filtrar por situação" class="flex items-center gap-space-sm" role="group">
+<button class="filter-chip px-space-md py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-compact-bold text-label-compact-bold hover:bg-surface-container-low transition-colors duration-150" data-filter="Ativos" type="button">
+            Ativos
+          </button>
+<button class="filter-chip px-space-md py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-compact-bold text-label-compact-bold hover:bg-surface-container-low transition-colors duration-150" data-filter="Pendentes" type="button">
+            Pendentes
+          </button>
+<button class="filter-chip px-space-md py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-compact-bold text-label-compact-bold hover:bg-surface-container-low transition-colors duration-150" data-filter="Inativos" type="button">
+            Inativos
+          </button>
+</div>
+</div>
+<!-- Split Layout: Registry List (Left/Center) + Side Edit Panel (Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<!-- 3. Compact Data Table -->
+<section class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full border-collapse text-left">
+<thead>
+<tr class="h-9 bg-surface-container-low border-b border-outline-variant">
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant whitespace-nowrap" scope="col">Nome</th>
+<th class="px-space-md font-table-header text-table-header text-on-surface-variant whitespace-nowrap" scope="col">CNPJ ou CPF</th>
+<th class="px-space-md font-table-header text-table-header text-on-surface-variant whitespace-nowrap" scope="col">Tipo</th>
+<th class="px-space-md font-table-header text-table-header text-on-surface-variant whitespace-nowrap" scope="col">Categoria padrão</th>
+<th class="px-space-md font-table-header text-table-header text-on-surface-variant whitespace-nowrap" scope="col">Situação</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right whitespace-nowrap" scope="col">Gasto em 12 meses</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="suppliers-tbody">
+<!-- Row 1: Guardia -->
+<tr class="supplier-row h-10 hover:bg-surface-container-low cursor-pointer transition-colors duration-150" data-name="Guardia Administração e Serviços" data-status="Ativos">
+<td class="px-space-lg py-space-sm font-body-desktop-bold text-body-desktop-bold text-on-surface">
+                    Guardia Administração e Serviços
+                  </td>
+<td class="px-space-md py-space-sm font-table-data text-table-data text-on-surface-variant tabular-nums whitespace-nowrap">
+                    12.345.678/0001-90
+                  </td>
+<td class="px-space-md py-space-sm font-table-data text-table-data text-on-surface-variant whitespace-nowrap">
+                    Pessoa jurídica
+                  </td>
+<td class="px-space-md py-space-sm font-table-data text-table-data text-on-surface-variant">
+                    Mão de obra terceirizada
+                  </td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="inline-flex items-center px-2 py-0.5 rounded-lg border border-outline-variant bg-secondary-container text-on-secondary-fixed-variant font-label-compact-bold text-label-compact-bold">
+                      Ativo
+                    </span>
+</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface text-right tabular-nums whitespace-nowrap">
+                    R$ 812.004,11
+                  </td>
+</tr>
+<!-- Row 2: New Line Segurança (Selected) -->
+<tr class="supplier-row h-10 bg-secondary-container/40 hover:bg-secondary-container/55 cursor-pointer transition-colors duration-150" data-name="New Line Segurança" data-status="Pendentes">
+<td class="px-space-lg py-space-sm font-body-desktop-bold text-body-desktop-bold text-on-surface">
+                    New Line Segurança
+                  </td>
+<td class="px-space-md py-space-sm font-label-compact-bold text-label-compact-bold text-tertiary whitespace-nowrap">
+                    Pendente, CNPJ não informado
+                  </td>
+<td class="px-space-md py-space-sm font-table-data text-table-data text-on-surface-variant whitespace-nowrap">
+                    Pessoa jurídica
+                  </td>
+<td class="px-space-md py-space-sm font-table-data text-table-data text-on-surface-variant">
+                    Segurança e monitoramento
+                  </td>
+<td class="px-space-md py-space-sm whitespace-nowrap">
+<span class="inline-flex items-center px-2 py-0.5 rounded-lg border border-tertiary/40 bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-compact-bold text-label-compact-bold">
+                      Pendente
+                    </span>
+</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface text-right tabular-nums whitespace-nowrap">
+                    R$ 72.813,00
+                  </td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 4. Side Edit Panel -->
+<aside aria-label="Editar fornecedor" class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-space-xl">
+<div class="pb-space-md mb-space-lg border-b border-outline-variant">
+<p class="font-label-compact text-label-compact text-on-surface-variant">Cadastro selecionado</p>
+<h2 class="font-headline-section text-headline-section text-on-surface">New Line Segurança</h2>
+</div>
+<form class="space-y-space-lg" id="supplier-edit-form">
+<!-- Nome -->
+<div>
+<label class="block font-label-compact text-label-compact text-on-surface-variant mb-space-xs" for="field-nome">
+                Nome
+              </label>
+<input class="w-full h-9 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-desktop text-body-desktop text-on-surface focus:border-primary focus:outline-none focus:ring-0" id="field-nome" type="text" value="New Line Segurança"/>
+</div>
+<!-- CNPJ ou CPF -->
+<div>
+<label class="block font-label-compact text-label-compact text-on-surface-variant mb-space-xs" for="field-documento">
+                CNPJ ou CPF
+              </label>
+<input class="w-full h-9 px-3 bg-surface-container-lowest border border-tertiary rounded-lg font-body-desktop text-body-desktop text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-0" id="field-documento" placeholder="00.000.000/0000-00" type="text"/>
+<p class="mt-space-xs font-label-compact text-label-compact text-tertiary">
+                Pendente: informe o CNPJ ou CPF para regularizar o cadastro.
+              </p>
+</div>
+<!-- Tipo -->
+<div>
+<label class="block font-label-compact text-label-compact text-on-surface-variant mb-space-xs" for="field-tipo">
+                Tipo
+              </label>
+<select class="w-full h-9 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-desktop text-body-desktop text-on-surface focus:border-primary focus:outline-none focus:ring-0" id="field-tipo">
+<option selected="" value="Pessoa jurídica">Pessoa jurídica</option>
+<option value="Pessoa física">Pessoa física</option>
+</select>
+</div>
+<!-- Categoria padrão -->
+<div>
+<label class="block font-label-compact text-label-compact text-on-surface-variant mb-space-xs" for="field-categoria">
+                Categoria padrão
+              </label>
+<select class="w-full h-9 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-desktop text-body-desktop text-on-surface focus:border-primary focus:outline-none focus:ring-0" id="field-categoria">
+<option selected="" value="Segurança e monitoramento">Segurança e monitoramento</option>
+<option value="Mão de obra terceirizada">Mão de obra terceirizada</option>
+<option value="Manutenção predial">Manutenção predial</option>
+<option value="Serviços públicos">Serviços públicos</option>
+</select>
+</div>
+<!-- Situação -->
+<div>
+<label class="block font-label-compact text-label-compact text-on-surface-variant mb-space-xs" for="field-situacao">
+                Situação
+              </label>
+<select class="w-full h-9 px-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-desktop text-body-desktop text-on-surface focus:border-primary focus:outline-none focus:ring-0" id="field-situacao">
+<option selected="" value="Pendente">Pendente</option>
+<option value="Ativo">Ativo</option>
+<option value="Inativo">Inativo</option>
+</select>
+</div>
+<!-- Outros nomes usados na planilha -->
+<div>
+<label class="block font-label-compact text-label-compact text-on-surface-variant mb-space-xs" for="field-outros-nomes">
+                Outros nomes usados na planilha
+              </label>
+<textarea class="w-full p-3 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-desktop text-body-desktop text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary focus:outline-none focus:ring-0" id="field-outros-nomes" placeholder="Ex.: NEW LINE SEG, New Line Monitoramento" rows="3"></textarea>
+</div>
+<!-- Footer Actions -->
+<div class="pt-space-md border-t border-outline-variant flex items-center justify-end gap-space-sm">
+<button class="px-space-lg py-space-sm rounded-lg border border-outline-variant bg-transparent text-on-surface font-body-desktop-bold text-body-desktop-bold hover:bg-surface-container-low transition-colors duration-150" type="button">
+                Cancelar
+              </button>
+<button class="px-space-lg py-space-sm rounded-lg bg-primary text-on-primary font-body-desktop-bold text-body-desktop-bold hover:bg-primary-container transition-colors duration-150" type="submit">
+                Salvar
+              </button>
+</div>
+</form>
+</aside>
+</div>
+</main>
+</div>
+<script>
+    (function () {
+      const searchInput = document.getElementById('search-input');
+      const filterChips = document.querySelectorAll('.filter-chip');
+      const rows = document.querySelectorAll('.supplier-row');
+      let activeFilter = null;
+
+      function applyFilters() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        rows.forEach((row) => {
+          const name = (row.dataset.name || '').toLowerCase();
+          const status = row.dataset.status || '';
+          const matchesQuery = !query || name.includes(query);
+          const matchesStatus = !activeFilter || status === activeFilter;
+          row.style.display = matchesQuery && matchesStatus ? '' : 'none';
+        });
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+
+      filterChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const filter = chip.dataset.filter;
+          if (activeFilter === filter) {
+            activeFilter = null;
+            chip.classList.remove('bg-secondary-container', 'text-on-secondary-fixed-variant', 'border-primary');
+            chip.classList.add('bg-surface-container-lowest', 'text-on-surface', 'border-outline-variant');
+          } else {
+            activeFilter = filter;
+            filterChips.forEach((c) => {
+              c.classList.remove('bg-secondary-container', 'text-on-secondary-fixed-variant', 'border-primary');
+              c.classList.add('bg-surface-container-lowest', 'text-on-surface', 'border-outline-variant');
+            });
+            chip.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'border-outline-variant');
+            chip.classList.add('bg-secondary-container', 'text-on-secondary-fixed-variant', 'border-primary');
+          }
+          applyFilters();
+        });
+      });
+
+      rows.forEach((row) => {
+        row.addEventListener('click', () => {
+          rows.forEach((r) => r.classList.remove('bg-secondary-container/40'));
+          row.classList.add('bg-secondary-container/40');
+        });
+      });
+
+      document.getElementById('supplier-edit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+      });
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Extrato e conciliação — Residencial Padre Pereira</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#536960",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed": "#ffdad5",
+            "on-tertiary-fixed": "#370d09",
+            "tertiary": "#8a4e46",
+            "secondary-fixed": "#cfe8dc",
+            "secondary-fixed-dim": "#b4ccc0",
+            "on-primary-fixed-variant": "#0e503f",
+            "surface-container-low": "#f2f4f0",
+            "on-background": "#191c1a",
+            "on-error-container": "#93000a",
+            "on-secondary": "#ffffff",
+            "surface-container": "#eceeeb",
+            "inverse-surface": "#2e312f",
+            "tertiary-container": "#a6665e",
+            "surface-tint": "#2d6956",
+            "inverse-on-surface": "#eff1ed",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#447f6c",
+            "primary-fixed-dim": "#96d3bc",
+            "on-error": "#ffffff",
+            "surface-bright": "#f8faf6",
+            "primary": "#2a6653",
+            "on-primary-fixed": "#002117",
+            "inverse-primary": "#96d3bc",
+            "surface-variant": "#e1e3df",
+            "outline": "#707974",
+            "on-tertiary-container": "#150000",
+            "surface": "#f8faf6",
+            "tertiary-fixed-dim": "#ffb4aa",
+            "on-tertiary-fixed-variant": "#6d3731",
+            "secondary-container": "#cfe8dc",
+            "background": "#f8faf6",
+            "on-secondary-fixed-variant": "#354b43",
+            "on-secondary-fixed": "#091f18",
+            "outline-variant": "#bfc9c3",
+            "on-primary": "#ffffff",
+            "primary-fixed": "#b1efd7",
+            "surface-container-high": "#e7e9e5",
+            "error": "#ba1a1a",
+            "on-surface": "#191c1a",
+            "surface-container-highest": "#e1e3df",
+            "on-primary-container": "#f5fff8",
+            "secondary": "#4d635a",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#404945",
+            "surface-dim": "#d8dbd7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-lg": "1rem",
+            "margin": "1.5rem",
+            "margin-mobile": "1rem",
+            "space-2xl": "2rem",
+            "space-md": "0.75rem",
+            "gutter": "1rem",
+            "gutter-compact": "0.75rem",
+            "space-xl": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "headline-page": ["IBM Plex Sans"],
+            "body-mobile-bold": ["IBM Plex Sans"],
+            "table-data": ["IBM Plex Sans"],
+            "body-desktop": ["IBM Plex Sans"],
+            "body-desktop-bold": ["IBM Plex Sans"],
+            "headline-section": ["IBM Plex Sans"],
+            "stat-metric": ["IBM Plex Sans"],
+            "label-compact": ["IBM Plex Sans"],
+            "body-mobile": ["IBM Plex Sans"],
+            "label-compact-bold": ["IBM Plex Sans"],
+            "table-header": ["IBM Plex Sans"]
+          },
+          "fontSize": {
+            "headline-page": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-mobile-bold": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "table-data": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-desktop": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-desktop-bold": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "headline-section": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "stat-metric": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-compact": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-mobile": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-compact-bold": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "table-header": ["12px", { "lineHeight": "16px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen">
+<aside class="docked fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest dark:bg-inverse-surface border-r border-outline-variant dark:border-outline z-30">
+<div class="flex flex-col justify-between h-full py-space-lg px-space-md">
+<div>
+<div class="flex items-center gap-space-md px-space-sm pb-space-xl border-b border-outline-variant">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed flex items-center justify-center shrink-0 border border-outline-variant">
+<span class="material-symbols-outlined text-primary">account_balance</span>
+</div>
+<div class="min-w-0">
+<div class="font-headline-section text-headline-section text-on-surface dark:text-inverse-on-surface truncate">Residencial Padre Pereira</div>
+<div class="font-label-compact text-label-compact text-on-surface-variant">Gestão Financeira</div>
+</div>
+</div>
+<nav aria-label="Navegação principal" class="mt-space-lg flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">home</span>
+<span>Início</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span>Despesas</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span>A aprovar</span>
+</a>
+<a aria-current="page" class="flex items-center gap-space-md py-space-sm rounded-r-lg text-primary dark:text-inverse-primary font-body-desktop-bold text-body-desktop-bold border-l-2 border-primary dark:border-inverse-primary pl-3 bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span>Extrato</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span>Relatórios</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded-lg text-on-surface-variant dark:text-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low dark:hover:bg-surface-container-high hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">folder_shared</span>
+<span>Cadastros</span>
+</a>
+</nav>
+</div>
+<div class="px-space-sm pt-space-md border-t border-outline-variant">
+<div class="font-label-compact text-label-compact text-on-surface-variant">Competência ativa</div>
+<div class="font-body-desktop-bold text-body-desktop-bold text-on-surface">Outubro/2026</div>
+</div>
+</div>
+</aside>
+<div class="pl-64 min-h-screen flex flex-col">
+<header class="docked full-width top-0 bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex justify-between items-center w-full max-w-[1200px] mx-auto px-space-xl py-space-md">
+<div class="font-headline-page text-headline-page text-on-surface dark:text-inverse-on-surface">
+          Residencial Padre Pereira
+        </div>
+<div class="flex items-center gap-space-md">
+<button class="inline-flex items-center gap-space-sm px-space-md py-space-xs h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-on-surface-variant">calendar_month</span>
+<span>Outubro/2026</span>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-space-sm px-space-md py-space-xs h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span>Usando como: Responsável financeiro</span>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</button>
+</div>
+</div>
+</header>
+<main class="w-full max-w-[1200px] mx-auto px-space-xl py-space-xl flex-1">
+<div class="flex flex-col gap-space-md pb-space-lg border-b border-outline-variant">
+<div class="flex flex-wrap items-center justify-between gap-space-lg">
+<h1 class="font-headline-page text-headline-page text-on-surface">Extrato e conciliação</h1>
+<div class="flex flex-wrap items-center gap-space-md">
+<button class="inline-flex items-center gap-space-sm px-space-md h-9 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span>Sicoob conta corrente</span>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-space-sm px-space-lg h-9 rounded-lg bg-primary text-on-primary font-body-desktop-bold text-body-desktop-bold hover:bg-primary-container transition-colors duration-150" type="button">
+<span>Importar OFX</span>
+</button>
+<span class="font-label-compact text-label-compact text-on-surface-variant tabular-nums">
+              Última importação 04/11/2026 18:40 · 61 lançamentos
+            </span>
+</div>
+</div>
+<div class="font-body-desktop text-body-desktop text-on-surface-variant tabular-nums">
+          58 conciliados automaticamente · 2 ambíguos · 1 sem lançamento
+        </div>
+</div>
+<div class="mt-space-xl flex flex-col gap-space-xl">
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="flex items-center justify-between px-space-lg py-space-md bg-error-container border-b border-outline-variant">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-on-error-container">error</span>
+<h2 class="font-headline-section text-headline-section text-on-error-container">Sem lançamento</h2>
+</div>
+<span class="inline-flex items-center px-space-sm py-0.5 rounded-lg border border-error bg-surface-container-lowest font-label-compact-bold text-label-compact-bold text-error tabular-nums">
+              1 pendente
+            </span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-collapse text-left">
+<thead>
+<tr class="h-9 bg-surface-container-low border-b border-outline-variant">
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant w-32">Data</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant">Descrição do banco</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right w-40">Valor</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right w-64">Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr class="h-10 bg-surface-container-lowest hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg font-table-data text-table-data text-on-surface tabular-nums">21/10/2026</td>
+<td class="px-space-lg font-table-data text-table-data text-on-surface">PIX ENVIADO</td>
+<td class="px-space-lg font-body-desktop-bold text-body-desktop-bold text-error text-right tabular-nums">-R$ 350,00</td>
+<td class="px-space-lg text-right">
+<div class="inline-flex items-center gap-space-sm py-space-xs">
+<button class="px-space-md h-8 rounded-lg border border-outline-variant bg-transparent text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" type="button">
+                        Vincular
+                      </button>
+<button class="px-space-md h-8 rounded-lg border border-outline-variant bg-transparent text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" type="button">
+                        Criar despesa
+                      </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="flex items-center justify-between px-space-lg py-space-md bg-tertiary-fixed border-b border-outline-variant">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-on-tertiary-fixed-variant">warning</span>
+<h2 class="font-headline-section text-headline-section text-on-tertiary-fixed-variant">Ambíguos</h2>
+</div>
+<span class="inline-flex items-center px-space-sm py-0.5 rounded-lg border border-tertiary bg-surface-container-lowest font-label-compact-bold text-label-compact-bold text-on-tertiary-fixed-variant tabular-nums">
+              2 candidatos
+            </span>
+</div>
+<div class="px-space-lg py-space-md bg-surface-container-low border-b border-outline-variant flex items-center justify-between gap-space-lg">
+<div class="flex items-center gap-space-xl">
+<span class="font-table-data text-table-data text-on-surface-variant tabular-nums w-24">16/10/2026</span>
+<span class="font-body-desktop-bold text-body-desktop-bold text-on-surface">PAGAMENTO DE BOLETO EQUATORIAL</span>
+</div>
+<span class="font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums">-R$ 126,35</span>
+</div>
+<div class="divide-y divide-outline-variant">
+<div class="px-space-lg py-space-sm flex items-center justify-between gap-space-lg hover:bg-surface-container-low transition-colors duration-150">
+<div class="flex items-center gap-space-md pl-space-lg">
+<span class="font-table-data text-table-data text-on-surface tabular-nums">D0525 · Equatorial Goiás · Bloco A e áreas comuns · R$ 126,35</span>
+</div>
+<button class="px-space-md h-8 rounded-lg border border-outline-variant bg-transparent text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150 shrink-0" type="button">
+                Este
+              </button>
+</div>
+<div class="px-space-lg py-space-sm flex items-center justify-between gap-space-lg hover:bg-surface-container-low transition-colors duration-150">
+<div class="flex items-center gap-space-md pl-space-lg">
+<span class="font-table-data text-table-data text-on-surface tabular-nums">D0526 · Equatorial Goiás · Bloco B · R$ 126,35</span>
+</div>
+<button class="px-space-md h-8 rounded-lg border border-outline-variant bg-transparent text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150 shrink-0" type="button">
+                Este
+              </button>
+</div>
+</div>
+</section>
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<button aria-expanded="false" class="w-full flex items-center justify-between px-space-lg py-space-md text-left hover:bg-surface-container-low transition-colors duration-150" id="conciliados-toggle" type="button">
+<div class="flex items-center gap-space-md">
+<h2 class="font-headline-section text-headline-section text-on-surface">Conciliados</h2>
+<span class="inline-flex items-center px-space-sm py-0.5 rounded-lg border border-outline-variant bg-surface-container-low font-label-compact-bold text-label-compact-bold text-on-surface-variant tabular-nums">
+                58
+              </span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform duration-150" id="conciliados-chevron">expand_more</span>
+</button>
+</section>
+</div>
+</main>
+</div>
+</body></html>

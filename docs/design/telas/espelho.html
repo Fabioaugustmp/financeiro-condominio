@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Espelho na planilha — Residencial Padre Pereira</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#f2f4f0",
+            "error-container": "#ffdad6",
+            "surface-container": "#eceeeb",
+            "surface": "#f8faf6",
+            "on-primary": "#ffffff",
+            "on-secondary-container": "#536960",
+            "surface-container-high": "#e7e9e5",
+            "tertiary-container": "#a6665e",
+            "tertiary-fixed-dim": "#ffb4aa",
+            "on-tertiary-container": "#150000",
+            "background": "#f8faf6",
+            "primary-fixed-dim": "#96d3bc",
+            "on-primary-fixed-variant": "#0e503f",
+            "on-secondary-fixed": "#091f18",
+            "on-error": "#ffffff",
+            "surface-variant": "#e1e3df",
+            "tertiary": "#8a4e46",
+            "surface-bright": "#f8faf6",
+            "on-background": "#191c1a",
+            "on-error-container": "#93000a",
+            "on-secondary": "#ffffff",
+            "primary-fixed": "#b1efd7",
+            "on-secondary-fixed-variant": "#354b43",
+            "inverse-surface": "#2e312f",
+            "secondary-container": "#cfe8dc",
+            "on-surface-variant": "#404945",
+            "primary": "#2a6653",
+            "secondary": "#4d635a",
+            "on-primary-container": "#f5fff8",
+            "on-primary-fixed": "#002117",
+            "surface-container-lowest": "#ffffff",
+            "inverse-on-surface": "#eff1ed",
+            "on-surface": "#191c1a",
+            "primary-container": "#447f6c",
+            "on-tertiary-fixed": "#370d09",
+            "inverse-primary": "#96d3bc",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#cfe8dc",
+            "tertiary-fixed": "#ffdad5",
+            "surface-dim": "#d8dbd7",
+            "surface-tint": "#2d6956",
+            "error": "#ba1a1a",
+            "outline": "#707974",
+            "on-tertiary-fixed-variant": "#6d3731",
+            "surface-container-highest": "#e1e3df",
+            "secondary-fixed-dim": "#b4ccc0",
+            "outline-variant": "#bfc9c3"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter": "1rem",
+            "margin-mobile": "1rem",
+            "space-xl": "1.5rem",
+            "space-2xl": "2rem",
+            "margin": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "gutter-compact": "0.75rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem"
+          },
+          "fontFamily": {
+            "label-compact": ["IBM Plex Sans"],
+            "body-mobile-bold": ["IBM Plex Sans"],
+            "label-compact-bold": ["IBM Plex Sans"],
+            "table-data": ["IBM Plex Sans"],
+            "body-desktop-bold": ["IBM Plex Sans"],
+            "stat-metric": ["IBM Plex Sans"],
+            "table-header": ["IBM Plex Sans"],
+            "body-desktop": ["IBM Plex Sans"],
+            "body-mobile": ["IBM Plex Sans"],
+            "headline-page": ["IBM Plex Sans"],
+            "headline-section": ["IBM Plex Sans"]
+          },
+          "fontSize": {
+            "label-compact": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-mobile-bold": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "label-compact-bold": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "table-data": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-desktop-bold": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "stat-metric": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "table-header": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "body-desktop": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-mobile": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-page": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "headline-section": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<aside class="hidden md:flex docked fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest border-r border-outline-variant z-20">
+<div class="flex flex-col justify-between h-full w-full py-space-lg px-space-md">
+<div>
+<div class="px-space-md pb-space-lg mb-space-md border-b border-outline-variant">
+<div class="font-headline-section text-headline-section text-on-surface">Residencial Padre Pereira</div>
+<div class="font-label-compact text-label-compact text-on-surface-variant mt-space-xs">Gestão Financeira</div>
+</div>
+<nav aria-label="Navegação principal" class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-md py-space-sm text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 rounded-lg hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">home</span>
+<span>Início</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 rounded-lg hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span>Despesas</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 rounded-lg hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span>A aprovar</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 rounded-lg hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span>Extrato</span>
+</a>
+<a aria-current="page" class="flex items-center gap-space-md py-space-sm text-primary font-body-desktop-bold text-body-desktop-bold border-l-2 border-primary pl-3 bg-surface-container-low/60 rounded-r-lg transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span>Relatórios</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 rounded-lg hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">folder_shared</span>
+<span>Cadastros</span>
+</a>
+</nav>
+</div>
+</div>
+</aside>
+<div class="flex-1 md:ml-64 flex flex-col min-h-screen">
+<header class="docked full-width top-0 bg-surface-container-lowest border-b border-outline-variant">
+<div class="flex justify-between items-center w-full max-w-[1200px] mx-auto px-space-xl py-space-md">
+<div class="font-headline-page text-headline-page text-on-surface">Residencial Padre Pereira</div>
+<div class="flex items-center gap-space-lg">
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg border border-outline-variant text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined">calendar_month</span>
+<span>Outubro/2026</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-xs rounded-lg text-on-surface-variant font-body-desktop text-body-desktop hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" type="button">
+<span>Usando como: Responsável financeiro</span>
+<span class="material-symbols-outlined">expand_more</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-[1200px] mx-auto px-space-xl py-space-xl">
+<section aria-labelledby="page-title">
+<h1 class="font-headline-page text-headline-page text-on-surface" id="page-title">Espelho na planilha</h1>
+<div class="mt-space-sm bg-surface-container-lowest border border-outline-variant rounded-xl px-space-lg py-space-sm font-label-compact text-label-compact text-on-surface-variant tabular-nums">
+          Modo: Cópia de teste · Planilha: FinRPP (cópia) · Última conferência: 19/11/2026 08:00, sem divergências.
+        </div>
+</section>
+<section aria-label="Indicadores de sincronização" class="grid grid-cols-1 md:grid-cols-3 gap-space-lg mt-space-xl">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg">
+<div class="font-label-compact text-label-compact text-on-surface-variant">Enviados hoje</div>
+<div class="font-stat-metric text-stat-metric text-on-surface tabular-nums mt-space-xs">12</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg">
+<div class="font-label-compact text-label-compact text-on-surface-variant">Na fila</div>
+<div class="font-stat-metric text-stat-metric text-on-surface tabular-nums mt-space-xs">1</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg">
+<div class="font-label-compact text-label-compact text-on-surface-variant">Com erro</div>
+<div class="font-stat-metric text-stat-metric text-error tabular-nums mt-space-xs">1</div>
+</div>
+</section>
+<section aria-labelledby="fila-heading" class="mt-space-xl">
+<h2 class="font-headline-section text-headline-section text-on-surface mb-space-md" id="fila-heading">Fila</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-x-auto">
+<table class="w-full border-collapse text-left tabular-nums">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant h-9">
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Registro</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Aba</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Operação</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Situação</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right" scope="col">Linha na planilha</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Tentativas</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right" scope="col">Ação</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<tr class="bg-error-container/35">
+<td class="px-space-lg py-space-sm align-top">
+<div class="font-table-data text-table-data text-on-surface font-medium">D0601</div>
+<div class="font-label-compact text-label-compact text-error mt-space-xs">Cabeçalho da coluna G diferente do esperado.</div>
+</td>
+<td class="px-space-lg py-space-sm align-top font-table-data text-table-data text-on-surface">Despesas</td>
+<td class="px-space-lg py-space-sm align-top font-table-data text-table-data text-on-surface">Criar</td>
+<td class="px-space-lg py-space-sm align-top">
+<span class="inline-block bg-error-container text-error border border-error rounded-lg px-space-sm py-0.5 font-label-compact-bold text-label-compact-bold">Erro</span>
+</td>
+<td class="px-space-lg py-space-sm align-top font-table-data text-table-data text-on-surface-variant text-right">—</td>
+<td class="px-space-lg py-space-sm align-top font-table-data text-table-data text-on-surface">5 tentativas</td>
+<td class="px-space-lg py-space-sm align-top text-right">
+<button class="bg-surface-container-lowest border border-outline-variant text-on-surface hover:bg-surface-container-low rounded-lg px-space-md py-space-xs font-label-compact-bold text-label-compact-bold transition-colors duration-150" type="button">
+                    Reenviar
+                  </button>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150 h-10">
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface font-medium">E0230</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface">Entradas</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface">Criar</td>
+<td class="px-space-lg py-space-sm">
+<span class="inline-block bg-tertiary-fixed text-on-tertiary-fixed-variant border border-tertiary rounded-lg px-space-sm py-0.5 font-label-compact-bold text-label-compact-bold">Na fila</span>
+</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant text-right">—</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface">0</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant text-right">—</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors duration-150 h-10">
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface font-medium">D0598</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface">Despesas</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface">Atualizar</td>
+<td class="px-space-lg py-space-sm">
+<span class="inline-block bg-secondary-container text-primary border border-primary rounded-lg px-space-sm py-0.5 font-label-compact-bold text-label-compact-bold">Enviado</span>
+</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface text-right">899</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface">1</td>
+<td class="px-space-lg py-space-sm text-right">
+<a class="font-body-desktop-bold text-body-desktop-bold text-primary hover:underline" href="#">Abrir na planilha</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section aria-labelledby="sem-registro-heading" class="mt-space-xl">
+<h2 class="font-headline-section text-headline-section text-on-surface mb-space-md" id="sem-registro-heading">Linhas na planilha sem registro no sistema</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-xl">
+<p class="font-body-desktop text-body-desktop text-on-surface-variant">Nenhuma linha digitada à mão desde a virada.</p>
+</div>
+</section>
+</main>
+</div>
+</body></html>

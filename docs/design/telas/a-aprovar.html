@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>A aprovar — Residencial Padre Pereira</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-on-surface": "#eff1ed",
+            "tertiary": "#8a4e46",
+            "inverse-surface": "#2e312f",
+            "surface-container-high": "#e7e9e5",
+            "surface": "#f8faf6",
+            "surface-variant": "#e1e3df",
+            "on-error": "#ffffff",
+            "inverse-primary": "#96d3bc",
+            "surface-tint": "#2d6956",
+            "on-background": "#191c1a",
+            "primary-container": "#447f6c",
+            "primary-fixed-dim": "#96d3bc",
+            "secondary": "#4d635a",
+            "background": "#f8faf6",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#150000",
+            "on-tertiary-fixed-variant": "#6d3731",
+            "surface-bright": "#f8faf6",
+            "secondary-container": "#cfe8dc",
+            "on-primary-fixed-variant": "#0e503f",
+            "on-tertiary-fixed": "#370d09",
+            "primary-fixed": "#b1efd7",
+            "on-secondary-fixed-variant": "#354b43",
+            "tertiary-fixed": "#ffdad5",
+            "on-primary": "#ffffff",
+            "surface-container-low": "#f2f4f0",
+            "secondary-fixed-dim": "#b4ccc0",
+            "outline-variant": "#bfc9c3",
+            "outline": "#707974",
+            "on-surface-variant": "#404945",
+            "tertiary-container": "#a6665e",
+            "tertiary-fixed-dim": "#ffb4aa",
+            "on-surface": "#191c1a",
+            "surface-container": "#eceeeb",
+            "on-primary-fixed": "#002117",
+            "surface-dim": "#d8dbd7",
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#e1e3df",
+            "on-secondary-container": "#536960",
+            "on-tertiary": "#ffffff",
+            "primary": "#2a6653",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed": "#091f18",
+            "on-primary-container": "#f5fff8",
+            "secondary-fixed": "#cfe8dc",
+            "on-error-container": "#93000a",
+            "error-container": "#ffdad6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-sm": "0.5rem",
+            "gutter-compact": "0.75rem",
+            "margin-mobile": "1rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "space-xl": "1.5rem",
+            "margin": "1.5rem",
+            "space-2xl": "2rem",
+            "space-md": "0.75rem",
+            "space-lg": "1rem"
+          },
+          "fontFamily": {
+            "label-compact-bold": ["IBM Plex Sans"],
+            "label-compact": ["IBM Plex Sans"],
+            "body-mobile": ["IBM Plex Sans"],
+            "table-header": ["IBM Plex Sans"],
+            "table-data": ["IBM Plex Sans"],
+            "headline-section": ["IBM Plex Sans"],
+            "body-desktop-bold": ["IBM Plex Sans"],
+            "body-desktop": ["IBM Plex Sans"],
+            "headline-page": ["IBM Plex Sans"],
+            "body-mobile-bold": ["IBM Plex Sans"],
+            "stat-metric": ["IBM Plex Sans"]
+          },
+          "fontSize": {
+            "label-compact-bold": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-compact": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-mobile": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "table-header": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "table-data": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-section": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-desktop-bold": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-desktop": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-page": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-mobile-bold": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "stat-metric": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+<!-- SideNavBar -->
+<aside class="docked fixed left-0 top-0 h-screen w-64 bg-surface-container-lowest border-r border-outline-variant z-20">
+<div class="flex flex-col justify-between h-full py-space-lg px-space-md">
+<div>
+<div class="px-space-md pb-space-lg mb-space-md border-b border-outline-variant">
+<div class="font-headline-section text-headline-section text-on-surface">Residencial Padre Pereira</div>
+<div class="font-label-compact text-label-compact text-on-surface-variant mt-0.5">Gestão Financeira</div>
+</div>
+<nav aria-label="Navegação principal" class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-md py-space-sm rounded text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">home</span>
+<span>Início</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span>Despesas</span>
+</a>
+<a aria-current="page" class="flex items-center gap-space-md py-space-sm rounded text-primary font-body-desktop-bold text-body-desktop-bold border-l-2 border-primary pl-3 bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span>A aprovar</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span>Extrato</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">bar_chart</span>
+<span>Relatórios</span>
+</a>
+<a class="flex items-center gap-space-md py-space-sm rounded text-on-surface-variant font-body-desktop text-body-desktop pl-3.5 hover:bg-surface-container-low hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined">folder_shared</span>
+<span>Cadastros</span>
+</a>
+</nav>
+</div>
+<div class="px-space-md pt-space-md border-t border-outline-variant">
+<div class="font-label-compact text-label-compact text-on-surface-variant">Competência ativa</div>
+<div class="font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums">Outubro/2026</div>
+</div>
+</div>
+</aside>
+<!-- Main Shell -->
+<div class="pl-64 min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="docked full-width top-0 bg-surface-container-lowest border-b border-outline-variant sticky z-10">
+<div class="flex justify-between items-center w-full max-w-[1200px] mx-auto px-space-xl py-space-md">
+<div class="font-headline-page text-headline-page text-on-surface">Residencial Padre Pereira</div>
+<div class="flex items-center gap-space-md">
+<button class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-on-surface-variant">calendar_month</span>
+<span class="tabular-nums">Outubro/2026</span>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</button>
+<button class="flex items-center gap-space-sm px-space-md py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span>Usando como: Responsável financeiro</span>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="w-full max-w-[1200px] mx-auto px-space-xl py-space-xl flex-1">
+<!-- Page Header -->
+<div class="mb-space-lg">
+<h1 class="font-headline-page text-headline-page text-on-surface">A aprovar</h1>
+<p class="font-body-desktop text-body-desktop text-on-surface-variant mt-space-xs">4 despesas aguardando sua aprovação</p>
+</div>
+<!-- Filter Chips -->
+<div aria-label="Filtros de despesas" class="flex items-center gap-space-sm mb-space-lg" role="group">
+<button class="filter-chip px-space-md py-1.5 rounded-full border border-primary bg-secondary-container text-primary font-body-desktop-bold text-body-desktop-bold transition-colors duration-150" data-filter="all" type="button">
+          Todas
+        </button>
+<button class="filter-chip px-space-md py-1.5 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" data-filter="alert" type="button">
+          Com alerta
+        </button>
+<button class="filter-chip px-space-md py-1.5 rounded-full border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-body-desktop text-body-desktop hover:bg-surface-container-low transition-colors duration-150" data-filter="overlimit" type="button">
+          Acima do limite
+        </button>
+</div>
+<!-- Dense Table Panel -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<table class="w-full border-collapse text-left">
+<thead>
+<tr class="h-9 bg-surface-container-low border-b border-outline-variant">
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Vencimento</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Fornecedor</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Categoria</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Origem</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant" scope="col">Aprovações</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right" scope="col">Valor</th>
+</tr>
+</thead>
+<tbody id="expenses-table-body">
+<!-- Row 1 -->
+<tr class="expense-row h-10 border-b border-outline-variant cursor-pointer hover:bg-surface-container-low transition-colors duration-150" data-status="normal">
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface tabular-nums whitespace-nowrap">16/10/2026</td>
+<td class="px-space-lg py-space-sm font-body-desktop-bold text-body-desktop-bold text-on-surface">Guardia Administração e Serviços</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant">Mão de obra terceirizada</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant">Previsão orçamentária</td>
+<td class="px-space-lg py-space-sm">
+<span class="inline-flex items-center px-space-sm py-0.5 rounded border border-on-tertiary-fixed-variant bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-compact-bold text-label-compact-bold tabular-nums">1 de 2</span>
+</td>
+<td class="px-space-lg py-space-sm font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums text-right whitespace-nowrap">R$ 58.093,01</td>
+</tr>
+<!-- Row 2 -->
+<tr class="expense-row h-10 border-b border-outline-variant cursor-pointer hover:bg-surface-container-low transition-colors duration-150" data-status="normal">
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface tabular-nums whitespace-nowrap">16/10/2026</td>
+<td class="px-space-lg py-space-sm font-body-desktop-bold text-body-desktop-bold text-on-surface">New Line Segurança</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant">Segurança e monitoramento</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant">Previsão orçamentária</td>
+<td class="px-space-lg py-space-sm">
+<span class="inline-flex items-center px-space-sm py-0.5 rounded border border-on-tertiary-fixed-variant bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-compact-bold text-label-compact-bold tabular-nums">0 de 2</span>
+</td>
+<td class="px-space-lg py-space-sm font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums text-right whitespace-nowrap">R$ 6.067,75</td>
+</tr>
+<!-- Row 3 (Alert Row) -->
+<tr class="expense-row bg-error-container border-b border-outline-variant cursor-pointer hover:bg-tertiary-fixed transition-colors duration-150" data-status="alert">
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface tabular-nums whitespace-nowrap align-top">16/09/2026</td>
+<td class="px-space-lg py-space-sm align-top">
+<div class="font-body-desktop-bold text-body-desktop-bold text-on-surface">Matabem+</div>
+<div class="font-label-compact text-label-compact text-on-error-container mt-0.5">Fundo de reserva em despesa do orçamento do mês.</div>
+</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant align-top">Dedetização e limpeza</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant align-top">Fundo de reserva</td>
+<td class="px-space-lg py-space-sm align-top">
+<span class="inline-flex items-center px-space-sm py-0.5 rounded border border-on-tertiary-fixed-variant bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-compact-bold text-label-compact-bold tabular-nums">0 de 1</span>
+</td>
+<td class="px-space-lg py-space-sm font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums text-right whitespace-nowrap align-top">R$ 629,36</td>
+</tr>
+<!-- Row 4 -->
+<tr class="expense-row h-10 cursor-pointer hover:bg-surface-container-low transition-colors duration-150" data-status="normal">
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface tabular-nums whitespace-nowrap">26/10/2026</td>
+<td class="px-space-lg py-space-sm font-body-desktop-bold text-body-desktop-bold text-on-surface">Barbosa Ferragens</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant">Materiais e compras</td>
+<td class="px-space-lg py-space-sm font-table-data text-table-data text-on-surface-variant">Saldo em conta</td>
+<td class="px-space-lg py-space-sm">
+<span class="inline-flex items-center px-space-sm py-0.5 rounded border border-on-tertiary-fixed-variant bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-compact-bold text-label-compact-bold tabular-nums">0 de 1</span>
+</td>
+<td class="px-space-lg py-space-sm font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums text-right whitespace-nowrap">R$ 64,95</td>
+</tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+<script>
+    (function () {
+      const chips = document.querySelectorAll('.filter-chip');
+      const rows = document.querySelectorAll('.expense-row');
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const filter = chip.getAttribute('data-filter');
+
+          chips.forEach((c) => {
+            c.classList.remove('border-primary', 'bg-secondary-container', 'text-primary', 'font-body-desktop-bold', 'text-body-desktop-bold');
+            c.classList.add('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface-variant', 'font-body-desktop', 'text-body-desktop');
+          });
+
+          chip.classList.remove('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface-variant', 'font-body-desktop', 'text-body-desktop');
+          chip.classList.add('border-primary', 'bg-secondary-container', 'text-primary', 'font-body-desktop-bold', 'text-body-desktop-bold');
+
+          rows.forEach((row) => {
+            const status = row.getAttribute('data-status');
+            if (filter === 'all') {
+              row.classList.remove('hidden');
+            } else if (filter === 'alert') {
+              row.classList.toggle('hidden', status !== 'alert');
+            } else {
+              row.classList.add('hidden');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+</body></html>

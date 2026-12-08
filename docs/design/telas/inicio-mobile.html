@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "outline-variant": "#bfc9c3", "background": "#fcf9f5", "surface-container": "#f0edea", "on-error": "#ffffff", "inverse-primary": "#96d3bc", "on-secondary-fixed": "#1c1c19", "on-surface-variant": "#404945", "tertiary-fixed": "#ffdad5", "fundo": "#F7F7F5", "atencao-fundo": "#FAEEDA", "error-container": "#ffdad6", "on-primary": "#ffffff", "secondary-fixed-dim": "#c9c6c1", "on-surface": "#1c1c1a", "tertiary-fixed-dim": "#ffb4aa", "surface-container-highest": "#e5e2de", "on-tertiary-fixed": "#370d09", "on-secondary-fixed-variant": "#474743", "surface-variant": "#e5e2de", "destaque": "#1F5C4A", "surface-bright": "#fcf9f5", "primary-fixed": "#b2efd7", "on-tertiary-fixed-variant": "#6d3731", "borda": "#E3E2DE", "surface-dim": "#dcdad6", "on-secondary-container": "#64635e", "tertiary": "#5f2c26", "ok-fundo": "#EAF3DE", "alerta-fundo": "#FCEBEB", "texto": "#1F1F1D", "surface": "#fcf9f5", "on-error-container": "#93000a", "primary-fixed-dim": "#96d3bc", "ok": "#3B6D11", "inverse-on-surface": "#f3f0ed", "on-secondary": "#ffffff", "outline": "#707974", "secondary": "#5f5e5a", "atencao": "#854F0B", "on-tertiary": "#ffffff", "surface-container-lowest": "#ffffff", "secondary-container": "#e2dfda", "on-tertiary-container": "#ffb2a8", "surface-container-high": "#ebe8e4", "surface-tint": "#2d6956", "destaque-fundo": "#E6F0EC", "secondary-fixed": "#e5e2dd", "on-background": "#1c1c1a", "tertiary-container": "#7b423b", "on-primary-fixed": "#002117", "superficie": "#FFFFFF", "error": "#ba1a1a", "inverse-surface": "#31302e", "texto-secundario": "#5F5E5A", "on-primary-container": "#96d2bb", "on-primary-fixed-variant": "#0f503f", "alerta": "#A32D2D", "primary": "#004434", "surface-container-low": "#f6f3ef", "primary-container": "#1f5c4a" }, borderRadius: { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, spacing: { "gutter": "1rem", "space-md": "0.75rem", "space-lg": "1rem", "gutter-compact": "0.75rem", "space-sm": "0.5rem", "space-xl": "1.5rem", "space-xs": "0.25rem", "margin-mobile": "1rem", "margin": "1.5rem", "space-2xl": "2rem" }, fontFamily: { "table-data": ["IBM Plex Sans"], "table-header": ["IBM Plex Sans"], "headline-page": ["IBM Plex Sans"], "label-compact": ["IBM Plex Sans"], "label-compact-bold": ["IBM Plex Sans"], "stat-metric": ["IBM Plex Sans"], "body-mobile-bold": ["IBM Plex Sans"], "headline-section": ["IBM Plex Sans"], "body-mobile": ["IBM Plex Sans"], "body-desktop-bold": ["IBM Plex Sans"], "body-desktop": ["IBM Plex Sans"] }, fontSize: { "table-data": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "table-header": ["12px", { "lineHeight": "16px", "fontWeight": "600" }], "headline-page": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }], "label-compact": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "label-compact-bold": ["12px", { "lineHeight": "16px", "fontWeight": "600" }], "stat-metric": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-mobile-bold": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "headline-section": ["16px", { "lineHeight": "24px", "fontWeight": "600" }], "body-mobile": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-desktop-bold": ["14px", { "lineHeight": "20px", "fontWeight": "600" }], "body-desktop": ["14px", { "lineHeight": "20px", "fontWeight": "400" }] } } } };</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;font-family:'IBM Plex Sans',sans-serif;}body{overscroll-behavior:none;background-color:#F7F7F5;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-fundo text-texto flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 bg-superficie pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-28 px-margin-mobile flex flex-col justify-center gap-space-xs"><div class="flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><span class="material-symbols-outlined text-destaque text-[20px] flex-shrink-0">apartment</span><span class="font-headline-page text-headline-page text-texto truncate">Residencial Padre Pereira</span></div><div class="flex items-center gap-space-sm flex-shrink-0"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div><div class="flex items-center justify-between gap-space-sm pt-space-xs"><button class="min-h-[44px] flex items-center gap-space-xs text-texto hover:text-destaque transition-colors py-space-xs" type="button"><span class="font-label-compact-bold text-label-compact-bold">Outubro/2026</span><span class="material-symbols-outlined text-[18px] text-texto-secundario">calendar_month</span></button><button class="min-h-[44px] flex items-center gap-space-xs text-texto-secundario hover:text-texto transition-colors py-space-xs text-right" type="button"><span class="font-label-compact text-label-compact truncate max-w-[190px]">Usando como: <strong class="font-label-compact-bold text-texto">Resp. Financeiro</strong></span><span class="material-symbols-outlined text-[16px] text-texto-secundario flex-shrink-0">expand_more</span></button></div></div></header><main class="flex flex-col relative w-full px-margin-mobile pt-28 pb-20 bg-fundo min-h-screen"><div class="flex flex-col w-full gap-space-lg pb-safe">
+<!-- Resumo Operacional em Grade 2x2 -->
+<section aria-label="Indicadores chave" class="grid grid-cols-2 gap-space-sm">
+<!-- Card 1: Pago no mês -->
+<div class="bg-superficie rounded-xl p-space-md flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.02)] border border-borda">
+<div>
+<span class="font-label-compact text-label-compact text-texto-secundario block truncate">Pago no mês</span>
+<span class="font-stat-metric text-stat-metric text-texto tracking-tight mt-space-xs block tabular-nums text-[24px]">R$ 193.074,81</span>
+</div>
+<div class="mt-space-sm pt-space-xs border-t border-borda/40">
+<span class="font-label-compact text-label-compact text-atencao block leading-tight">R$ 3.201,12 acima de setembro</span>
+</div>
+</div>
+<!-- Card 2: Pago com fundo de reserva -->
+<div class="bg-superficie rounded-xl p-space-md flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.02)] border border-borda">
+<div>
+<span class="font-label-compact text-label-compact text-texto-secundario block truncate">Fundo de reserva</span>
+<span class="font-stat-metric text-stat-metric text-texto tracking-tight mt-space-xs block tabular-nums text-[24px]">R$ 8.569,55</span>
+</div>
+<div class="mt-space-sm pt-space-xs border-t border-borda/40">
+<span class="font-label-compact text-label-compact text-texto-secundario block leading-tight">4,4% do total pago</span>
+</div>
+</div>
+<!-- Card 3: Aguardando sua aprovação -->
+<a class="bg-superficie rounded-xl p-space-md flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.02)] border border-borda active:bg-surface-container transition-colors group" href="#">
+<div>
+<span class="font-label-compact text-label-compact text-texto-secundario block truncate">Aguardando aprovação</span>
+<div class="flex items-baseline gap-space-xs mt-space-xs">
+<span class="font-stat-metric text-stat-metric text-texto tracking-tight tabular-nums text-[24px]">4</span>
+<span class="w-2 h-2 rounded-full bg-atencao inline-block mb-1"></span>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs border-t border-borda/40 flex items-center justify-between min-h-[24px]">
+<span class="font-label-compact-bold text-label-compact-bold text-destaque group-hover:underline">Ver fila →</span>
+</div>
+</a>
+<!-- Card 4: Saídas do banco sem lançamento -->
+<a class="bg-superficie rounded-xl p-space-md flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.02)] border border-borda active:bg-surface-container transition-colors group" href="#">
+<div>
+<span class="font-label-compact text-label-compact text-texto-secundario block truncate">Saídas sem lançamento</span>
+<div class="flex items-baseline gap-space-xs mt-space-xs">
+<span class="font-stat-metric text-stat-metric text-alerta tracking-tight tabular-nums text-[24px]">1</span>
+<span class="w-2 h-2 rounded-full bg-alerta inline-block mb-1"></span>
+</div>
+</div>
+<div class="mt-space-sm pt-space-xs border-t border-borda/40 flex items-center justify-between min-h-[24px]">
+<span class="font-label-compact-bold text-label-compact-bold text-alerta group-hover:underline">Conferir →</span>
+</div>
+</a>
+</section>
+<!-- Banner de Ação Pendente Rápida -->
+<div class="rounded-xl bg-atencao-fundo p-space-md border border-atencao/30 flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-atencao text-[20px] flex-shrink-0 mt-0.5">assignment_late</span>
+<div class="min-w-0 flex-1">
+<p class="font-table-header text-table-header text-atencao">Fechamento prévio em análise</p>
+<p class="font-label-compact text-label-compact text-texto mt-0.5">Existem 4 despesas requerendo confirmação de rubrica orçamentária antes da conciliação.</p>
+</div>
+</div>
+<!-- Gasto por Categoria -->
+<section class="bg-superficie rounded-xl border border-borda p-space-md flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-headline-section text-headline-section text-texto">Gasto por categoria</h2>
+<span class="font-label-compact text-label-compact text-texto-secundario">Total R$ 170.477,96</span>
+</div>
+<div class="flex flex-col gap-space-md">
+<!-- Categoria 1: Mão de obra terceirizada -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-table-data text-table-data text-texto font-medium truncate pr-space-sm">Mão de obra terceirizada</span>
+<span class="font-table-header text-table-header text-texto tabular-nums flex-shrink-0">R$ 58.093,01</span>
+</div>
+<div class="w-full h-2 bg-destaque-fundo rounded-full overflow-hidden">
+<div class="h-full bg-destaque rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+<!-- Categoria 2: Água e esgoto -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-table-data text-table-data text-texto font-medium truncate pr-space-sm">Água e esgoto</span>
+<span class="font-table-header text-table-header text-texto tabular-nums flex-shrink-0">R$ 34.055,14</span>
+</div>
+<div class="w-full h-2 bg-destaque-fundo rounded-full overflow-hidden">
+<div class="h-full bg-destaque rounded-full" style="width: 58.6%;"></div>
+</div>
+</div>
+<!-- Categoria 3: Segurança e monitoramento -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-table-data text-table-data text-texto font-medium truncate pr-space-sm">Segurança e monitoramento</span>
+<span class="font-table-header text-table-header text-texto tabular-nums flex-shrink-0">R$ 27.236,05</span>
+</div>
+<div class="w-full h-2 bg-destaque-fundo rounded-full overflow-hidden">
+<div class="h-full bg-destaque rounded-full" style="width: 46.8%;"></div>
+</div>
+</div>
+<!-- Categoria 4: Obra cobertura garagem -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-table-data text-table-data text-texto font-medium truncate pr-space-sm">Obra cobertura garagem</span>
+<span class="font-table-header text-table-header text-texto tabular-nums flex-shrink-0">R$ 26.383,33</span>
+</div>
+<div class="w-full h-2 bg-destaque-fundo rounded-full overflow-hidden">
+<div class="h-full bg-destaque rounded-full" style="width: 45.4%;"></div>
+</div>
+</div>
+<!-- Categoria 5: Impostos retidos -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-table-data text-table-data text-texto font-medium truncate pr-space-sm">Impostos retidos</span>
+<span class="font-table-header text-table-header text-texto tabular-nums flex-shrink-0">R$ 17.087,86</span>
+</div>
+<div class="w-full h-2 bg-destaque-fundo rounded-full overflow-hidden">
+<div class="h-full bg-destaque rounded-full" style="width: 29.4%;"></div>
+</div>
+</div>
+<!-- Categoria 6: Energia solar -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-table-data text-table-data text-texto font-medium truncate pr-space-sm">Energia solar</span>
+<span class="font-table-header text-table-header text-texto tabular-nums flex-shrink-0">R$ 7.622,57</span>
+</div>
+<div class="w-full h-2 bg-destaque-fundo rounded-full overflow-hidden">
+<div class="h-full bg-destaque rounded-full" style="width: 13.1%;"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Parcelas Vencendo em 30 Dias -->
+<section class="bg-superficie rounded-xl border border-borda flex flex-col overflow-hidden">
+<div class="px-space-md py-space-sm bg-fundo border-b border-borda flex items-center justify-between">
+<h2 class="font-headline-section text-headline-section text-texto">Parcelas vencendo em 30 dias</h2>
+<span class="font-label-compact-bold text-label-compact-bold text-destaque">3 contratos</span>
+</div>
+<!-- Lista com padrão de 2 linhas legíveis -->
+<div class="divide-y divide-borda flex flex-col">
+<!-- Parcela 1 -->
+<a class="px-space-md py-space-sm flex flex-col gap-space-xs min-h-[56px] hover:bg-fundo transition-colors active:bg-surface-container" href="#">
+<div class="flex items-center justify-between">
+<span class="font-body-mobile-bold text-body-mobile-bold text-texto truncate">New Line Segurança</span>
+<span class="font-body-mobile-bold text-body-mobile-bold text-texto tabular-nums flex-shrink-0">R$ 6.067,75</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-compact text-label-compact text-texto-secundario truncate">Monitoramento · Parcela 23 de 36 · Vence 16/11/2026</span>
+<span class="material-symbols-outlined text-[16px] text-texto-secundario flex-shrink-0 ml-space-xs">chevron_right</span>
+</div>
+</a>
+<!-- Parcela 2 -->
+<a class="px-space-md py-space-sm flex flex-col gap-space-xs min-h-[56px] hover:bg-fundo transition-colors active:bg-surface-container" href="#">
+<div class="flex items-center justify-between">
+<span class="font-body-mobile-bold text-body-mobile-bold text-texto truncate">New Line Segurança</span>
+<span class="font-body-mobile-bold text-body-mobile-bold text-texto tabular-nums flex-shrink-0">R$ 19.530,00</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-compact text-label-compact text-texto-secundario truncate">Implantação · Parcela 23 de 36 · Vence 16/11/2026</span>
+<span class="material-symbols-outlined text-[16px] text-texto-secundario flex-shrink-0 ml-space-xs">chevron_right</span>
+</div>
+</a>
+<!-- Parcela 3 -->
+<a class="px-space-md py-space-sm flex flex-col gap-space-xs min-h-[56px] hover:bg-fundo transition-colors active:bg-surface-container" href="#">
+<div class="flex items-center justify-between">
+<span class="font-body-mobile-bold text-body-mobile-bold text-texto truncate">BR Consórcios</span>
+<span class="font-body-mobile-bold text-body-mobile-bold text-texto tabular-nums flex-shrink-0">R$ 2.785,00</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-compact text-label-compact text-texto-secundario truncate">Cobertura das vagas · Parcela 24 de 48 · Vence 08/11/2026</span>
+<span class="material-symbols-outlined text-[16px] text-texto-secundario flex-shrink-0 ml-space-xs">chevron_right</span>
+</div>
+</a>
+</div>
+<!-- Rodapé da seção de parcelas com link para contratos integrais -->
+<div class="p-space-sm bg-fundo border-t border-borda text-center">
+<a class="min-h-[44px] inline-flex items-center justify-center font-table-header text-table-header text-destaque hover:underline py-space-xs px-space-md" href="#">
+        Ver todos os contratos em andamento
+      </a>
+</div>
+</section>
+</div></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-superficie shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary-container font-body-mobile-bold bg-destaque-fundo"><div class="grid grid-cols-5 items-center h-20 px-space-xs"><a aria-current="page" class="flex flex-col items-center justify-center min-h-[44px] h-full gap-space-xs transition-colors text-primary-container font-body-mobile-bold bg-destaque-fundo" data-path="inicio" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-compact text-label-compact">Início</span></a><a class="flex flex-col items-center justify-center min-h-[44px] h-full gap-space-xs text-texto-secundario hover:text-texto transition-colors" data-path="despesas" href="#"><span class="material-symbols-outlined text-[20px]">receipt_long</span><span class="font-label-compact text-label-compact">Despesas</span></a><a class="flex flex-col items-center justify-center min-h-[44px] h-full gap-space-xs text-texto-secundario hover:text-texto transition-colors" data-path="a-aprovar" href="#"><span class="material-symbols-outlined text-[20px]">rule</span><span class="font-label-compact text-label-compact">A aprovar</span></a><a class="flex flex-col items-center justify-center min-h-[44px] h-full gap-space-xs text-texto-secundario hover:text-texto transition-colors" data-path="extrato" href="#"><span class="material-symbols-outlined text-[20px]">account_balance_wallet</span><span class="font-label-compact text-label-compact">Extrato</span></a><a class="flex flex-col items-center justify-center min-h-[44px] h-full gap-space-xs text-texto-secundario hover:text-texto transition-colors" data-path="mais" href="#"><span class="material-symbols-outlined text-[20px]">more_horiz</span><span class="font-label-compact text-label-compact">Mais</span></a></div></nav></body></html>

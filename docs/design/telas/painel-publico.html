@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Prestação de contas — Residencial Padre Pereira</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#404945",
+            "tertiary-container": "#a6665e",
+            "on-surface": "#191c1a",
+            "on-tertiary-fixed": "#370d09",
+            "tertiary": "#8a4e46",
+            "on-tertiary-container": "#150000",
+            "background": "#f8faf6",
+            "on-background": "#191c1a",
+            "on-primary": "#ffffff",
+            "secondary-container": "#cfe8dc",
+            "outline": "#707974",
+            "inverse-surface": "#2e312f",
+            "error-container": "#ffdad6",
+            "surface": "#f8faf6",
+            "on-primary-container": "#f5fff8",
+            "on-secondary-container": "#536960",
+            "on-secondary-fixed": "#091f18",
+            "on-error": "#ffffff",
+            "surface-container": "#eceeeb",
+            "surface-dim": "#d8dbd7",
+            "surface-bright": "#f8faf6",
+            "on-primary-fixed": "#002117",
+            "surface-tint": "#2d6956",
+            "tertiary-fixed-dim": "#ffb4aa",
+            "secondary-fixed-dim": "#b4ccc0",
+            "inverse-primary": "#96d3bc",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "inverse-on-surface": "#eff1ed",
+            "primary-container": "#447f6c",
+            "surface-container-high": "#e7e9e5",
+            "secondary-fixed": "#cfe8dc",
+            "on-primary-fixed-variant": "#0e503f",
+            "on-secondary-fixed-variant": "#354b43",
+            "surface-variant": "#e1e3df",
+            "secondary": "#4d635a",
+            "primary-fixed-dim": "#96d3bc",
+            "primary": "#2a6653",
+            "surface-container-low": "#f2f4f0",
+            "outline-variant": "#bfc9c3",
+            "tertiary-fixed": "#ffdad5",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#6d3731",
+            "surface-container-highest": "#e1e3df",
+            "primary-fixed": "#b1efd7",
+            "error": "#ba1a1a"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "gutter-compact": "0.75rem",
+            "margin-mobile": "1rem",
+            "gutter": "1rem",
+            "space-md": "0.75rem",
+            "space-sm": "0.5rem",
+            "space-2xl": "2rem",
+            "space-xs": "0.25rem",
+            "margin": "1.5rem",
+            "space-lg": "1rem",
+            "space-xl": "1.5rem"
+          },
+          "fontFamily": {
+            "headline-page": ["IBM Plex Sans"],
+            "table-header": ["IBM Plex Sans"],
+            "label-compact": ["IBM Plex Sans"],
+            "label-compact-bold": ["IBM Plex Sans"],
+            "table-data": ["IBM Plex Sans"],
+            "body-desktop": ["IBM Plex Sans"],
+            "body-desktop-bold": ["IBM Plex Sans"],
+            "body-mobile-bold": ["IBM Plex Sans"],
+            "headline-section": ["IBM Plex Sans"],
+            "stat-metric": ["IBM Plex Sans"],
+            "body-mobile": ["IBM Plex Sans"]
+          },
+          "fontSize": {
+            "headline-page": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "table-header": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-compact": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-compact-bold": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "table-data": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-desktop": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-desktop-bold": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-mobile-bold": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-section": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "stat-metric": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-mobile": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline docked full-width top-0">
+<div class="flex justify-between items-center w-full max-w-[1200px] mx-auto px-margin-mobile md:px-margin py-space-lg">
+<div class="font-headline-page text-headline-page text-on-surface dark:text-inverse-on-surface">
+        Residencial Padre Pereira
+      </div>
+<nav aria-label="Navegação principal" class="flex items-center gap-space-xl">
+<a class="text-primary dark:text-inverse-primary font-body-desktop-bold text-body-desktop-bold border-b-2 border-primary dark:border-inverse-primary pb-1 transition-colors duration-150" href="#prestacao-de-contas">
+          Prestação de contas
+        </a>
+</nav>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-[1200px] mx-auto px-margin-mobile md:px-margin py-space-2xl space-y-space-2xl" id="prestacao-de-contas">
+<!-- Page Title & Period Bar -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-lg pb-space-lg border-b border-outline-variant">
+<div>
+<h1 class="font-headline-page text-headline-page text-on-surface">Prestação de contas</h1>
+<p class="font-label-compact text-label-compact text-on-surface-variant mt-space-xs tabular-nums">
+          Mês fechado e conferido em 10/11/2026
+        </p>
+</div>
+<div class="flex items-center gap-space-sm">
+<label class="font-label-compact text-label-compact text-on-surface-variant" for="month-selector">
+          Competência:
+        </label>
+<select class="h-9 px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg font-body-desktop-bold text-body-desktop-bold text-on-surface focus:border-primary focus:ring-0 tabular-nums" id="month-selector">
+<option selected="" value="2026-10">Outubro/2026</option>
+<option value="2026-09">Setembro/2026</option>
+<option value="2026-08">Agosto/2026</option>
+</select>
+</div>
+</div>
+<!-- 1. Resumo do mês -->
+<section aria-labelledby="resumo-heading" class="space-y-space-md">
+<h2 class="font-headline-section text-headline-section text-on-surface" id="resumo-heading">
+        Resumo do mês
+      </h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg">
+<div class="font-label-compact text-label-compact text-on-surface-variant">Entradas</div>
+<div class="font-stat-metric text-stat-metric text-on-surface tabular-nums mt-space-xs">R$ 190.473,26</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg">
+<div class="font-label-compact text-label-compact text-on-surface-variant">Saídas</div>
+<div class="font-stat-metric text-stat-metric text-on-surface tabular-nums mt-space-xs">R$ 193.074,81</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg">
+<div class="font-label-compact text-label-compact text-on-surface-variant">Saldo em conta</div>
+<div class="font-stat-metric text-stat-metric text-on-surface tabular-nums mt-space-xs">R$ 42.850,15</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg">
+<div class="font-label-compact text-label-compact text-on-surface-variant">Fundo de reserva</div>
+<div class="font-stat-metric text-stat-metric text-on-surface tabular-nums mt-space-xs">R$ 128.410,90</div>
+</div>
+</div>
+<p class="font-body-desktop text-body-desktop text-on-surface-variant">
+        Inclui R$ 10.000,00 de adiantamento da garantidora para a obra da cobertura, a ser devolvido.
+      </p>
+</section>
+<!-- 2. Para onde vai o dinheiro -->
+<section aria-labelledby="para-onde-heading" class="space-y-space-lg">
+<h2 class="font-headline-section text-headline-section text-on-surface" id="para-onde-heading">
+        Para onde vai o dinheiro
+      </h2>
+<!-- Horizontal bar list -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg space-y-space-md">
+<div class="space-y-space-xs">
+<div class="flex justify-between items-baseline gap-space-md">
+<span class="font-body-desktop text-body-desktop text-on-surface">Mão de obra terceirizada</span>
+<span class="font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums">R$ 58.093,01</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low rounded">
+<div class="h-2 bg-primary rounded" style="width: 100%;"></div>
+</div>
+</div>
+<div class="space-y-space-xs">
+<div class="flex justify-between items-baseline gap-space-md">
+<span class="font-body-desktop text-body-desktop text-on-surface">Água e esgoto</span>
+<span class="font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums">R$ 34.055,14</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low rounded">
+<div class="h-2 bg-primary rounded" style="width: 58.6%;"></div>
+</div>
+</div>
+<div class="space-y-space-xs">
+<div class="flex justify-between items-baseline gap-space-md">
+<span class="font-body-desktop text-body-desktop text-on-surface">Segurança e monitoramento</span>
+<span class="font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums">R$ 27.236,05</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low rounded">
+<div class="h-2 bg-primary rounded" style="width: 46.9%;"></div>
+</div>
+</div>
+<div class="space-y-space-xs">
+<div class="flex justify-between items-baseline gap-space-md">
+<span class="font-body-desktop text-body-desktop text-on-surface">Obra cobertura garagem</span>
+<span class="font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums">R$ 26.383,33</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low rounded">
+<div class="h-2 bg-primary rounded" style="width: 45.4%;"></div>
+</div>
+</div>
+<div class="space-y-space-xs">
+<div class="flex justify-between items-baseline gap-space-md">
+<span class="font-body-desktop text-body-desktop text-on-surface">Impostos retidos</span>
+<span class="font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums">R$ 17.087,86</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low rounded">
+<div class="h-2 bg-primary rounded" style="width: 29.4%;"></div>
+</div>
+</div>
+<div class="space-y-space-xs">
+<div class="flex justify-between items-baseline gap-space-md">
+<span class="font-body-desktop text-body-desktop text-on-surface">Energia solar</span>
+<span class="font-body-desktop-bold text-body-desktop-bold text-on-surface tabular-nums">R$ 7.622,57</span>
+</div>
+<div class="w-full h-2 bg-surface-container-low rounded">
+<div class="h-2 bg-primary rounded" style="width: 13.1%;"></div>
+</div>
+</div>
+</div>
+<!-- Compact comparison table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-x-auto">
+<table class="w-full border-collapse text-left">
+<thead>
+<tr class="h-9 bg-surface-container-low border-b border-outline-variant">
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant">Categoria</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right">Previsto</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right">Realizado</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right">Diferença</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-table-data text-table-data">
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">Mão de obra terceirizada</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 57.500,00</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 58.093,01</td>
+<td class="px-space-lg text-right tabular-nums text-error">+ R$ 593,01</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">Água e esgoto</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 32.000,00</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 34.055,14</td>
+<td class="px-space-lg text-right tabular-nums text-error">+ R$ 2.055,14</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">Segurança e monitoramento</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 27.236,05</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 27.236,05</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface-variant">R$ 0,00</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">Obra cobertura garagem</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 25.000,00</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 26.383,33</td>
+<td class="px-space-lg text-right tabular-nums text-error">+ R$ 1.383,33</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">Impostos retidos</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 17.500,00</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 17.087,86</td>
+<td class="px-space-lg text-right tabular-nums text-primary">- R$ 412,14</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">Energia solar</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 8.000,00</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 7.622,57</td>
+<td class="px-space-lg text-right tabular-nums text-primary">- R$ 377,43</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 3. Contratos -->
+<section aria-labelledby="contratos-heading" class="space-y-space-md">
+<h2 class="font-headline-section text-headline-section text-on-surface" id="contratos-heading">
+        Contratos
+      </h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-x-auto">
+<table class="w-full border-collapse text-left">
+<thead>
+<tr class="h-9 bg-surface-container-low border-b border-outline-variant">
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant">Fornecedor</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant">Objeto</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right">Valor mensal</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right">Último reajuste</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right">Parcelas restantes</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-table-data text-table-data">
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">Guardia Administração e Serviços</td>
+<td class="px-space-lg text-on-surface-variant">Portaria, limpeza e zeladoria</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 58.093,01</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface-variant">05/2026</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface-variant">Contínuo</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">New Line Segurança - Monitoramento</td>
+<td class="px-space-lg text-on-surface-variant">Monitoramento 24h e ronda remota</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 18.450,00</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface-variant">03/2026</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface-variant">14 de 24</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">New Line Segurança - Implantação</td>
+<td class="px-space-lg text-on-surface-variant">Equipamentos CFTV e controle de acesso</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 8.786,05</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface-variant">—</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface-variant">6 de 12</td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg text-on-surface">BR Consórcios</td>
+<td class="px-space-lg text-on-surface-variant">Usina fotovoltaica compartilhada</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 7.622,57</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface-variant">01/2026</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface-variant">38 de 60</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 4. Despesas do mês -->
+<section aria-labelledby="despesas-heading" class="space-y-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<h2 class="font-headline-section text-headline-section text-on-surface" id="despesas-heading">
+          Despesas do mês
+        </h2>
+<div class="w-full sm:w-80">
+<label class="sr-only" for="expense-search">Buscar por fornecedor ou categoria</label>
+<input class="w-full h-9 px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg font-body-desktop text-body-desktop text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0" id="expense-search" placeholder="Buscar por fornecedor ou categoria..." type="search"/>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-x-auto">
+<table class="w-full border-collapse text-left" id="expenses-table">
+<thead>
+<tr class="h-9 bg-surface-container-low border-b border-outline-variant">
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant">Data</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant">Fornecedor</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant">Categoria</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right">Valor</th>
+<th class="px-space-lg font-table-header text-table-header text-on-surface-variant text-right">Comprovante</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-table-data text-table-data">
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg tabular-nums text-on-surface-variant">05/10/2026</td>
+<td class="px-space-lg text-on-surface">Guardia Administração e Serviços</td>
+<td class="px-space-lg text-on-surface-variant">Mão de obra terceirizada</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 58.093,01</td>
+<td class="px-space-lg text-right"><a class="font-body-desktop-bold text-body-desktop-bold text-primary hover:underline" href="#comprovante-01">ver</a></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg tabular-nums text-on-surface-variant">08/10/2026</td>
+<td class="px-space-lg text-on-surface">Companhia de Saneamento (Sabesp)</td>
+<td class="px-space-lg text-on-surface-variant">Água e esgoto</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 34.055,14</td>
+<td class="px-space-lg text-right"><a class="font-body-desktop-bold text-body-desktop-bold text-primary hover:underline" href="#comprovante-02">ver</a></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg tabular-nums text-on-surface-variant">10/10/2026</td>
+<td class="px-space-lg text-on-surface">New Line Segurança - Monitoramento</td>
+<td class="px-space-lg text-on-surface-variant">Segurança e monitoramento</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 18.450,00</td>
+<td class="px-space-lg text-right"><a class="font-body-desktop-bold text-body-desktop-bold text-primary hover:underline" href="#comprovante-03">ver</a></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg tabular-nums text-on-surface-variant">10/10/2026</td>
+<td class="px-space-lg text-on-surface">New Line Segurança - Implantação</td>
+<td class="px-space-lg text-on-surface-variant">Segurança e monitoramento</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 8.786,05</td>
+<td class="px-space-lg text-right"><a class="font-body-desktop-bold text-body-desktop-bold text-primary hover:underline" href="#comprovante-04">ver</a></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg tabular-nums text-on-surface-variant">15/10/2026</td>
+<td class="px-space-lg text-on-surface">Estrutural Coberturas Ltda</td>
+<td class="px-space-lg text-on-surface-variant">Obra cobertura garagem</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 26.383,33</td>
+<td class="px-space-lg text-right"><a class="font-body-desktop-bold text-body-desktop-bold text-primary hover:underline" href="#comprovante-05">ver</a></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg tabular-nums text-on-surface-variant">20/10/2026</td>
+<td class="px-space-lg text-on-surface">Receita Federal / INSS / ISS</td>
+<td class="px-space-lg text-on-surface-variant">Impostos retidos</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 17.087,86</td>
+<td class="px-space-lg text-right"><a class="font-body-desktop-bold text-body-desktop-bold text-primary hover:underline" href="#comprovante-06">ver</a></td>
+</tr>
+<tr class="h-10 hover:bg-surface-container-low transition-colors duration-150">
+<td class="px-space-lg tabular-nums text-on-surface-variant">22/10/2026</td>
+<td class="px-space-lg text-on-surface">BR Consórcios</td>
+<td class="px-space-lg text-on-surface-variant">Energia solar</td>
+<td class="px-space-lg text-right tabular-nums text-on-surface">R$ 7.622,57</td>
+<td class="px-space-lg text-right"><a class="font-body-desktop-bold text-body-desktop-bold text-primary hover:underline" href="#comprovante-07">ver</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low dark:bg-inverse-surface border-t border-outline-variant dark:border-outline docked full-width bottom-0 mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md w-full max-w-[1200px] mx-auto px-margin-mobile md:px-margin py-space-xl">
+<div class="space-y-space-xs">
+<div class="font-body-desktop-bold text-body-desktop-bold text-on-surface dark:text-inverse-on-surface">
+          Residencial Padre Pereira · Prestação de contas pública
+        </div>
+<p class="font-label-compact text-label-compact text-on-surface-variant">
+          Dúvidas sobre alguma despesa? Fale com o conselho pelo e-mail do condomínio.
+        </p>
+</div>
+<div class="flex items-center gap-space-xl">
+<a class="text-on-surface-variant dark:text-surface-variant font-label-compact text-label-compact hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#transparencia">
+          Transparência
+        </a>
+<a class="text-on-surface-variant dark:text-surface-variant font-label-compact text-label-compact hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" href="#conselho-fiscal">
+          Conselho Fiscal
+        </a>
+</div>
+</div>
+</footer>
+<script>
+    (function () {
+      const searchInput = document.getElementById('expense-search');
+      const tableBody = document.querySelector('#expenses-table tbody');
+      if (!searchInput || !tableBody) return;
+
+      const rows = Array.from(tableBody.querySelectorAll('tr'));
+      searchInput.addEventListener('input', function () {
+        const query = this.value.trim().toLowerCase();
+        rows.forEach(function (row) {
+          const text = row.textContent.toLowerCase();
+          row.style.display = text.includes(query) ? '' : 'none';
+        });
+      });
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nova despesa - Residencial Padre Pereira</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#404945",
+            "on-secondary-fixed-variant": "#354b43",
+            "surface": "#f8faf6",
+            "surface-bright": "#f8faf6",
+            "inverse-primary": "#96d3bc",
+            "secondary-container": "#cfe8dc",
+            "on-tertiary-fixed-variant": "#6d3731",
+            "inverse-on-surface": "#eff1ed",
+            "tertiary": "#8a4e46",
+            "surface-container-high": "#e7e9e5",
+            "surface-tint": "#2d6956",
+            "surface-dim": "#d8dbd7",
+            "on-primary-fixed": "#002117",
+            "secondary-fixed": "#cfe8dc",
+            "background": "#f8faf6",
+            "error": "#ba1a1a",
+            "on-secondary-container": "#536960",
+            "tertiary-fixed": "#ffdad5",
+            "on-tertiary-container": "#150000",
+            "on-secondary": "#ffffff",
+            "on-background": "#191c1a",
+            "error-container": "#ffdad6",
+            "secondary-fixed-dim": "#b4ccc0",
+            "surface-variant": "#e1e3df",
+            "secondary": "#4d635a",
+            "on-primary-fixed-variant": "#0e503f",
+            "on-surface": "#191c1a",
+            "on-secondary-fixed": "#091f18",
+            "primary-container": "#447f6c",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#370d09",
+            "primary-fixed-dim": "#96d3bc",
+            "on-error": "#ffffff",
+            "tertiary-fixed-dim": "#ffb4aa",
+            "tertiary-container": "#a6665e",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "outline": "#707974",
+            "surface-container-highest": "#e1e3df",
+            "primary": "#2a6653",
+            "on-primary-container": "#f5fff8",
+            "inverse-surface": "#2e312f",
+            "surface-container": "#eceeeb",
+            "outline-variant": "#bfc9c3",
+            "primary-fixed": "#b1efd7",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#f2f4f0"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "margin-mobile": "1rem",
+            "margin": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter-compact": "0.75rem",
+            "gutter": "1rem",
+            "space-lg": "1rem",
+            "space-md": "0.75rem",
+            "space-2xl": "2rem",
+            "space-xl": "1.5rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "stat-metric": ["IBM Plex Sans"],
+            "label-compact-bold": ["IBM Plex Sans"],
+            "table-data": ["IBM Plex Sans"],
+            "body-mobile": ["IBM Plex Sans"],
+            "headline-page": ["IBM Plex Sans"],
+            "table-header": ["IBM Plex Sans"],
+            "label-compact": ["IBM Plex Sans"],
+            "body-desktop-bold": ["IBM Plex Sans"],
+            "body-desktop": ["IBM Plex Sans"],
+            "body-mobile-bold": ["IBM Plex Sans"],
+            "headline-section": ["IBM Plex Sans"]
+          },
+          "fontSize": {
+            "stat-metric": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-compact-bold": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "table-data": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-mobile": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-page": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "table-header": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+            "label-compact": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-desktop-bold": ["14px", { "lineHeight": "20px", "fontWeight": "600" }],
+            "body-desktop": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-mobile-bold": ["16px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "headline-section": ["16px", { "lineHeight": "24px", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col pb-24">
+<header class="sticky top-0 z-40 bg-surface-container-lowest dark:bg-inverse-surface flex justify-between items-center w-full px-margin-mobile min-h-[56px]">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary dark:text-inverse-primary" data-icon="apartment">apartment</span>
+<span class="text-headline-section font-headline-section font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">Residencial Padre Pereira</span>
+</div>
+<div class="text-label-compact font-label-compact text-on-surface-variant dark:text-surface-variant text-right">
+      Outubro/2026 · Aux. administrativo
+    </div>
+</header>
+<main class="flex-1 w-full max-w-[1200px] mx-auto px-margin-mobile py-space-lg">
+<div class="mb-space-md">
+<h1 class="text-headline-page font-headline-page text-on-surface">Nova despesa</h1>
+<p class="text-label-compact font-label-compact text-on-surface-variant mt-space-xs">Usando como: Auxiliar administrativo</p>
+</div>
+<form class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg space-y-space-lg">
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="fornecedor">Fornecedor</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface focus:outline-none focus:border-primary" id="fornecedor" type="text" value="New Line Segurança"/>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="contrato">Contrato</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface focus:outline-none focus:border-primary" id="contrato" type="text" value="Monitoramento, R$ 6.500,00/mês, 36 parcelas"/>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="categoria">Categoria</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface focus:outline-none focus:border-primary" id="categoria" type="text" value="Segurança e monitoramento"/>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="descricao">Descrição</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface placeholder:text-outline focus:outline-none focus:border-primary" id="descricao" placeholder="Descreva o serviço ou observação" type="text"/>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="competencia">Competência</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface tabular-nums focus:outline-none focus:border-primary" id="competencia" type="text" value="10/2026"/>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="numero-nf">Nº da NF</label>
+<input aria-describedby="numero-nf-error" aria-invalid="true" class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-error rounded-lg text-body-mobile font-body-mobile text-on-surface tabular-nums focus:outline-none focus:border-error" id="numero-nf" type="text" value="30695"/>
+<p class="text-label-compact font-label-compact text-error mt-space-xs" id="numero-nf-error">
+          Esta NF já foi lançada para este fornecedor nesta parcela.
+        </p>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="data-nf">Data da NF</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface tabular-nums focus:outline-none focus:border-primary" id="data-nf" type="text" value="01/10/2026"/>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="parcela">Parcela</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface tabular-nums focus:outline-none focus:border-primary" id="parcela" type="text" value="23 de 36"/>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="vencimento">Vencimento</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface tabular-nums focus:outline-none focus:border-primary" id="vencimento" type="text" value="16/11/2026"/>
+</div>
+<div>
+<span class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs">Origem do recurso</span>
+<div aria-label="Origem do recurso" class="grid grid-cols-1 gap-space-sm" role="radiogroup">
+<button aria-checked="false" class="w-full min-h-[44px] px-space-md border border-outline-variant rounded-lg bg-surface-container-lowest text-body-mobile font-body-mobile text-on-surface text-left hover:bg-surface-container-low transition-colors" role="radio" type="button">
+            Saldo em conta
+          </button>
+<button aria-checked="true" class="w-full min-h-[44px] px-space-md border border-primary rounded-lg bg-secondary-container text-body-mobile-bold font-body-mobile-bold text-on-secondary-container text-left" role="radio" type="button">
+            Previsão orçamentária
+          </button>
+<button aria-checked="false" class="w-full min-h-[44px] px-space-md border border-outline-variant rounded-lg bg-surface-container-lowest text-body-mobile font-body-mobile text-on-surface text-left hover:bg-surface-container-low transition-colors" role="radio" type="button">
+            Fundo de reserva
+          </button>
+</div>
+</div>
+<div class="pt-space-sm border-t border-outline-variant space-y-space-lg">
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="valor-liquido">Valor líquido</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface tabular-nums focus:outline-none focus:border-primary" id="valor-liquido" type="text" value="R$ 6.067,75"/>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="iss-retido">ISS retido</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface tabular-nums focus:outline-none focus:border-primary" id="iss-retido" type="text" value="R$ 130,00"/>
+</div>
+<div>
+<label class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs" for="tributos-federais">Tributos federais retidos</label>
+<input class="w-full min-h-[44px] px-space-md bg-surface-container-lowest border border-outline-variant rounded-lg text-body-mobile font-body-mobile text-on-surface tabular-nums focus:outline-none focus:border-primary" id="tributos-federais" type="text" value="R$ 302,25"/>
+</div>
+<div class="pt-space-xs">
+<span class="block text-label-compact font-label-compact text-on-surface-variant mb-space-xs">Valor total</span>
+<p class="text-body-mobile-bold font-body-mobile-bold text-on-surface tabular-nums">R$ 6.500,00 (confere com o contrato)</p>
+</div>
+</div>
+<div class="pt-space-sm border-t border-outline-variant space-y-space-md">
+<span class="block text-label-compact font-label-compact text-on-surface-variant">Anexos</span>
+<ul class="space-y-space-sm">
+<li class="flex items-center justify-between min-h-[44px] px-space-md py-space-sm bg-surface-container-low border border-outline-variant rounded-lg">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-on-surface-variant shrink-0" data-icon="description">description</span>
+<span class="text-body-mobile font-body-mobile text-on-surface truncate">NF_30695.pdf (NF, 212 KB)</span>
+</div>
+<button aria-label="Remover NF_30695.pdf" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-error" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</li>
+<li class="flex items-center justify-between min-h-[44px] px-space-md py-space-sm bg-surface-container-low border border-outline-variant rounded-lg">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-on-surface-variant shrink-0" data-icon="description">description</span>
+<span class="text-body-mobile font-body-mobile text-on-surface truncate">boleto_out26.pdf (Boleto, 88 KB)</span>
+</div>
+<button aria-label="Remover boleto_out26.pdf" class="min-w-[44px] min-h-[44px] flex items-center justify-center text-on-surface-variant hover:text-error" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</li>
+</ul>
+<button class="w-full min-h-[44px] px-space-md border border-outline-variant rounded-lg bg-surface-container-lowest text-body-mobile-bold font-body-mobile-bold text-on-surface hover:bg-surface-container-low transition-colors flex items-center justify-center gap-space-sm" type="button">
+<span class="material-symbols-outlined" data-icon="attach_file">attach_file</span>
+<span>Anexar arquivo</span>
+</button>
+</div>
+<div class="pt-space-md space-y-space-sm">
+<button class="w-full min-h-[44px] px-space-lg bg-primary text-on-primary rounded-lg text-body-mobile-bold font-body-mobile-bold hover:bg-primary-container transition-colors" type="submit">
+          Enviar para aprovação
+        </button>
+<div class="text-center">
+<button class="min-h-[44px] px-space-md text-body-mobile-bold font-body-mobile-bold text-primary hover:underline" type="button">
+            Salvar rascunho
+          </button>
+</div>
+</div>
+</form>
+</main>
+<nav aria-label="Navegação principal" class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-space-xs py-space-xs bg-surface-container-lowest dark:bg-inverse-surface">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-sm py-space-xs min-h-[44px] hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="text-label-compact font-label-compact">Início</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg px-space-sm py-space-xs min-h-[44px] transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+<span class="text-label-compact-bold font-label-compact-bold">Despesas</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-sm py-space-xs min-h-[44px] hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface" href="#">
+<span class="material-symbols-outlined" data-icon="fact_check">fact_check</span>
+<span class="text-label-compact font-label-compact">A aprovar</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-sm py-space-xs min-h-[44px] hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance">account_balance</span>
+<span class="text-label-compact font-label-compact">Extrato</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-surface-variant px-space-sm py-space-xs min-h-[44px] hover:bg-surface-container-low dark:hover:bg-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface" href="#">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+<span class="text-label-compact font-label-compact">Mais</span>
+</a>
+</nav>
+</body></html>
