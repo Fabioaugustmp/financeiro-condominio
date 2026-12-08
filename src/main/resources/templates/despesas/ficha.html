@@ -212,12 +212,81 @@
     </ul>
   </section>
 
-  <!-- Aprovações (preenchido na fase 3 — FIN-042) -->
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-semibold text-texto">Aprovações</h2>
-    <p class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+  <!-- Aprovações em linha do tempo e ações HTMX (FIN-042) -->
+  <section id="painel-aprovacao" th:fragment="painelAprovacao" class="flex flex-col gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-semibold text-texto">Aprovações</h2>
+      <div class="flex items-center gap-2 text-xs">
+        <span th:if="${painelAprovacao.aprovacoesExigidas > 0}"
+              class="rounded-campo border border-borda bg-superficie px-2.5 py-1 font-semibold tabular-nums text-texto"
+              th:text="${painelAprovacao.contador()}">0 de 2</span>
+        <span class="rounded-campo border px-2.5 py-1 font-semibold"
+              th:classappend="${painelAprovacao.status.name() == 'RECUSADA' or painelAprovacao.status.name() == 'CANCELADA'} ? 'border-alerta bg-alerta-fundo text-alerta' : (${painelAprovacao.status.name() == 'APROVADA' or painelAprovacao.status.name() == 'PAGA' or painelAprovacao.status.name() == 'CONCILIADA'} ? 'border-ok bg-ok-fundo text-ok' : 'border-borda bg-superficie text-texto')"
+              th:text="${painelAprovacao.status.rotulo}">Lançada</span>
+      </div>
+    </div>
+
+    <th:block th:if="${painelAprovacao.mensagem != null}"
+              th:replace="~{fragmentos/alertas :: mensagem(${painelAprovacao.mensagem}, 'ok')}"></th:block>
+    <th:block th:if="${painelAprovacao.erro != null}"
+              th:replace="~{fragmentos/alertas :: mensagem(${painelAprovacao.erro}, 'alerta')}"></th:block>
+
+    <div th:if="${painelAprovacao.podeAprovar}"
+         class="flex flex-wrap items-start gap-3 rounded-painel border border-borda bg-superficie p-4">
+      <form method="post"
+            th:action="@{/despesas/{id}/aprovar(id=${painelAprovacao.despesaId})}"
+            th:attr="hx-post=@{/despesas/{id}/aprovar(id=${painelAprovacao.despesaId})}"
+            hx-target="#painel-aprovacao" hx-swap="outerHTML">
+        <button type="submit"
+                class="min-h-11 rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
+          Aprovar despesa
+        </button>
+      </form>
+
+      <details class="rounded-campo border border-borda bg-superficie px-3 py-2">
+        <summary class="cursor-pointer text-sm font-semibold text-alerta">Recusar</summary>
+        <form method="post"
+              th:action="@{/despesas/{id}/recusar(id=${painelAprovacao.despesaId})}"
+              th:attr="hx-post=@{/despesas/{id}/recusar(id=${painelAprovacao.despesaId})}"
+              hx-target="#painel-aprovacao" hx-swap="outerHTML"
+              class="mt-3 flex flex-col gap-2">
+          <label for="motivo-recusa-ficha" class="text-xs text-texto-secundario">
+            Motivo da recusa (obrigatório)
+          </label>
+          <textarea id="motivo-recusa-ficha" name="motivo" rows="2" required
+                    placeholder="Explique por que a despesa está sendo recusada"
+                    class="w-full min-w-64 rounded-campo border border-borda bg-superficie p-2 text-sm text-texto"></textarea>
+          <div>
+            <button type="submit"
+                    class="min-h-11 rounded-campo border border-alerta bg-alerta px-4 text-sm font-semibold text-white">
+              Confirmar recusa
+            </button>
+          </div>
+        </form>
+      </details>
+    </div>
+
+    <p th:if="${#lists.isEmpty(painelAprovacao.historico)}"
+       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
       Nenhuma aprovação registrada ainda.
     </p>
+
+    <ol th:unless="${#lists.isEmpty(painelAprovacao.historico)}"
+        class="flex flex-col divide-y divide-borda rounded-painel border border-borda bg-superficie">
+      <li th:each="ap : ${painelAprovacao.historico}" class="flex flex-col gap-1 p-3 text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-campo border px-2 py-0.5 text-xs font-semibold"
+                  th:classappend="${ap.decisao.name() == 'APROVADA'} ? 'border-ok bg-ok-fundo text-ok' : 'border-alerta bg-alerta-fundo text-alerta'"
+                  th:text="${ap.decisao.rotulo}">Aprovada</span>
+            <span class="font-semibold text-texto" th:text="${ap.usuario.nome}">Nome</span>
+            <span class="text-xs text-texto-secundario" th:text="${ap.perfilNoMomento.rotulo}">Financeiro</span>
+          </div>
+          <span class="text-xs tabular-nums text-texto-secundario" th:text="${@fmt.dataHora(ap.dataHora)}">16/10/2026 14:32</span>
+        </div>
+        <p th:if="${ap.motivo != null}" class="text-xs text-alerta" th:text="${ap.motivo}">Motivo</p>
+      </li>
+    </ol>
   </section>
 
   <!-- Cancelamento com motivo (FIN-033: apenas LANCADA ou RECUSADA, para LANCADOR ou FINANCEIRO) -->

@@ -250,7 +250,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Tela conforme `telas/a-aprovar.html` e DESIGN.md; filtros Todas, Com alerta, Acima do limite; contador "1 de 2"; mostra só o que o usuário pode aprovar.
   - Aceite: SINDICO só vê na fila as que já têm a aprovação do FINANCEIRO ou que ele pode aprovar; LANCADOR não acessa.
 
-- [ ] **FIN-042 Aprovar e recusar na ficha** · M · depende de: FIN-040, FIN-032
+- [x] **FIN-042 Aprovar e recusar na ficha** · M · depende de: FIN-040, FIN-032
   - Botões na ficha (HTMX), recusa abre campo de motivo; seção Aprovações em linha do tempo.
   - Aceite: teste web do fluxo; botão não aparece para quem lançou.
 

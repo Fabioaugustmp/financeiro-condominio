@@ -96,6 +96,47 @@ public class AprovacaoService {
     return aprovacoes.findDetalhadasPorDespesa(despesaId);
   }
 
+  /** Monta o estado do painel de aprovação e linha do tempo para a ficha da despesa (FIN-042). */
+  @Transactional(readOnly = true)
+  public PainelAprovacao painelDaDespesa(Long despesaId) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    Despesa despesa =
+        despesas
+            .findById(despesaId)
+            .orElseThrow(() -> new RegistroNaoEncontradoException("Despesa não encontrada."));
+    List<Aprovacao> historico = aprovacoes.findDetalhadasPorDespesa(despesaId);
+    List<Aprovacao> apenasAprovadas =
+        historico.stream().filter(a -> a.getDecisao() == DecisaoAprovacao.APROVADA).toList();
+
+    var alcadaOpt = alcadas.findFirstByOrderByVigenteDesdeDesc();
+    int exigidas = alcadaOpt.map(a -> aprovacoesExigidas(despesa, a)).orElse(0);
+
+    boolean podeAprovar = false;
+    if (alcadaOpt.isPresent()
+        && verificador.pode(Acao.APROVAR_DESPESA)
+        && despesa.getStatus() == StatusDespesa.LANCADA) {
+      Usuario atual = usuarioAtual.obter();
+      boolean lancadaPeloMesmo = mesmoUsuario(atual, despesa.getLancadoPor());
+      boolean jaAprovouUsuario =
+          apenasAprovadas.stream().anyMatch(a -> mesmoUsuario(a.getUsuario(), atual));
+      boolean jaAprovouPerfil =
+          exigidas == 2
+              && apenasAprovadas.stream()
+                  .anyMatch(a -> a.getPerfilNoMomento() == atual.getPerfil());
+      podeAprovar = !lancadaPeloMesmo && !jaAprovouUsuario && !jaAprovouPerfil;
+    }
+
+    return new PainelAprovacao(
+        despesa.getId(),
+        despesa.getStatus(),
+        historico,
+        apenasAprovadas.size(),
+        exigidas,
+        podeAprovar,
+        null,
+        null);
+  }
+
   /**
    * Lista a fila "A aprovar" com apenas as despesas que o usuário atual pode aprovar (FIN-041).
    * Para 2 aprovações, o SÍNDICO vê apenas as que já receberam a 1ª aprovação do FINANCEIRO.

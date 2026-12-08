@@ -1,5 +1,9 @@
 package br.com.condominio.financeiro.despesa;
 
+import br.com.condominio.financeiro.aprovacao.Aprovacao;
+import br.com.condominio.financeiro.aprovacao.AprovacaoService;
+import br.com.condominio.financeiro.aprovacao.PainelAprovacao;
+import br.com.condominio.financeiro.aprovacao.ResultadoAprovacao;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.despesa.regras.ValidacaoDespesaException;
 import br.com.condominio.financeiro.despesa.regras.ViolacaoRegra;
@@ -54,11 +58,17 @@ class DespesaController {
   private static final int TAMANHO_PAGINA = 25;
 
   private final DespesaService servico;
+  private final AprovacaoService aprovacaoService;
   private final VerificadorPerfil verificador;
   private final Clock clock;
 
-  DespesaController(DespesaService servico, VerificadorPerfil verificador, Clock clock) {
+  DespesaController(
+      DespesaService servico,
+      AprovacaoService aprovacaoService,
+      VerificadorPerfil verificador,
+      Clock clock) {
     this.servico = servico;
+    this.aprovacaoService = aprovacaoService;
     this.verificador = verificador;
     this.clock = clock;
   }
@@ -97,11 +107,76 @@ class DespesaController {
   String ficha(@PathVariable Long id, Model modelo) {
     FichaDespesa ficha = servico.ficha(id);
     modelo.addAttribute("ficha", ficha);
+    modelo.addAttribute("painelAprovacao", aprovacaoService.painelDaDespesa(id));
     modelo.addAttribute("podeResponderAlerta", verificador.pode(Acao.RESPONDER_ALERTA));
     modelo.addAttribute(
         "podeCancelar", verificador.pode(Acao.CANCELAR_DESPESA) && ficha.podeCancelar());
     modelo.addAttribute("menuAtivo", "despesas");
     return "despesas/ficha";
+  }
+
+  @PostMapping("/{id}/aprovar")
+  String aprovarNaFicha(
+      @PathVariable Long id,
+      @RequestHeader(name = "HX-Request", required = false) String htmx,
+      Model modelo,
+      RedirectAttributes redirecionamento) {
+    String mensagem = null;
+    String erro = null;
+    try {
+      ResultadoAprovacao res = aprovacaoService.aprovar(id);
+      mensagem =
+          res.totalmenteAprovada()
+              ? "Despesa " + res.despesa().getCodigo() + " aprovada."
+              : "1ª aprovação registrada ("
+                  + res.aprovacoesObtidas()
+                  + " de "
+                  + res.aprovacoesExigidas()
+                  + ").";
+    } catch (CampoInvalidoException e) {
+      erro = e.getMessage();
+    }
+    if (htmx != null) {
+      PainelAprovacao painel = aprovacaoService.painelDaDespesa(id);
+      modelo.addAttribute(
+          "painelAprovacao", erro != null ? painel.comErro(erro) : painel.comMensagem(mensagem));
+      return "despesas/ficha :: painelAprovacao";
+    }
+    if (erro != null) {
+      redirecionamento.addFlashAttribute("erro", erro);
+    } else {
+      redirecionamento.addFlashAttribute("mensagem", mensagem);
+    }
+    return "redirect:/despesas/" + id;
+  }
+
+  @PostMapping("/{id}/recusar")
+  String recusarNaFicha(
+      @PathVariable Long id,
+      @RequestParam(required = false) String motivo,
+      @RequestHeader(name = "HX-Request", required = false) String htmx,
+      Model modelo,
+      RedirectAttributes redirecionamento) {
+    String mensagem = null;
+    String erro = null;
+    try {
+      Aprovacao recusa = aprovacaoService.recusar(id, motivo);
+      mensagem = "Despesa " + recusa.getDespesa().getCodigo() + " recusada.";
+    } catch (CampoInvalidoException e) {
+      erro = e.getMessage();
+    }
+    if (htmx != null) {
+      PainelAprovacao painel = aprovacaoService.painelDaDespesa(id);
+      modelo.addAttribute(
+          "painelAprovacao", erro != null ? painel.comErro(erro) : painel.comMensagem(mensagem));
+      return "despesas/ficha :: painelAprovacao";
+    }
+    if (erro != null) {
+      redirecionamento.addFlashAttribute("erro", erro);
+    } else {
+      redirecionamento.addFlashAttribute("mensagem", mensagem);
+    }
+    return "redirect:/despesas/" + id;
   }
 
   @PostMapping("/{id}/cancelar")
