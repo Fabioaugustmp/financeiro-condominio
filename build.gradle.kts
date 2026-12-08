@@ -92,6 +92,7 @@ tasks.jacocoTestCoverageVerification {
 				includes = listOf(
 					"br.com.condominio.financeiro.**.*Service",
 					"br.com.condominio.financeiro.despesa.regras.*",
+					"br.com.condominio.financeiro.alerta.Regra*",
 				)
 				limit {
 					counter = "LINE"

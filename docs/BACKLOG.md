@@ -197,7 +197,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Alerta com regra, mensagem, resposta, quem respondeu e quando. Serviço roda as regras ao salvar e ao mudar status, sem duplicar alerta igual. Tela para responder alerta.
   - Aceite: responder alerta grava autor e data; alerta respondido continua visível.
 
-- [ ] **FIN-035 Regras A01, A02, A05** · P · depende de: FIN-034
+- [x] **FIN-035 Regras A01, A02, A05** · P · depende de: FIN-034
   - NF mais de 7 dias depois do pagamento; NF com mais de 180 dias à vista; competência no texto diferente do campo.
   - Aceite: testes com D0158, D0177, D0187, D0220 (A01), D0090, D0365 (A02), D0151, D0225, D0269 (A05).
 

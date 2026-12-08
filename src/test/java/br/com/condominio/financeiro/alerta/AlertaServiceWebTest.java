@@ -100,7 +100,7 @@ class AlertaServiceWebTest extends IntegracaoTest {
                 "Reparo bomba hidráulica",
                 LocalDate.of(2026, 10, 1),
                 "NF-AL-01",
-                LocalDate.of(2026, 10, 20),
+                LocalDate.of(2026, 10, 8),
                 1,
                 1,
                 LocalDate.of(2026, 10, 10),
