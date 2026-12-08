@@ -336,6 +336,10 @@ public class EnviadorEspelho {
         && evento.getAba() == AbaPlanilha.ENTRADAS) {
       lista = comprovantes.findByEntradaIdOrderByIdAsc(evento.getRegistroId());
       colunaComprovantes = 7;
+    } else if ("TRANSFERENCIA".equals(evento.getTipoRegistro())
+        && evento.getAba() == AbaPlanilha.FUNDO_RESERVA) {
+      lista = comprovantes.findByTransferenciaIdOrderByIdAsc(evento.getRegistroId());
+      colunaComprovantes = 8;
     } else {
       return;
     }

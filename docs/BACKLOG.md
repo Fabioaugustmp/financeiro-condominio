@@ -330,7 +330,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Entrada lançada gera evento na aba Entradas (A–I); correção em mês aberto gera ATUALIZAR. Origem TRANSFERENCIA_INTERNA não gera evento.
   - Aceite: repasse da garantidora aparece como `Garantidora de Crédito`; reserva de churrasqueira como `Entradas Eventuais`.
 
-- [ ] **FIN-086 Espelhar aplicações e resgates do fundo** · P · depende de: FIN-083, FIN-047
+- [x] **FIN-086 Espelhar aplicações e resgates do fundo** · P · depende de: FIN-083, FIN-047
   - Transferência entre conta corrente e conta do fundo de reserva gera evento na aba Fundo de Reserva/Poupança (A–J), com Valor Bruto = valor + tarifa. Outras transferências seguem o ponto 2 da seção 8 do ESPELHO_PLANILHA (perguntar).
   - Aceite: resgate de R$ 923,00 com tarifa de R$ 15,05 grava Valor Bruto R$ 938,05 e Movimentação `Resgate`.
 

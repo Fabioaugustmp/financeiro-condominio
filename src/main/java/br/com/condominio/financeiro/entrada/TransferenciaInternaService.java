@@ -11,6 +11,8 @@ import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.despesa.Comprovante;
 import br.com.condominio.financeiro.despesa.ComprovanteRepository;
 import br.com.condominio.financeiro.despesa.TipoComprovante;
+import br.com.condominio.financeiro.espelho.EspelhoOutboxService;
+import br.com.condominio.financeiro.espelho.OperacaoEspelho;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
@@ -35,6 +37,7 @@ public class TransferenciaInternaService {
   private final ArmazenamentoArquivos armazenamento;
   private final UsuarioAtual usuarioAtual;
   private final VerificadorPerfil verificador;
+  private final EspelhoOutboxService espelhoOutbox;
 
   public TransferenciaInternaService(
       TransferenciaInternaRepository transferencias,
@@ -43,7 +46,8 @@ public class TransferenciaInternaService {
       UsuarioRepository usuarios,
       ArmazenamentoArquivos armazenamento,
       UsuarioAtual usuarioAtual,
-      VerificadorPerfil verificador) {
+      VerificadorPerfil verificador,
+      EspelhoOutboxService espelhoOutbox) {
     this.transferencias = transferencias;
     this.contas = contas;
     this.comprovantes = comprovantes;
@@ -51,6 +55,7 @@ public class TransferenciaInternaService {
     this.armazenamento = armazenamento;
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
+    this.espelhoOutbox = espelhoOutbox;
   }
 
   public static String formatarCodigo(long numero) {
@@ -96,6 +101,7 @@ public class TransferenciaInternaService {
         transferencias.save(
             TransferenciaInterna.nova(codigo, origem, destino, usuarioLancador(), dados, null));
     salvarComprovanteOpcional(salva, dados.comprovante());
+    espelhoOutbox.enfileirarTransferenciaFundoSeAplicavel(salva, OperacaoEspelho.CRIAR, List.of());
     return salva;
   }
 

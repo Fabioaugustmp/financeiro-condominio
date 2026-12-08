@@ -9,6 +9,7 @@ import br.com.condominio.financeiro.despesa.TipoGasto;
 import br.com.condominio.financeiro.entrada.Entrada;
 import br.com.condominio.financeiro.entrada.FormaRecebimento;
 import br.com.condominio.financeiro.entrada.OrigemEntrada;
+import br.com.condominio.financeiro.entrada.TransferenciaInterna;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -116,6 +117,17 @@ public class FormatadorEspelho {
     };
   }
 
+  public String movimentacaoFundo(TransferenciaInterna transferencia) {
+    if (transferencia.isAplicacaoFundo()) {
+      return "Aplicação";
+    }
+    if (transferencia.isResgateFundo()) {
+      return "Resgate";
+    }
+    throw new ErroEspelhoException(
+        "Transferência " + transferencia.getCodigo() + " não envolve o fundo de reserva.");
+  }
+
   public String comprovantes(List<String> linksDrive) {
     if (linksDrive == null || linksDrive.isEmpty()) {
       return "";
@@ -212,6 +224,24 @@ public class FormatadorEspelho {
     linha.add(mesCompetencia(competencia)); // I
     ContratoPlanilha.validarLarguraLinha(AbaPlanilha.ENTRADAS, linha);
     return linha;
+  }
+
+  /**
+   * Monta a linha A–J (10 colunas) da aba Fundo de Reserva/Poupança a partir da entidade {@link
+   * TransferenciaInterna} (FIN-086).
+   */
+  public List<Object> linhaFundoReserva(
+      TransferenciaInterna transferencia, OffsetDateTime momentoEvento, List<String> linksDrive) {
+    return linhaFundoReserva(
+        momentoEvento,
+        movimentacaoFundo(transferencia),
+        "Fundo de Reserva (10%)",
+        transferencia.getData(),
+        transferencia.getValor(),
+        transferencia.getTarifa(),
+        transferencia.getMotivo(),
+        linksDrive,
+        transferencia.getCompetencia());
   }
 
   /** Monta a linha A–J (10 colunas) da aba Fundo de Reserva/Poupança (fase 4). */

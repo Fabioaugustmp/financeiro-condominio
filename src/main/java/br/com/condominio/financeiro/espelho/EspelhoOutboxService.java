@@ -4,6 +4,7 @@ import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.StatusDespesa;
 import br.com.condominio.financeiro.entrada.Entrada;
 import br.com.condominio.financeiro.entrada.OrigemEntrada;
+import br.com.condominio.financeiro.entrada.TransferenciaInterna;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -96,6 +97,33 @@ public class EspelhoOutboxService {
             "ENTRADA",
             entrada.getId(),
             entrada.getCodigo(),
+            operacao,
+            linha));
+  }
+
+  /**
+   * Enfileira evento na aba {@code Fundo de Reserva/Poupança} (A–J; FIN-086) somente para
+   * transferências entre conta corrente e fundo de reserva criadas no sistema (nunca migradas nem
+   * transferências Sicoob ↔ Mercado Pago).
+   */
+  @Transactional
+  public Optional<EspelhoEvento> enfileirarTransferenciaFundoSeAplicavel(
+      TransferenciaInterna transferencia, OperacaoEspelho operacao, List<String> linksDrive) {
+    if (!transferencia.envolveFundoReserva() || transferencia.getOrigemMigracaoCodigo() != null) {
+      return Optional.empty();
+    }
+    OffsetDateTime agora = OffsetDateTime.now(clock);
+    List<Object> linha =
+        new ArrayList<>(formatador.linhaFundoReserva(transferencia, agora, linksDrive));
+    if (operacao == OperacaoEspelho.ATUALIZAR) {
+      preservarCarimboOriginal(transferencia.getCodigo(), linha);
+    }
+    return Optional.of(
+        enfileirar(
+            AbaPlanilha.FUNDO_RESERVA,
+            "TRANSFERENCIA",
+            transferencia.getId(),
+            transferencia.getCodigo(),
             operacao,
             linha));
   }
