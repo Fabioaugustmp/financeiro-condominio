@@ -1,13 +1,18 @@
 package br.com.condominio.financeiro.espelho;
 
 import br.com.condominio.financeiro.alerta.AlertaService;
+import br.com.condominio.financeiro.armazenamento.ArmazenamentoArquivos;
+import br.com.condominio.financeiro.despesa.Comprovante;
+import br.com.condominio.financeiro.despesa.ComprovanteRepository;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -29,13 +34,48 @@ public class EnviadorEspelho {
   private final EspelhoProperties props;
   private final EspelhoEventoRepository eventos;
   private final ClienteSheets sheets;
+  private final ClienteDrive drive;
   private final VerificadorPlanilha verificador;
   private final DespesaRepository despesas;
+  private final ComprovanteRepository comprovantes;
+  private final ArmazenamentoArquivos armazenamento;
+  private final FormatadorEspelho formatador;
   private final AlertaService alertaService;
   private final TransactionTemplate tx;
   private final Clock clock;
 
+  @Autowired
   public EnviadorEspelho(
+      EspelhoProperties props,
+      EspelhoEventoRepository eventos,
+      ClienteSheets sheets,
+      ClienteDrive drive,
+      VerificadorPlanilha verificador,
+      DespesaRepository despesas,
+      ComprovanteRepository comprovantes,
+      ArmazenamentoArquivos armazenamento,
+      FormatadorEspelho formatador,
+      AlertaService alertaService,
+      PlatformTransactionManager txManager,
+      Clock clock) {
+    this.props = props;
+    this.eventos = eventos;
+    this.sheets = sheets;
+    this.drive = drive;
+    this.verificador = verificador;
+    this.despesas = despesas;
+    this.comprovantes = comprovantes;
+    this.armazenamento = armazenamento;
+    this.formatador = formatador;
+    this.alertaService = alertaService;
+    this.tx = new TransactionTemplate(txManager);
+    this.clock = clock;
+  }
+
+  /**
+   * Construtor enxuto sem sincronização de Drive (usado em testes isolados do protocolo Sheets).
+   */
+  EnviadorEspelho(
       EspelhoProperties props,
       EspelhoEventoRepository eventos,
       ClienteSheets sheets,
@@ -44,14 +84,19 @@ public class EnviadorEspelho {
       AlertaService alertaService,
       PlatformTransactionManager txManager,
       Clock clock) {
-    this.props = props;
-    this.eventos = eventos;
-    this.sheets = sheets;
-    this.verificador = verificador;
-    this.despesas = despesas;
-    this.alertaService = alertaService;
-    this.tx = new TransactionTemplate(txManager);
-    this.clock = clock;
+    this(
+        props,
+        eventos,
+        sheets,
+        null,
+        verificador,
+        despesas,
+        null,
+        null,
+        null,
+        alertaService,
+        txManager,
+        clock);
   }
 
   @Scheduled(fixedDelayString = "${espelho.enviador.intervalo-ms:60000}")
@@ -145,8 +190,10 @@ public class EnviadorEspelho {
       EspelhoEvento evento) {
     try {
       AbaPlanilha aba = evento.getAba();
-      List<Object> linhaEsperada = SerializadorLinhaEspelho.desserializar(evento.getConteudoJson());
+      List<Object> linhaEsperada =
+          new ArrayList<>(SerializadorLinhaEspelho.desserializar(evento.getConteudoJson()));
       ContratoPlanilha.validarLarguraLinha(aba, linhaEsperada);
+      sincronizarComprovantesNoDrive(evento, linhaEsperada);
       int sheetId = verificacao.sheetId(aba);
 
       Optional<Integer> linhaExistente =
@@ -268,6 +315,61 @@ public class EnviadorEspelho {
       despesas
           .findById(evento.getRegistroId())
           .ifPresent(d -> alertaService.registrarSeNovo(d, REGRA_ALERTA_ESPELHO, mensagem));
+    }
+  }
+
+  /**
+   * Envia para a pasta do sistema no Google Drive qualquer comprovante interno da despesa que ainda
+   * não tenha {@code url_drive_espelho} e atualiza a coluna P da linha antes de gravar no Sheets
+   * (FIN-084).
+   */
+  private void sincronizarComprovantesNoDrive(EspelhoEvento evento, List<Object> linhaEsperada) {
+    if (drive == null
+        || comprovantes == null
+        || armazenamento == null
+        || formatador == null
+        || !"DESPESA".equals(evento.getTipoRegistro())
+        || evento.getAba() != AbaPlanilha.DESPESAS) {
+      return;
+    }
+    List<Comprovante> lista = comprovantes.findByDespesaIdOrderByIdAsc(evento.getRegistroId());
+    if (lista.isEmpty()) {
+      return;
+    }
+    String pastaId = null;
+    List<String> links = new ArrayList<>();
+    for (Comprovante comp : lista) {
+      String link = comp.getUrlDriveEspelho();
+      if ((link == null || link.isBlank())
+          && comp.getArquivoChave() != null
+          && !comp.getArquivoChave().isBlank()) {
+        if (pastaId == null) {
+          pastaId = drive.garantirPasta(props.getPastaComprovantes());
+        }
+        byte[] conteudo = armazenamento.abrir(comp.getArquivoChave());
+        String nomeNoDrive =
+            evento.getFinId()
+                + "-"
+                + comp.getTipo().name()
+                + "-"
+                + (comp.getArquivoNome() == null ? comp.getId() : comp.getArquivoNome());
+        link = drive.enviarArquivo(pastaId, nomeNoDrive, comp.getArquivoTipo(), conteudo);
+        final Long compId = comp.getId();
+        final String linkSalvo = link;
+        tx.executeWithoutResult(status ->
+            comprovantes
+                .findById(compId)
+                .ifPresent(gerenciado -> gerenciado.registrarUrlDriveEspelho(linkSalvo)));
+      }
+      if (link != null && !link.isBlank()) {
+        links.add(link);
+      } else if (comp.getUrlExterna() != null && !comp.getUrlExterna().isBlank()) {
+        links.add(comp.getUrlExterna());
+      }
+    }
+    if (!links.isEmpty()) {
+      // Coluna P (índice 15) da aba Despesas.
+      linhaEsperada.set(15, formatador.comprovantes(links));
     }
   }
 }

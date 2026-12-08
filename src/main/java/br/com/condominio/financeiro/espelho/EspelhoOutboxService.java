@@ -1,15 +1,19 @@
 package br.com.condominio.financeiro.espelho;
 
 import br.com.condominio.financeiro.despesa.Despesa;
+import br.com.condominio.financeiro.despesa.StatusDespesa;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Grava eventos do espelho na tabela {@code espelho_evento} dentro da mesma transação da mudança de
- * negócio (padrão outbox, FIN-083). Se a transação de negócio falhar, o evento também é desfeito.
+ * negócio (padrão outbox, FIN-083/FIN-084). Se a transação de negócio falhar, o evento também é
+ * desfeito. Despesas {@code MIGRADA} nunca geram evento.
  */
 @Service
 public class EspelhoOutboxService {
@@ -44,9 +48,40 @@ public class EspelhoOutboxService {
   @Transactional
   public EspelhoEvento enfileirarDespesa(
       Despesa despesa, OperacaoEspelho operacao, List<String> linksDrive) {
+    if (despesa.getStatus() == StatusDespesa.MIGRADA) {
+      throw new ErroEspelhoException("Despesas migradas nunca devem gerar evento de espelho.");
+    }
     OffsetDateTime agora = OffsetDateTime.now(clock);
-    List<Object> linha = formatador.linhaDespesa(despesa, agora, linksDrive);
+    List<Object> linha = new ArrayList<>(formatador.linhaDespesa(despesa, agora, linksDrive));
+    if (operacao == OperacaoEspelho.ATUALIZAR) {
+      preservarCarimboOriginal(despesa.getCodigo(), linha);
+    }
     return enfileirar(
         AbaPlanilha.DESPESAS, "DESPESA", despesa.getId(), despesa.getCodigo(), operacao, linha);
+  }
+
+  /**
+   * Enfileira evento de espelho somente quando a despesa está {@code PAGA} (nunca para {@code
+   * MIGRADA}, {@code LANCADA}, {@code APROVADA}, {@code RECUSADA} ou {@code CANCELADA}; FIN-084).
+   */
+  @Transactional
+  public Optional<EspelhoEvento> enfileirarDespesaSeAplicavel(
+      Despesa despesa, OperacaoEspelho operacao, List<String> linksDrive) {
+    if (despesa.getStatus() != StatusDespesa.PAGA) {
+      return Optional.empty();
+    }
+    return Optional.of(enfileirarDespesa(despesa, operacao, linksDrive));
+  }
+
+  private void preservarCarimboOriginal(String finId, List<Object> linha) {
+    List<EspelhoEvento> anteriores = eventos.findByFinIdOrderByIdAsc(finId);
+    if (anteriores.isEmpty()) {
+      return;
+    }
+    List<Object> primeiraLinha =
+        SerializadorLinhaEspelho.desserializar(anteriores.get(0).getConteudoJson());
+    if (!primeiraLinha.isEmpty() && !linha.isEmpty()) {
+      linha.set(0, primeiraLinha.get(0));
+    }
   }
 }

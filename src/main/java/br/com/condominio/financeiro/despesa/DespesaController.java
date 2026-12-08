@@ -4,6 +4,7 @@ import br.com.condominio.financeiro.aprovacao.Aprovacao;
 import br.com.condominio.financeiro.aprovacao.AprovacaoService;
 import br.com.condominio.financeiro.aprovacao.PainelAprovacao;
 import br.com.condominio.financeiro.aprovacao.ResultadoAprovacao;
+import br.com.condominio.financeiro.armazenamento.ArquivoEnviado;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.despesa.regras.ValidacaoDespesaException;
 import br.com.condominio.financeiro.despesa.regras.ViolacaoRegra;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Tela Nova despesa e fragmentos HTMX de busca e preenchimento automático (FIN-030). */
@@ -111,8 +113,32 @@ class DespesaController {
     modelo.addAttribute("podeResponderAlerta", verificador.pode(Acao.RESPONDER_ALERTA));
     modelo.addAttribute(
         "podeCancelar", verificador.pode(Acao.CANCELAR_DESPESA) && ficha.podeCancelar());
+    StatusDespesa statusAtual = ficha.despesa().getStatus();
+    modelo.addAttribute(
+        "podeAnexarPagamento",
+        verificador.pode(Acao.MARCAR_DESPESA_PAGA)
+            && (statusAtual == StatusDespesa.APROVADA || statusAtual == StatusDespesa.PAGA));
     modelo.addAttribute("menuAtivo", "despesas");
     return "despesas/ficha";
+  }
+
+  @PostMapping("/{id}/comprovante-pagamento")
+  String anexarComprovantePagamento(
+      @PathVariable Long id,
+      @RequestParam(name = "comprovante", required = false) MultipartFile comprovante,
+      RedirectAttributes redirecionamento)
+      throws IOException {
+    ArquivoEnviado arquivo = null;
+    if (comprovante != null && !comprovante.isEmpty()) {
+      arquivo = new ArquivoEnviado(comprovante.getOriginalFilename(), comprovante.getBytes());
+    }
+    try {
+      servico.anexarComprovantePagamento(id, arquivo);
+      redirecionamento.addFlashAttribute("mensagem", "Comprovante de pagamento anexado.");
+    } catch (CampoInvalidoException e) {
+      redirecionamento.addFlashAttribute("erro", e.getMessage());
+    }
+    return "redirect:/despesas/" + id;
   }
 
   @PostMapping("/{id}/aprovar")

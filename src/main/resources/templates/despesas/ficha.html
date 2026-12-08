@@ -178,6 +178,23 @@
            class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm text-destaque hover:underline">Abrir link externo</a>
       </li>
     </ul>
+    <form th:if="${podeAnexarPagamento}" method="post"
+          th:action="@{/despesas/{id}/comprovante-pagamento(id=${d.id})}"
+          enctype="multipart/form-data"
+          class="flex flex-wrap items-end gap-3 rounded-painel border border-borda bg-superficie p-3">
+      <div class="flex-1">
+        <label for="anexo-pagamento-ficha" class="mb-1 block text-xs text-texto-secundario">
+          Anexar comprovante de pagamento
+        </label>
+        <input id="anexo-pagamento-ficha" name="comprovante" type="file" required
+               accept="application/pdf,image/jpeg,image/png,image/heic"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 py-2 text-sm text-texto">
+      </div>
+      <button type="submit"
+              class="min-h-11 rounded-campo border border-borda bg-superficie px-4 text-sm font-semibold text-texto">
+        Anexar comprovante
+      </button>
+    </form>
   </section>
 
   <!-- Alertas -->

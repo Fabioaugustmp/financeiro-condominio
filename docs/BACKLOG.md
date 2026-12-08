@@ -272,7 +272,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico ESPELHO DA PLANILHA (despesas)
 
-- [ ] **FIN-084 Espelhar despesas pagas** · M · depende de: FIN-083, FIN-043
+- [x] **FIN-084 Espelhar despesas pagas** · M · depende de: FIN-083, FIN-043
   - Marcar como PAGA gera evento CRIAR na aba Despesas (colunas A–P, mapeamento da seção 4). Correção de despesa paga em mês aberto gera ATUALIZAR. Despesas MIGRADA nunca geram evento. Comprovantes enviados à pasta do sistema no Drive, com os links na coluna P.
   - Aceite: em uma cópia da planilha, pagar uma despesa cria exatamente uma linha ao fim dos dados, com valores conferidos pela leitura de volta, sem alterar as tabelas de resumo ao lado (fora a soma recalculada pelo próprio Google); anexar comprovante depois atualiza só a coluna P da mesma linha.
 

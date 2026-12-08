@@ -21,6 +21,8 @@ import br.com.condominio.financeiro.comum.HistoricoEnvers;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.despesa.regras.ContextoDespesa;
 import br.com.condominio.financeiro.despesa.regras.ValidadorDespesa;
+import br.com.condominio.financeiro.espelho.EspelhoOutboxService;
+import br.com.condominio.financeiro.espelho.OperacaoEspelho;
 import br.com.condominio.financeiro.notificacao.NotificacaoAprovacaoService;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
@@ -69,6 +71,7 @@ public class DespesaService {
   private final AlertaRepository alertaRepository;
   private final HistoricoEnvers historicoEnvers;
   private final NotificacaoAprovacaoService notificacaoAprovacao;
+  private final EspelhoOutboxService espelhoOutbox;
   private final Clock clock;
 
   public DespesaService(
@@ -87,6 +90,7 @@ public class DespesaService {
       AlertaRepository alertaRepository,
       HistoricoEnvers historicoEnvers,
       NotificacaoAprovacaoService notificacaoAprovacao,
+      EspelhoOutboxService espelhoOutbox,
       Clock clock) {
     this.despesas = despesas;
     this.comprovantes = comprovantes;
@@ -103,6 +107,7 @@ public class DespesaService {
     this.alertaRepository = alertaRepository;
     this.historicoEnvers = historicoEnvers;
     this.notificacaoAprovacao = notificacaoAprovacao;
+    this.espelhoOutbox = espelhoOutbox;
     this.clock = clock;
   }
 
@@ -382,6 +387,10 @@ public class DespesaService {
     if (existente.getStatus() != StatusDespesa.RASCUNHO) {
       alertaService.avaliar(existente);
     }
+    if (existente.getStatus() == StatusDespesa.PAGA) {
+      espelhoOutbox.enfileirarDespesaSeAplicavel(
+          existente, OperacaoEspelho.ATUALIZAR, linksComprovantesAtuais(existente.getId()));
+    }
     return existente;
   }
 
@@ -502,7 +511,52 @@ public class DespesaService {
           new AnexoComprovante(TipoComprovante.COMPROVANTE_PAGAMENTO, comprovantePagamento, null));
     }
     alertaService.avaliar(despesa);
+    espelhoOutbox.enfileirarDespesaSeAplicavel(
+        despesa, OperacaoEspelho.CRIAR, linksComprovantesAtuais(despesa.getId()));
     return despesa;
+  }
+
+  /**
+   * Anexa um comprovante de pagamento depois da aprovação ou do pagamento (permitido por B10). Se a
+   * despesa já estiver {@code PAGA}, gera evento {@code ATUALIZAR} para atualizar a coluna P na
+   * planilha (FIN-084).
+   */
+  @Transactional
+  public Comprovante anexarComprovantePagamento(Long despesaId, ArquivoEnviado arquivo) {
+    verificador.exigirAcao(Acao.MARCAR_DESPESA_PAGA);
+    if (arquivo == null || arquivo.conteudo() == null || arquivo.conteudo().length == 0) {
+      throw new CampoInvalidoException("comprovante", "Escolha o arquivo do comprovante.");
+    }
+    Despesa despesa =
+        despesas
+            .findByIdComLock(despesaId)
+            .orElseThrow(() -> new RegistroNaoEncontradoException("Despesa não encontrada."));
+    if (despesa.getStatus() != StatusDespesa.APROVADA
+        && despesa.getStatus() != StatusDespesa.PAGA) {
+      throw new CampoInvalidoException(
+          "status", "Comprovante de pagamento só pode ser anexado em despesas aprovadas ou pagas.");
+    }
+    Comprovante salvo =
+        salvarComprovante(
+            despesa, new AnexoComprovante(TipoComprovante.COMPROVANTE_PAGAMENTO, arquivo, null));
+    alertaService.avaliar(despesa);
+    if (despesa.getStatus() == StatusDespesa.PAGA) {
+      espelhoOutbox.enfileirarDespesaSeAplicavel(
+          despesa, OperacaoEspelho.ATUALIZAR, linksComprovantesAtuais(despesa.getId()));
+    }
+    return salvo;
+  }
+
+  private List<String> linksComprovantesAtuais(Long despesaId) {
+    List<String> links = new ArrayList<>();
+    for (Comprovante c : comprovantes.findByDespesaIdOrderByIdAsc(despesaId)) {
+      if (c.getUrlDriveEspelho() != null && !c.getUrlDriveEspelho().isBlank()) {
+        links.add(c.getUrlDriveEspelho());
+      } else if (c.getUrlExterna() != null && !c.getUrlExterna().isBlank()) {
+        links.add(c.getUrlExterna());
+      }
+    }
+    return links;
   }
 
   private Despesa salvarNova(DespesaDados dados, StatusDespesa status) {
@@ -566,7 +620,7 @@ public class DespesaService {
     return salva;
   }
 
-  private void salvarComprovante(Despesa despesa, AnexoComprovante anexo) {
+  private Comprovante salvarComprovante(Despesa despesa, AnexoComprovante anexo) {
     if (anexo.tipo() == null) {
       throw new CampoInvalidoException("comprovantes", "Informe o tipo do comprovante.");
     }
@@ -579,12 +633,10 @@ public class DespesaService {
       } catch (ArquivoInvalidoException e) {
         throw new CampoInvalidoException("comprovantes", e.getMessage());
       }
-      comprovantes.save(Comprovante.deArquivo(despesa, anexo.tipo(), guardado));
-      return;
+      return comprovantes.save(Comprovante.deArquivo(despesa, anexo.tipo(), guardado));
     }
     if (anexo.urlExterna() != null && !anexo.urlExterna().isBlank()) {
-      comprovantes.save(Comprovante.deUrlExterna(despesa, anexo.tipo(), anexo.urlExterna()));
-      return;
+      return comprovantes.save(Comprovante.deUrlExterna(despesa, anexo.tipo(), anexo.urlExterna()));
     }
     throw new CampoInvalidoException(
         "comprovantes", "Envie um arquivo ou informe o link externo do comprovante.");
