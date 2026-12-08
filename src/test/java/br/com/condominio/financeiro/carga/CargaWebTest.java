@@ -75,7 +75,7 @@ class CargaWebTest extends IntegracaoTest {
 
     assertThat(html).contains("Carga inicial");
     assertThat(html).contains("Executar carga");
-    assertThat(html).contains("categorias, fornecedores, contratos, alcadas, contas");
+    assertThat(html).contains("categorias, fornecedores, contratos, alcadas, contas, despesas");
   }
 
   @Test
@@ -100,7 +100,7 @@ class CargaWebTest extends IntegracaoTest {
 
     ResultadoCarga resultado1 = (ResultadoCarga) primeiraExecucao.getFlashMap().get("resultado");
     assertThat(resultado1).isNotNull();
-    assertThat(resultado1.totalCriados()).isEqualTo(95);
+    assertThat(resultado1.totalCriados()).isEqualTo(648);
     assertThat(resultado1.totalIgnorados()).isZero();
     assertThat(resultado1.totalErros()).isEqualTo(1);
 
@@ -111,7 +111,7 @@ class CargaWebTest extends IntegracaoTest {
     String html1 = tela1.getResponse().getContentAsString();
     assertThat(html1).contains("Erros por linha");
     assertThat(html1).contains("00.421.981/0001-00");
-    assertThat(html1).contains("95");
+    assertThat(html1).contains("648");
 
     // Segunda execução pela tela: tudo ignorado, zero erros.
     var segundaExecucao =
@@ -123,7 +123,7 @@ class CargaWebTest extends IntegracaoTest {
     ResultadoCarga resultado2 = (ResultadoCarga) segundaExecucao.getFlashMap().get("resultado");
     assertThat(resultado2).isNotNull();
     assertThat(resultado2.totalCriados()).isZero();
-    assertThat(resultado2.totalIgnorados()).isEqualTo(95);
+    assertThat(resultado2.totalIgnorados()).isEqualTo(648);
     assertThat(resultado2.totalErros()).isZero();
 
     var tela2 =
@@ -172,6 +172,9 @@ class CargaWebTest extends IntegracaoTest {
   }
 
   private void limparCadastrosNaTransacao() {
+    jdbc.execute("DELETE FROM alerta");
+    jdbc.execute("DELETE FROM comprovante");
+    jdbc.execute("DELETE FROM despesa");
     jdbc.execute("DELETE FROM contrato");
     jdbc.execute("DELETE FROM orcamento");
     jdbc.execute("DELETE FROM fornecedor");

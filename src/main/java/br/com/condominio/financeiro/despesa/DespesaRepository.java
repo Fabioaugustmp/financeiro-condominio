@@ -14,6 +14,12 @@ public interface DespesaRepository extends JpaRepository<Despesa, Long> {
   @Query(value = "SELECT nextval('despesa_codigo_seq')", nativeQuery = true)
   long proximoNumeroCodigo();
 
+  @Query(
+      value =
+          "SELECT setval('despesa_codigo_seq', GREATEST((SELECT last_value FROM despesa_codigo_seq), :numero), true)",
+      nativeQuery = true)
+  long garantirSequenciaCodigoMinima(@Param("numero") long numero);
+
   Optional<Despesa> findByCodigo(String codigo);
 
   boolean existsByCodigo(String codigo);

@@ -211,7 +211,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico MIGRAÇÃO
 
-- [ ] **FIN-038 Importar despesas migradas** · G · depende de: FIN-023, FIN-021, FIN-034
+- [x] **FIN-038 Importar despesas migradas** · G · depende de: FIN-023, FIN-021, FIN-034
   - Lê `despesas_migradas.csv`; status MIGRADA; comprovantes como `url_externa` (separar por vírgula e ponto e vírgula); data inválida fica vazia com `data_pagamento_original` preservada; regras de bloqueio não se aplicam; regras de alerta rodam. Linhas da categoria "Transferência interna" ficam marcadas para conversão em TransferenciaInterna na FIN-048.
   - Aceite: 553 linhas importadas (535 despesas e 18 marcadas como transferência); soma de `valor_liquido` das 553 linhas = R$ 2.278.731,57; idempotente.
 

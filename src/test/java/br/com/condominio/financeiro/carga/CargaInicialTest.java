@@ -66,7 +66,8 @@ class CargaInicialTest extends IntegracaoTest {
 
     assertThat(importadores)
         .extracting(ImportadorCarga::nome)
-        .containsExactly("categorias", "fornecedores", "contratos", "alcadas", "contas");
+        .containsExactly(
+            "categorias", "fornecedores", "contratos", "alcadas", "contas", "despesas");
 
     Map<String, ResumoImportacao> primeira = executarTodos();
     Map<String, ResumoImportacao> segunda = executarTodos();
@@ -87,12 +88,16 @@ class CargaInicialTest extends IntegracaoTest {
     assertThat(primeira.get("contas").criados()).isEqualTo(3);
     assertThat(primeira.get("contas").erros()).isEmpty();
 
+    assertThat(primeira.get("despesas").criados()).isEqualTo(553);
+    assertThat(primeira.get("despesas").erros()).isEmpty();
+
     // Segunda execução não duplica nada.
     assertThat(segunda.get("categorias")).isEqualTo(new ResumoImportacao(0, 29, List.of()));
     assertThat(segunda.get("fornecedores")).isEqualTo(new ResumoImportacao(0, 52, List.of()));
     assertThat(segunda.get("contratos")).isEqualTo(new ResumoImportacao(0, 10, List.of()));
     assertThat(segunda.get("alcadas")).isEqualTo(new ResumoImportacao(0, 1, List.of()));
     assertThat(segunda.get("contas")).isEqualTo(new ResumoImportacao(0, 3, List.of()));
+    assertThat(segunda.get("despesas")).isEqualTo(new ResumoImportacao(0, 553, List.of()));
 
     // Confere detalhes importantes dos dados reais.
     Fornecedor adVisual =
@@ -223,6 +228,9 @@ class CargaInicialTest extends IntegracaoTest {
   }
 
   private void limparCadastrosNaTransacao() {
+    jdbc.execute("DELETE FROM alerta");
+    jdbc.execute("DELETE FROM comprovante");
+    jdbc.execute("DELETE FROM despesa");
     jdbc.execute("DELETE FROM contrato");
     jdbc.execute("DELETE FROM orcamento");
     jdbc.execute("DELETE FROM fornecedor");
