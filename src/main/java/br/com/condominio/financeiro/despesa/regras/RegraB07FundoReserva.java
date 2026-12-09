@@ -22,7 +22,8 @@ public class RegraB07FundoReserva implements RegraBloqueio {
 
   @Override
   public List<ViolacaoRegra> avaliar(ContextoDespesa contexto) {
-    if (contexto.origemRecurso() != OrigemRecurso.FUNDO_RESERVA) {
+    if (contexto.origemRecurso() != OrigemRecurso.FUNDO_RESERVA
+        || (contexto.anterior() != null && contexto.anterior().isEstorno())) {
       return List.of();
     }
     if (contexto.categoria() != null && contexto.categoria().isPermiteFundoReserva()) {

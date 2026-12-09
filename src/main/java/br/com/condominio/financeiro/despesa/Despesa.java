@@ -213,6 +213,48 @@ public class Despesa extends BaseEntity {
     return d;
   }
 
+  /** Fábrica para despesa negativa de estorno de uma despesa de mês fechado (FIN-058). */
+  public static Despesa estorno(
+      String codigo,
+      LocalDate dataLancamento,
+      Usuario lancadoPor,
+      Despesa original,
+      LocalDate competenciaAberta,
+      String motivo) {
+    Despesa d = new Despesa();
+    d.codigo = codigo;
+    d.dataLancamento = dataLancamento;
+    d.lancadoPor = lancadoPor;
+    d.fornecedor = original.getFornecedor();
+    d.categoria = original.getCategoria();
+    d.contrato = null;
+    d.conta = original.getConta();
+    String desc = "ESTORNO DE " + original.getCodigo() + ": " + motivo.trim();
+    d.descricao = desc.length() <= 500 ? desc : desc.substring(0, 500);
+    d.competencia = competenciaAberta.withDayOfMonth(1);
+    d.nfNumero = null;
+    d.nfData = original.getNfData();
+    d.parcela = original.getParcela();
+    d.totalParcelas = original.getTotalParcelas();
+    d.vencimento = dataLancamento;
+    d.dataPagamento = null;
+    d.formaPagamento = original.getFormaPagamento();
+    d.origemRecurso = original.getOrigemRecurso();
+    d.valorLiquido = dinheiro(original.getValorLiquido().negate());
+    d.issRetido = dinheiro(original.getIssRetido().negate());
+    d.federalRetido = dinheiro(original.getFederalRetido().negate());
+    d.valorTotal = dinheiro(original.getValorTotal().negate());
+    d.tipoGasto = original.getTipoGasto();
+    d.status = StatusDespesa.LANCADA;
+    d.estornoDe = original;
+    d.transferenciaMigrada = false;
+    return d;
+  }
+
+  public boolean isEstorno() {
+    return estornoDe != null;
+  }
+
   public void cancelar(String motivo) {
     this.status = StatusDespesa.CANCELADA;
     this.motivoCancelamento = motivo.trim();

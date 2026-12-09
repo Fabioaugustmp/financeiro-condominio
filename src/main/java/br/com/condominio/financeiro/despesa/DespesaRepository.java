@@ -34,6 +34,9 @@ public interface DespesaRepository
 
   boolean existsByCodigo(String codigo);
 
+  boolean existsByEstornoDeIdAndStatusNotIn(
+      Long estornoDeId, Collection<StatusDespesa> statusExcluidos);
+
   boolean existsByFornecedorIdAndNfNumeroAndParcelaAndCompetenciaAndStatusNot(
       Long fornecedorId,
       String nfNumero,

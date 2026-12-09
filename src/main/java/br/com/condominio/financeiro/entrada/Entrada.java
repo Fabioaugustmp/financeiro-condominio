@@ -72,6 +72,10 @@ public class Entrada extends BaseEntity {
   @JoinColumn(name = "lancado_por_id")
   private Usuario lancadoPor;
 
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "estorno_de_id")
+  private Entrada estornoDe;
+
   protected Entrada() {
     // exigido pelo JPA
   }
@@ -83,6 +87,38 @@ public class Entrada extends BaseEntity {
     e.status = StatusEntrada.LANCADA;
     e.alterar(conta, dados);
     return e;
+  }
+
+  public static Entrada estorno(
+      String codigo,
+      LocalDate data,
+      LocalDate competenciaAberta,
+      Usuario lancadoPor,
+      Entrada original,
+      String motivo) {
+    Entrada e = new Entrada();
+    e.codigo = codigo;
+    e.data = data;
+    e.conta = original.getConta();
+    e.pagante = original.getPagante();
+    e.formaRecebimento = original.getFormaRecebimento();
+    e.origem = original.getOrigem();
+    String desc = "ESTORNO DE " + original.getCodigo() + ": " + motivo.trim();
+    e.descricao = desc.length() <= 500 ? desc : desc.substring(0, 500);
+    e.valor = original.getValor().negate().setScale(2, RoundingMode.HALF_EVEN);
+    e.competencia = competenciaAberta.withDayOfMonth(1);
+    e.status = StatusEntrada.LANCADA;
+    e.lancadoPor = lancadoPor;
+    e.estornoDe = original;
+    return e;
+  }
+
+  public boolean isEstorno() {
+    return estornoDe != null;
+  }
+
+  public Entrada getEstornoDe() {
+    return estornoDe;
   }
 
   public void alterar(Conta conta, EntradaDados dados) {

@@ -75,11 +75,11 @@ public class AprovacaoService {
   }
 
   public static int aprovacoesExigidas(Despesa despesa, Alcada alcada) {
-    return despesa.getValorLiquido().compareTo(alcada.getLimiteUmaAprovacao()) <= 0 ? 1 : 2;
+    return despesa.getValorLiquido().abs().compareTo(alcada.getLimiteUmaAprovacao()) <= 0 ? 1 : 2;
   }
 
   public static boolean acimaDoLimiteAssembleia(Despesa despesa, Alcada alcada) {
-    return despesa.getValorLiquido().compareTo(alcada.getLimiteAssembleia()) > 0;
+    return despesa.getValorLiquido().abs().compareTo(alcada.getLimiteAssembleia()) > 0;
   }
 
   public static boolean mesmoUsuario(Usuario a, Usuario b) {

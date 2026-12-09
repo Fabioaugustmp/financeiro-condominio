@@ -20,18 +20,22 @@ public class RegraB01ValorPositivo implements RegraBloqueio {
   public List<ViolacaoRegra> avaliar(ContextoDespesa contexto) {
     List<ViolacaoRegra> violacoes = new ArrayList<>();
     BigDecimal liquido = contexto.valorLiquido();
-    if (liquido == null || liquido.signum() <= 0) {
-      violacoes.add(
-          new ViolacaoRegra(codigo(), "valorLiquido", "Informe um valor líquido maior que zero."));
+    boolean ehEstorno = contexto.anterior() != null && contexto.anterior().isEstorno();
+    int sinal = ehEstorno ? -1 : 1;
+    if (liquido == null || liquido.signum() * sinal <= 0) {
+      String msg =
+          ehEstorno
+              ? "Estorno precisa ter valor líquido negativo."
+              : "Informe um valor líquido maior que zero.";
+      violacoes.add(new ViolacaoRegra(codigo(), "valorLiquido", msg));
     }
-    if (contexto.issRetido() != null && contexto.issRetido().signum() < 0) {
-      violacoes.add(
-          new ViolacaoRegra(codigo(), "issRetido", "O ISS retido não pode ser negativo."));
+    if (contexto.issRetido() != null && contexto.issRetido().signum() * sinal < 0) {
+      violacoes.add(new ViolacaoRegra(codigo(), "issRetido", "O ISS retido tem sinal inválido."));
     }
-    if (contexto.federalRetido() != null && contexto.federalRetido().signum() < 0) {
+    if (contexto.federalRetido() != null && contexto.federalRetido().signum() * sinal < 0) {
       violacoes.add(
           new ViolacaoRegra(
-              codigo(), "federalRetido", "O imposto federal retido não pode ser negativo."));
+              codigo(), "federalRetido", "O imposto federal retido tem sinal inválido."));
     }
     return violacoes;
   }

@@ -354,7 +354,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Nenhuma criação ou edição em despesa, entrada, transferência ou conciliação de mês fechado.
   - Aceite: teste tentando editar despesa de mês fechado.
 
-- [ ] **FIN-058 Estorno** · M · depende de: FIN-057
+- [x] **FIN-058 Estorno** · M · depende de: FIN-057
   - Estornar despesa de mês fechado criando despesa negativa ligada (`estorno_de`) no mês aberto, com motivo e aprovação normal.
   - Aceite: saldo do mês aberto reflete o estorno; mês fechado não muda.
 

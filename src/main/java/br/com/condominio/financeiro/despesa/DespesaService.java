@@ -484,6 +484,56 @@ public class DespesaService {
     return despesa;
   }
 
+  /**
+   * Estorna uma despesa paga/conciliada/migrada de um mês fechado criando uma despesa negativa
+   * ligada ({@code estorno_de}) no mês aberto, seguindo o fluxo normal de aprovação (FIN-058). O
+   * mês fechado não é alterado.
+   */
+  @Transactional
+  public Despesa estornar(Long despesaOriginalId, LocalDate competenciaAberta, String motivo) {
+    verificador.exigirAcao(Acao.LANCAR_DESPESA);
+    if (motivo == null || motivo.isBlank()) {
+      throw new CampoInvalidoException("motivo", "Informe o motivo do estorno.");
+    }
+    if (competenciaAberta == null) {
+      throw new CampoInvalidoException(
+          "competencia", "Informe a competência aberta para o estorno.");
+    }
+    LocalDate compDestino = competenciaAberta.withDayOfMonth(1);
+    if (fechamentos.existsByMes(compDestino)) {
+      throw new CampoInvalidoException(
+          "competencia", "O estorno precisa ser lançado em um mês aberto (regra B09).");
+    }
+    Despesa original = buscar(despesaOriginalId);
+    if (original.isEstorno()) {
+      throw new CampoInvalidoException("despesaId", "Não é possível estornar um estorno.");
+    }
+    if (!fechamentos.existsByMes(original.getCompetencia().withDayOfMonth(1))) {
+      throw new CampoInvalidoException(
+          "despesaId",
+          "O mês desta despesa ainda está aberto; altere ou cancele diretamente em vez de estornar.");
+    }
+    if (original.getStatus() != StatusDespesa.PAGA
+        && original.getStatus() != StatusDespesa.CONCILIADA
+        && original.getStatus() != StatusDespesa.MIGRADA) {
+      throw new CampoInvalidoException(
+          "status", "Somente despesas pagas, conciliadas ou migradas podem ser estornadas.");
+    }
+    if (despesas.existsByEstornoDeIdAndStatusNotIn(
+        original.getId(), List.of(StatusDespesa.CANCELADA, StatusDespesa.RECUSADA))) {
+      throw new CampoInvalidoException("despesaId", "Esta despesa já possui um estorno ativo.");
+    }
+
+    String codigo = formatarCodigo(despesas.proximoNumeroCodigo());
+    Despesa estorno =
+        despesas.save(
+            Despesa.estorno(
+                codigo, LocalDate.now(clock), usuarioLancador(), original, compDestino, motivo));
+    alertaService.avaliar(estorno);
+    notificacaoAprovacao.notificarDespesaLancada(estorno);
+    return estorno;
+  }
+
   /** Lista despesas aprovadas aguardando pagamento, ordenadas por vencimento (FIN-043). */
   @Transactional(readOnly = true)
   public List<Despesa> listarAPagar() {

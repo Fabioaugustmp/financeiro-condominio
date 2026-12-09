@@ -130,6 +130,41 @@ public class EntradaService {
     return existente;
   }
 
+  /**
+   * Estorna uma entrada de mês fechado criando entrada negativa no mês aberto (FIN-058/FIN-087).
+   */
+  @Transactional
+  public Entrada estornar(
+      Long entradaOriginalId, LocalDate dataEstorno, LocalDate competenciaAberta, String motivo) {
+    verificador.exigirAcao(Acao.LANCAR_ENTRADA);
+    if (motivo == null || motivo.isBlank()) {
+      throw new CampoInvalidoException("motivo", "Informe o motivo do estorno.");
+    }
+    if (dataEstorno == null) {
+      throw new CampoInvalidoException("data", "Informe a data do estorno.");
+    }
+    if (competenciaAberta == null) {
+      throw new CampoInvalidoException("competencia", "Informe a competência aberta.");
+    }
+    exigirMesAberto(competenciaAberta, "competencia");
+    exigirMesAberto(dataEstorno, "data");
+    Entrada original = buscar(entradaOriginalId);
+    if (original.isEstorno()) {
+      throw new CampoInvalidoException("entradaId", "Não é possível estornar um estorno.");
+    }
+    if (!fechamentos.existsByMes(original.getCompetencia().withDayOfMonth(1))) {
+      throw new CampoInvalidoException(
+          "entradaId", "O mês desta entrada ainda está aberto; altere diretamente.");
+    }
+    String codigo = formatarCodigo(entradas.proximoNumeroCodigo());
+    Entrada salva =
+        entradas.save(
+            Entrada.estorno(
+                codigo, dataEstorno, competenciaAberta, usuarioLancador(), original, motivo));
+    espelhoOutbox.enfileirarEntradaSeAplicavel(salva, OperacaoEspelho.CRIAR, List.of());
+    return salva;
+  }
+
   private void exigirMesAberto(LocalDate data, String campo) {
     if (data != null && fechamentos.existsByMes(data.withDayOfMonth(1))) {
       throw new CampoInvalidoException(
