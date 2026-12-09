@@ -15,6 +15,7 @@ import br.com.condominio.financeiro.entrada.Entrada;
 import br.com.condominio.financeiro.entrada.EntradaRepository;
 import br.com.condominio.financeiro.entrada.TransferenciaInterna;
 import br.com.condominio.financeiro.entrada.TransferenciaInternaRepository;
+import br.com.condominio.financeiro.fechamento.FechamentoRepository;
 import br.com.condominio.financeiro.notificacao.NotificacaoExtratoService;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
@@ -56,6 +57,7 @@ public class ConciliacaoService {
   private final VerificadorPerfil verificador;
   private final NotificacaoExtratoService notificacaoExtrato;
   private final TarifaExtratoProperties tarifaProperties;
+  private final FechamentoRepository fechamentos;
 
   public ConciliacaoService(
       LancamentoExtratoRepository lancamentos,
@@ -71,7 +73,8 @@ public class ConciliacaoService {
       UsuarioAtual usuarioAtual,
       VerificadorPerfil verificador,
       NotificacaoExtratoService notificacaoExtrato,
-      TarifaExtratoProperties tarifaProperties) {
+      TarifaExtratoProperties tarifaProperties,
+      FechamentoRepository fechamentos) {
     this.lancamentos = lancamentos;
     this.importacoes = importacoes;
     this.contas = contas;
@@ -86,6 +89,7 @@ public class ConciliacaoService {
     this.verificador = verificador;
     this.notificacaoExtrato = notificacaoExtrato;
     this.tarifaProperties = tarifaProperties;
+    this.fechamentos = fechamentos;
   }
 
   @Transactional
@@ -111,6 +115,9 @@ public class ConciliacaoService {
     List<LancamentoExtrato> novasSaidasSemCorrespondente = new ArrayList<>();
 
     for (LancamentoExtrato lancamento : pendentes) {
+      if (fechamentos.existsByMes(lancamento.getData().withDayOfMonth(1))) {
+        continue;
+      }
       StatusConciliacao statusAnterior = lancamento.getStatusConciliacao();
       StatusConciliacao resultado =
           lancamento.isSaida()
@@ -358,10 +365,16 @@ public class ConciliacaoService {
   }
 
   private LancamentoExtrato buscarLancamento(Long lancamentoId) {
-    return lancamentos
-        .findById(lancamentoId)
-        .orElseThrow(
-            () -> new RegistroNaoEncontradoException("Lançamento do extrato não encontrado."));
+    LancamentoExtrato lancamento =
+        lancamentos
+            .findById(lancamentoId)
+            .orElseThrow(
+                () -> new RegistroNaoEncontradoException("Lançamento do extrato não encontrado."));
+    if (fechamentos.existsByMes(lancamento.getData().withDayOfMonth(1))) {
+      throw new CampoInvalidoException(
+          "lancamentoId", "Mês fechado não permite alterar conciliação (regra B09).");
+    }
+    return lancamento;
   }
 
   private static String exigirMotivo(String motivo) {

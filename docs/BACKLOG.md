@@ -350,7 +350,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - FINANCEIRO fecha quando o checklist está verde; REVISOR assina; grava saldos por conta.
   - Aceite: não fecha com pré-condição vermelha; só REVISOR assina; mês assinado fica disponível ao painel público.
 
-- [ ] **FIN-057 Bloqueio de mês fechado (B09)** · P · depende de: FIN-056
+- [x] **FIN-057 Bloqueio de mês fechado (B09)** · P · depende de: FIN-056
   - Nenhuma criação ou edição em despesa, entrada, transferência ou conciliação de mês fechado.
   - Aceite: teste tentando editar despesa de mês fechado.
 

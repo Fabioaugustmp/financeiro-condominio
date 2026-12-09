@@ -13,6 +13,7 @@ import br.com.condominio.financeiro.despesa.ComprovanteRepository;
 import br.com.condominio.financeiro.despesa.TipoComprovante;
 import br.com.condominio.financeiro.espelho.EspelhoOutboxService;
 import br.com.condominio.financeiro.espelho.OperacaoEspelho;
+import br.com.condominio.financeiro.fechamento.FechamentoRepository;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
@@ -38,6 +39,7 @@ public class TransferenciaInternaService {
   private final UsuarioAtual usuarioAtual;
   private final VerificadorPerfil verificador;
   private final EspelhoOutboxService espelhoOutbox;
+  private final FechamentoRepository fechamentos;
 
   public TransferenciaInternaService(
       TransferenciaInternaRepository transferencias,
@@ -47,7 +49,8 @@ public class TransferenciaInternaService {
       ArmazenamentoArquivos armazenamento,
       UsuarioAtual usuarioAtual,
       VerificadorPerfil verificador,
-      EspelhoOutboxService espelhoOutbox) {
+      EspelhoOutboxService espelhoOutbox,
+      FechamentoRepository fechamentos) {
     this.transferencias = transferencias;
     this.contas = contas;
     this.comprovantes = comprovantes;
@@ -56,6 +59,7 @@ public class TransferenciaInternaService {
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
     this.espelhoOutbox = espelhoOutbox;
+    this.fechamentos = fechamentos;
   }
 
   public static String formatarCodigo(long numero) {
@@ -94,6 +98,11 @@ public class TransferenciaInternaService {
   public TransferenciaInterna registrar(TransferenciaDados dados) {
     verificador.exigirAcao(Acao.LANCAR_ENTRADA);
     validarDados(dados);
+    if (fechamentos.existsByMes(dados.competencia().withDayOfMonth(1))
+        || fechamentos.existsByMes(dados.data().withDayOfMonth(1))) {
+      throw new CampoInvalidoException(
+          "competencia", "Mês fechado não permite registrar transferências (regra B09).");
+    }
     Conta origem = buscarConta(dados.contaOrigemId(), "contaOrigemId");
     Conta destino = buscarConta(dados.contaDestinoId(), "contaDestinoId");
     String codigo = formatarCodigo(transferencias.proximoNumeroCodigo());

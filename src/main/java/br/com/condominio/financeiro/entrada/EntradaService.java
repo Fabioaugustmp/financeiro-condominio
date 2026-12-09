@@ -13,6 +13,7 @@ import br.com.condominio.financeiro.despesa.ComprovanteRepository;
 import br.com.condominio.financeiro.despesa.TipoComprovante;
 import br.com.condominio.financeiro.espelho.EspelhoOutboxService;
 import br.com.condominio.financeiro.espelho.OperacaoEspelho;
+import br.com.condominio.financeiro.fechamento.FechamentoRepository;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
@@ -41,6 +42,7 @@ public class EntradaService {
   private final UsuarioAtual usuarioAtual;
   private final VerificadorPerfil verificador;
   private final EspelhoOutboxService espelhoOutbox;
+  private final FechamentoRepository fechamentos;
 
   public EntradaService(
       EntradaRepository entradas,
@@ -50,7 +52,8 @@ public class EntradaService {
       ArmazenamentoArquivos armazenamento,
       UsuarioAtual usuarioAtual,
       VerificadorPerfil verificador,
-      EspelhoOutboxService espelhoOutbox) {
+      EspelhoOutboxService espelhoOutbox,
+      FechamentoRepository fechamentos) {
     this.entradas = entradas;
     this.contas = contas;
     this.comprovantes = comprovantes;
@@ -59,6 +62,7 @@ public class EntradaService {
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
     this.espelhoOutbox = espelhoOutbox;
+    this.fechamentos = fechamentos;
   }
 
   public static String formatarCodigo(long numero) {
@@ -99,6 +103,8 @@ public class EntradaService {
   public Entrada lancar(EntradaDados dados) {
     verificador.exigirAcao(Acao.LANCAR_ENTRADA);
     validarDados(dados);
+    exigirMesAberto(dados.competencia(), "competencia");
+    exigirMesAberto(dados.data(), "data");
     Conta conta = buscarConta(dados.contaId());
     String codigo = formatarCodigo(entradas.proximoNumeroCodigo());
     Entrada salva = entradas.save(Entrada.nova(codigo, conta, usuarioLancador(), dados));
@@ -112,12 +118,23 @@ public class EntradaService {
     verificador.exigirAcao(Acao.LANCAR_ENTRADA);
     validarDados(dados);
     Entrada existente = buscar(id);
+    exigirMesAberto(existente.getCompetencia(), "competencia");
+    exigirMesAberto(existente.getData(), "data");
+    exigirMesAberto(dados.competencia(), "competencia");
+    exigirMesAberto(dados.data(), "data");
     Conta conta = buscarConta(dados.contaId());
     existente.alterar(conta, dados);
     salvarComprovanteOpcional(existente, dados.comprovante());
     espelhoOutbox.enfileirarEntradaSeAplicavel(
         existente, OperacaoEspelho.ATUALIZAR, linksComprovantesAtuais(existente.getId()));
     return existente;
+  }
+
+  private void exigirMesAberto(LocalDate data, String campo) {
+    if (data != null && fechamentos.existsByMes(data.withDayOfMonth(1))) {
+      throw new CampoInvalidoException(
+          campo, "Mês fechado não permite criar ou editar entradas (regra B09).");
+    }
   }
 
   private List<String> linksComprovantesAtuais(Long entradaId) {

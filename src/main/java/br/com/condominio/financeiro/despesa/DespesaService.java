@@ -23,6 +23,7 @@ import br.com.condominio.financeiro.despesa.regras.ContextoDespesa;
 import br.com.condominio.financeiro.despesa.regras.ValidadorDespesa;
 import br.com.condominio.financeiro.espelho.EspelhoOutboxService;
 import br.com.condominio.financeiro.espelho.OperacaoEspelho;
+import br.com.condominio.financeiro.fechamento.FechamentoRepository;
 import br.com.condominio.financeiro.notificacao.NotificacaoAprovacaoService;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
@@ -72,6 +73,7 @@ public class DespesaService {
   private final HistoricoEnvers historicoEnvers;
   private final NotificacaoAprovacaoService notificacaoAprovacao;
   private final EspelhoOutboxService espelhoOutbox;
+  private final FechamentoRepository fechamentos;
   private final Clock clock;
 
   public DespesaService(
@@ -91,6 +93,7 @@ public class DespesaService {
       HistoricoEnvers historicoEnvers,
       NotificacaoAprovacaoService notificacaoAprovacao,
       EspelhoOutboxService espelhoOutbox,
+      FechamentoRepository fechamentos,
       Clock clock) {
     this.despesas = despesas;
     this.comprovantes = comprovantes;
@@ -108,6 +111,7 @@ public class DespesaService {
     this.historicoEnvers = historicoEnvers;
     this.notificacaoAprovacao = notificacaoAprovacao;
     this.espelhoOutbox = espelhoOutbox;
+    this.fechamentos = fechamentos;
     this.clock = clock;
   }
 
@@ -467,6 +471,10 @@ public class DespesaService {
       throw new CampoInvalidoException("motivo", "Informe o motivo do cancelamento.");
     }
     Despesa despesa = buscar(id);
+    if (fechamentos.existsByMes(despesa.getCompetencia().withDayOfMonth(1))) {
+      throw new CampoInvalidoException(
+          "competencia", "Não é possível cancelar despesa de um mês já fechado (regra B09).");
+    }
     if (despesa.getStatus() != StatusDespesa.LANCADA
         && despesa.getStatus() != StatusDespesa.RECUSADA) {
       throw new CampoInvalidoException(
@@ -593,6 +601,11 @@ public class DespesaService {
         despesas
             .findByIdComLock(despesaId)
             .orElseThrow(() -> new RegistroNaoEncontradoException("Despesa não encontrada."));
+    if (fechamentos.existsByMes(despesa.getCompetencia().withDayOfMonth(1))) {
+      throw new CampoInvalidoException(
+          "competencia",
+          "Não é possível alterar comprovantes de despesa de um mês já fechado (regra B09).");
+    }
     if (despesa.getStatus() != StatusDespesa.APROVADA
         && despesa.getStatus() != StatusDespesa.PAGA) {
       throw new CampoInvalidoException(
