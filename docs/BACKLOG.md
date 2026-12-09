@@ -374,7 +374,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico ESPELHO DA PLANILHA (conferência)
 
-- [ ] **FIN-087 Espelhar estornos** · P · depende de: FIN-084, FIN-085, FIN-058
+- [x] **FIN-087 Espelhar estornos** · P · depende de: FIN-084, FIN-085, FIN-058
   - Estorno de despesa ou entrada já espelhada cria nova linha com valores negativos e item "ESTORNO DE <código>: <motivo>". A linha original não é alterada nem apagada.
   - Aceite: depois do estorno, a soma das duas linhas na planilha é zero.
 

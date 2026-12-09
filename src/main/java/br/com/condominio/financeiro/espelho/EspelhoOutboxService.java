@@ -73,17 +73,28 @@ public class EspelhoOutboxService {
     if (despesa.getStatus() != StatusDespesa.PAGA) {
       return Optional.empty();
     }
+    if (despesa.isEstorno()) {
+      Despesa original = despesa.getEstornoDe();
+      if (original.getStatus() != StatusDespesa.MIGRADA
+          && eventos.findByFinIdOrderByIdAsc(original.getCodigo()).isEmpty()) {
+        return Optional.empty();
+      }
+    }
     return Optional.of(enfileirarDespesa(despesa, operacao, linksDrive));
   }
 
   /**
-   * Enfileira evento na aba {@code Entradas} (A–I; FIN-085). Entradas com origem {@code
-   * TRANSFERENCIA_INTERNA} nunca geram evento.
+   * Enfileira evento na aba {@code Entradas} (A–I; FIN-085, FIN-087). Entradas com origem {@code
+   * TRANSFERENCIA_INTERNA} ou estornos de entradas nunca espelhadas não geram evento.
    */
   @Transactional
   public Optional<EspelhoEvento> enfileirarEntradaSeAplicavel(
       Entrada entrada, OperacaoEspelho operacao, List<String> linksDrive) {
     if (entrada.getOrigem() == OrigemEntrada.TRANSFERENCIA_INTERNA) {
+      return Optional.empty();
+    }
+    if (entrada.isEstorno()
+        && eventos.findByFinIdOrderByIdAsc(entrada.getEstornoDe().getCodigo()).isEmpty()) {
       return Optional.empty();
     }
     OffsetDateTime agora = OffsetDateTime.now(clock);
