@@ -49,12 +49,16 @@ class PermissoesPorPerfilTest extends IntegracaoTest {
             Acao.EDITAR_CADASTROS,
             Acao.IMPORTAR_EXTRATO,
             Acao.CONCILIAR,
-            Acao.FECHAR_MES));
+            Acao.FECHAR_MES,
+            Acao.VER_RELATORIOS));
     PERMITIDO.put(
-        Perfil.SINDICO, EnumSet.of(Acao.VISUALIZAR, Acao.APROVAR_DESPESA, Acao.RESPONDER_ALERTA));
+        Perfil.SINDICO,
+        EnumSet.of(
+            Acao.VISUALIZAR, Acao.APROVAR_DESPESA, Acao.RESPONDER_ALERTA, Acao.VER_RELATORIOS));
     PERMITIDO.put(
         Perfil.REVISOR,
-        EnumSet.of(Acao.VISUALIZAR, Acao.COMENTAR_DESPESA, Acao.ASSINAR_FECHAMENTO));
+        EnumSet.of(
+            Acao.VISUALIZAR, Acao.COMENTAR_DESPESA, Acao.ASSINAR_FECHAMENTO, Acao.VER_RELATORIOS));
   }
 
   @Autowired UsuarioAtualFixo usuarioAtual;

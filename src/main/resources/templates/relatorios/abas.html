@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="abas(abaAtiva)" aria-label="Relatórios"
+     class="flex flex-wrap gap-2 border-b border-borda pb-3">
+  <a th:href="@{/relatorios/previsto-realizado}"
+     class="inline-flex min-h-11 items-center rounded-campo border px-3 text-sm"
+     th:classappend="${abaAtiva == 'previsto-realizado'} ? 'border-destaque bg-destaque-fundo font-semibold text-destaque' : 'border-borda bg-superficie text-texto'"
+     th:aria-current="${abaAtiva == 'previsto-realizado'} ? 'page' : null">
+    Previsto x realizado
+  </a>
+</nav>
+
+</body>
+</html>

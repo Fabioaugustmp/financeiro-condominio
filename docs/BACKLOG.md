@@ -400,7 +400,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico RELATÓRIOS
 
-- [ ] **FIN-063 Previsto x realizado** · M · depende de: FIN-017, FIN-031
+- [x] **FIN-063 Previsto x realizado** · M · depende de: FIN-017, FIN-031
   - Por categoria e mês, com diferença e percentual; filtro de período.
   - Aceite: total realizado de nov/2025 a out/2026 por categoria confere com a soma das despesas, excluindo transferências.
 

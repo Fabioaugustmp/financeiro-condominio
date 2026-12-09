@@ -302,4 +302,20 @@ public interface DespesaRepository
   List<Despesa> findPorContratosComStatus(
       @Param("contratoIds") Collection<Long> contratoIds,
       @Param("statuses") Collection<StatusDespesa> statuses);
+
+  @Query(
+      """
+      SELECT d FROM Despesa d
+      JOIN FETCH d.categoria c
+      WHERE d.status IN (
+          br.com.condominio.financeiro.despesa.StatusDespesa.PAGA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.CONCILIADA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.MIGRADA
+      )
+        AND d.transferenciaMigrada = false
+        AND c.grupo <> br.com.condominio.financeiro.cadastro.categoria.GrupoCategoria.TRANSFERENCIA
+        AND COALESCE(d.dataPagamento, d.competencia) BETWEEN :inicio AND :fim
+      """)
+  List<Despesa> findPagasParaRelatorioNoPeriodo(
+      @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 }

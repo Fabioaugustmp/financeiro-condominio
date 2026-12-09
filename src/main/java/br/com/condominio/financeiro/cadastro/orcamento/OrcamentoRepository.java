@@ -15,4 +15,13 @@ public interface OrcamentoRepository extends JpaRepository<Orcamento, Long> {
 
   @Query("SELECT SUM(o.valorPrevisto) FROM Orcamento o WHERE o.ano = :ano AND o.mes = :mes")
   BigDecimal somarPrevistoPorAnoEMes(@Param("ano") int ano, @Param("mes") int mes);
+
+  @Query(
+      """
+      SELECT o FROM Orcamento o
+      JOIN FETCH o.categoria c
+      WHERE (o.ano * 100 + o.mes) BETWEEN :inicioYm AND :fimYm
+        AND c.grupo <> br.com.condominio.financeiro.cadastro.categoria.GrupoCategoria.TRANSFERENCIA
+      """)
+  List<Orcamento> findNoPeriodo(@Param("inicioYm") int inicioYm, @Param("fimYm") int fimYm);
 }

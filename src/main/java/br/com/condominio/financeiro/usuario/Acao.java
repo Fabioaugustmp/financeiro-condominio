@@ -28,6 +28,7 @@ public enum Acao {
   IMPORTAR_EXTRATO(FINANCEIRO),
   CONCILIAR(FINANCEIRO),
   FECHAR_MES(FINANCEIRO),
+  VER_RELATORIOS(FINANCEIRO, SINDICO, REVISOR),
   COMENTAR_DESPESA(REVISOR),
   ASSINAR_FECHAMENTO(REVISOR),
   /** Ninguém edita uma despesa aprovada; só os campos de pagamento mudam (regra B10). */
