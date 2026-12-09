@@ -1,5 +1,6 @@
 package br.com.condominio.financeiro.entrada;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -54,4 +55,15 @@ public interface EntradaRepository extends JpaRepository<Entrada, Long> {
       ORDER BY e.data DESC, e.id DESC
       """)
   List<Entrada> findParaConciliacaoManual(@Param("contaId") Long contaId);
+
+  @Query(
+      """
+      SELECT COALESCE(SUM(e.valor), 0) FROM Entrada e
+      WHERE e.conta.id = :contaId
+        AND e.data BETWEEN :inicio AND :fim
+      """)
+  BigDecimal somarValorAte(
+      @Param("contaId") Long contaId,
+      @Param("inicio") LocalDate inicio,
+      @Param("fim") LocalDate fim);
 }

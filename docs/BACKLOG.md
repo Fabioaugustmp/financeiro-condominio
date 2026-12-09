@@ -342,7 +342,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico FECHAMENTO
 
-- [ ] **FIN-055 Entidade Fechamento e checklist** · M · depende de: FIN-051, FIN-034
+- [x] **FIN-055 Entidade Fechamento e checklist** · M · depende de: FIN-051, FIN-034
   - Serviço que avalia as pré-condições da ESPECIFICACAO (extrato completo, nada pendente ou ambíguo, alertas respondidos, saldo calculado = extrato por conta; a quinta, espelho sem pendências, entra no FIN-088) e devolve o estado de cada uma.
   - Aceite: testes para cada pré-condição falhando isoladamente.
 

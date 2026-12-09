@@ -189,4 +189,20 @@ public interface DespesaRepository
   Integer findMaiorParcelaPaga(
       @Param("contratoId") Long contratoId,
       @Param("statusPagos") Collection<StatusDespesa> statusPagos);
+
+  @Query(
+      """
+      SELECT COALESCE(SUM(d.valorLiquido), 0) FROM Despesa d
+      WHERE d.conta.id = :contaId
+        AND d.status IN (
+            br.com.condominio.financeiro.despesa.StatusDespesa.PAGA,
+            br.com.condominio.financeiro.despesa.StatusDespesa.CONCILIADA,
+            br.com.condominio.financeiro.despesa.StatusDespesa.MIGRADA
+        )
+        AND d.dataPagamento BETWEEN :inicio AND :fim
+      """)
+  BigDecimal somarValorLiquidoPagoAte(
+      @Param("contaId") Long contaId,
+      @Param("inicio") LocalDate inicio,
+      @Param("fim") LocalDate fim);
 }

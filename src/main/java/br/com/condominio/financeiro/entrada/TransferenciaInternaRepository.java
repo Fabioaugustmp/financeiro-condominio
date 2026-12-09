@@ -1,5 +1,6 @@
 package br.com.condominio.financeiro.entrada;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -68,6 +69,28 @@ public interface TransferenciaInternaRepository extends JpaRepository<Transferen
       ORDER BY t.data ASC, t.id ASC
       """)
   List<TransferenciaInterna> findCandidatasEntradaConciliacao(
+      @Param("contaId") Long contaId,
+      @Param("inicio") LocalDate inicio,
+      @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT COALESCE(SUM(t.valor + t.tarifa), 0) FROM TransferenciaInterna t
+      WHERE t.contaOrigem.id = :contaId
+        AND t.data BETWEEN :inicio AND :fim
+      """)
+  BigDecimal somarSaidasComTarifaAte(
+      @Param("contaId") Long contaId,
+      @Param("inicio") LocalDate inicio,
+      @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT COALESCE(SUM(t.valor), 0) FROM TransferenciaInterna t
+      WHERE t.contaDestino.id = :contaId
+        AND t.data BETWEEN :inicio AND :fim
+      """)
+  BigDecimal somarEntradasAte(
       @Param("contaId") Long contaId,
       @Param("inicio") LocalDate inicio,
       @Param("fim") LocalDate fim);

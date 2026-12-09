@@ -1,5 +1,6 @@
 package br.com.condominio.financeiro.extrato;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -42,4 +43,12 @@ public interface LancamentoExtratoRepository extends JpaRepository<LancamentoExt
   boolean existsByEntradaId(Long entradaId);
 
   boolean existsByTransferenciaIdAndContaId(Long transferenciaId, Long contaId);
+
+  @Query(
+      """
+      SELECT l FROM LancamentoExtrato l
+      WHERE l.data BETWEEN :inicio AND :fim
+      """)
+  List<LancamentoExtrato> findPorPeriodo(
+      @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 }

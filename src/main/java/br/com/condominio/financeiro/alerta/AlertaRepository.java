@@ -1,5 +1,6 @@
 package br.com.condominio.financeiro.alerta;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -62,6 +63,15 @@ public interface AlertaRepository extends JpaRepository<Alerta, Long> {
   Optional<Alerta> findDetalhadoById(@Param("id") Long id);
 
   long countByDespesaIdAndRespondidoEmIsNull(Long despesaId);
+
+  @Query(
+      """
+      SELECT COUNT(a) FROM Alerta a
+      WHERE a.respondidoEm IS NULL
+        AND a.despesa.competencia = :competencia
+        AND a.despesa.status <> br.com.condominio.financeiro.despesa.StatusDespesa.CANCELADA
+      """)
+  long countPendentesPorCompetencia(@Param("competencia") LocalDate competencia);
 
   void deleteByDespesaId(Long despesaId);
 }
