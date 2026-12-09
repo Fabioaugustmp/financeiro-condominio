@@ -506,7 +506,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Menu lateral em grupos: Início; Despesas (lista, nova, a aprovar, a pagar); Banco (extrato, conciliação, entradas, transferências); Fechamento; Relatórios; Cadastros; Administração (usuários, espelho, carga). Cada item continua visível só para quem tem a permissão. Página `/cadastros` com atalhos para cada cadastro. No celular, barra inferior com até 4 atalhos do perfil e "Mais", que abre o menu completo. Ícones em SVG só onde ajudam (alerta, anexar, aprovar).
   - Aceite: teste web do menu por perfil (grupos e itens visíveis); conferência visual em 390 px e 1280 px.
 
-- [ ] **FIN-092 Início conforme o Stitch** · M · depende de: FIN-091
+- [x] **FIN-092 Início conforme o Stitch** · M · depende de: FIN-091
   - Conforme `telas/inicio-desktop.html` e `telas/inicio-mobile.html`: faixa de pendência com link para resolver, até quatro números de painel, gasto por categoria com barra horizontal e linha "Outras somam", tabela de parcelas vencendo em 30 dias.
   - Aceite: teste web com e sem pendências; tela vazia diz o que vai aparecer ali.
 
