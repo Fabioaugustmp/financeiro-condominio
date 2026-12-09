@@ -358,7 +358,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Estornar despesa de mês fechado criando despesa negativa ligada (`estorno_de`) no mês aberto, com motivo e aprovação normal.
   - Aceite: saldo do mês aberto reflete o estorno; mês fechado não muda.
 
-- [ ] **FIN-059 Tela de fechamento** · M · depende de: FIN-056
+- [x] **FIN-059 Tela de fechamento** · M · depende de: FIN-056
   - Checklist visual com o estado de cada item e link para resolver; botões Fechar e Assinar.
   - Aceite: teste web de acesso por perfil.
 

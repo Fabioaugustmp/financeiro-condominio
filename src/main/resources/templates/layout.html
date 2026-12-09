@@ -96,6 +96,12 @@
              th:classappend="${menuAtivo == 'conciliacao'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'conciliacao'} ? 'page' : null">Conciliação</a>
         </li>
+        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).FECHAR_MES) or @verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).ASSINAR_FECHAMENTO)}">
+          <a th:href="@{/fechamento}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'fechamento'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'fechamento'} ? 'page' : null">Fechamento</a>
+        </li>
         <li>
           <a th:href="@{/alertas}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
