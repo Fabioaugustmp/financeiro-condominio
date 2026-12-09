@@ -33,7 +33,7 @@ class CategoriaController {
     modelo.addAttribute("categorias", servico.listar(busca));
     modelo.addAttribute("busca", busca);
     modelo.addAttribute("podeEditar", verificador.pode(Acao.EDITAR_CADASTROS));
-    modelo.addAttribute("menuAtivo", "cadastros");
+    modelo.addAttribute("menuAtivo", "categorias");
     return "cadastros/categorias/lista";
   }
 
@@ -92,7 +92,7 @@ class CategoriaController {
   private String formulario(Model modelo, Long id) {
     modelo.addAttribute("id", id);
     modelo.addAttribute("grupos", GrupoCategoria.values());
-    modelo.addAttribute("menuAtivo", "cadastros");
+    modelo.addAttribute("menuAtivo", "categorias");
     return "cadastros/categorias/formulario";
   }
 }

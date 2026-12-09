@@ -502,7 +502,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
 
 ### Épico VISUAL
 
-- [ ] **FIN-091 Layout e menu agrupado** · M · depende de: FIN-079
+- [x] **FIN-091 Layout e menu agrupado** · M · depende de: FIN-079
   - Menu lateral em grupos: Início; Despesas (lista, nova, a aprovar, a pagar); Banco (extrato, conciliação, entradas, transferências); Fechamento; Relatórios; Cadastros; Administração (usuários, espelho, carga). Cada item continua visível só para quem tem a permissão. Página `/cadastros` com atalhos para cada cadastro. No celular, barra inferior com até 4 atalhos do perfil e "Mais", que abre o menu completo. Ícones em SVG só onde ajudam (alerta, anexar, aprovar).
   - Aceite: teste web do menu por perfil (grupos e itens visíveis); conferência visual em 390 px e 1280 px.
 
