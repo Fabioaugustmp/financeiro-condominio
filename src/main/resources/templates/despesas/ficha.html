@@ -329,36 +329,37 @@
     </form>
   </details>
 
-  <!-- Histórico de alterações (Envers, recolhido por padrão) -->
+  <!-- Histórico completo unificado (Envers, aprovações, alertas/respostas e conciliação; FIN-060) -->
   <details class="rounded-painel border border-borda bg-superficie p-4">
     <summary class="cursor-pointer text-sm font-semibold text-texto">
-      Histórico de alterações (<span class="tabular-nums" th:text="${#lists.size(ficha.historico)}">0</span>)
+      Histórico de alterações (<span class="tabular-nums" th:text="${#lists.size(linhaDoTempo)}">0</span>)
     </summary>
-    <p th:if="${#lists.isEmpty(ficha.historico)}" class="mt-3 text-sm text-texto-secundario">
-      Sem revisões registradas ainda.
+    <p th:if="${#lists.isEmpty(linhaDoTempo)}" class="mt-3 text-sm text-texto-secundario">
+      Sem eventos registrados ainda.
     </p>
-    <div th:unless="${#lists.isEmpty(ficha.historico)}" class="mt-3 overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-borda text-xs text-texto-secundario">
-            <th scope="col" class="h-10 px-2 text-left font-normal">Data/hora</th>
-            <th scope="col" class="h-10 px-2 text-left font-normal">Autor</th>
-            <th scope="col" class="h-10 px-2 text-left font-normal">Ação</th>
-            <th scope="col" class="h-10 px-2 text-left font-normal">Status</th>
-            <th scope="col" class="h-10 px-2 text-right font-normal">Valor total</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:each="h : ${ficha.historico}" class="h-10 border-b border-borda last:border-b-0">
-            <td class="px-2 tabular-nums" th:text="${@fmt.dataHora(h.momento)}">16/10/2026 14:32</td>
-            <td class="px-2" th:text="${h.autor}">usuario@condominio.com</td>
-            <td class="px-2" th:text="${h.acao}">Criado</td>
-            <td class="px-2" th:text="${h.status.rotulo}">Lançada</td>
-            <td class="px-2 text-right tabular-nums" th:text="${@fmt.dinheiro(h.valorTotal)}">R$ 0,00</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <ol th:unless="${#lists.isEmpty(linhaDoTempo)}"
+        class="mt-3 flex flex-col divide-y divide-borda">
+      <li th:each="ev : ${linhaDoTempo}" class="flex flex-col gap-1.5 py-3 first:pt-0 last:pb-0 text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-campo border border-borda bg-fundo px-2 py-0.5 text-xs font-semibold text-texto"
+                  th:text="${ev.tipo}">Alteração</span>
+            <span class="font-semibold text-texto" th:text="${ev.autor}">usuario@condominio.com</span>
+            <span class="text-xs text-texto-secundario" th:text="${ev.resumo}">Resumo</span>
+          </div>
+          <span class="text-xs tabular-nums text-texto-secundario"
+                th:text="${ev.momento != null ? @fmt.dataHora(ev.momento) : '—'}">16/10/2026 14:32</span>
+        </div>
+        <ul th:if="${not #lists.isEmpty(ev.mudancas)}" class="mt-1 flex flex-col gap-1 pl-2 text-xs text-texto">
+          <li th:each="m : ${ev.mudancas}" class="flex flex-wrap gap-1">
+            <span class="font-semibold text-texto-secundario" th:text="${m.campo + ':'}">Campo:</span>
+            <span class="text-texto-secundario line-through" th:text="${m.antes}">antes</span>
+            <span class="text-texto-secundario">→</span>
+            <span class="font-semibold text-texto" th:text="${m.depois}">depois</span>
+          </li>
+        </ul>
+      </li>
+    </ol>
   </details>
 
 </div>

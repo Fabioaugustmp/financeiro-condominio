@@ -3,6 +3,7 @@ package br.com.condominio.financeiro.extrato;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -51,4 +52,13 @@ public interface LancamentoExtratoRepository extends JpaRepository<LancamentoExt
       """)
   List<LancamentoExtrato> findPorPeriodo(
       @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT l FROM LancamentoExtrato l
+      JOIN FETCH l.conta
+      LEFT JOIN FETCH l.conciliadoPor
+      WHERE l.despesa.id = :despesaId
+      """)
+  Optional<LancamentoExtrato> findDetalhadoPorDespesaId(@Param("despesaId") Long despesaId);
 }

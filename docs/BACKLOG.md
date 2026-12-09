@@ -364,7 +364,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico AUDITORIA
 
-- [ ] **FIN-060 Histórico na ficha** · M · depende de: FIN-011, FIN-032
+- [x] **FIN-060 Histórico na ficha** · M · depende de: FIN-011, FIN-032
   - Ficha da despesa mostra linha do tempo única com alterações (Envers), aprovações, alertas e respostas, conciliação.
   - Aceite: cada evento mostra quem, quando e o que mudou (campo, antes, depois).
 

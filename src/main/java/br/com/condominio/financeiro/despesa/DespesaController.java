@@ -63,16 +63,19 @@ class DespesaController {
 
   private final DespesaService servico;
   private final AprovacaoService aprovacaoService;
+  private final AuditoriaDespesaService auditoriaService;
   private final VerificadorPerfil verificador;
   private final Clock clock;
 
   DespesaController(
       DespesaService servico,
       AprovacaoService aprovacaoService,
+      AuditoriaDespesaService auditoriaService,
       VerificadorPerfil verificador,
       Clock clock) {
     this.servico = servico;
     this.aprovacaoService = aprovacaoService;
+    this.auditoriaService = auditoriaService;
     this.verificador = verificador;
     this.clock = clock;
   }
@@ -112,6 +115,7 @@ class DespesaController {
     FichaDespesa ficha = servico.ficha(id);
     modelo.addAttribute("ficha", ficha);
     modelo.addAttribute("painelAprovacao", aprovacaoService.painelDaDespesa(id));
+    modelo.addAttribute("linhaDoTempo", auditoriaService.linhaDoTempo(id));
     modelo.addAttribute("podeResponderAlerta", verificador.pode(Acao.RESPONDER_ALERTA));
     modelo.addAttribute(
         "podeCancelar", verificador.pode(Acao.CANCELAR_DESPESA) && ficha.podeCancelar());
