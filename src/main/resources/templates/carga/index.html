@@ -25,10 +25,8 @@
   </section>
 
   <th:block th:if="${resultado != null}">
-    <th:block th:if="${!resultado.temErros()}"
-              th:replace="~{fragmentos/alertas :: mensagem('Carga concluída sem erros.', 'ok')}"></th:block>
-    <th:block th:if="${resultado.temErros()}"
-              th:replace="~{fragmentos/alertas :: mensagem('Carga concluída com ocorrências. Confira os erros por linha abaixo.', 'erro')}"></th:block>
+    <th:block th:if="${!resultado.temErros()}"><th:block th:replace="~{fragmentos/alertas :: mensagem('Carga concluída sem erros.', 'ok')}"></th:block></th:block>
+    <th:block th:if="${resultado.temErros()}"><th:block th:replace="~{fragmentos/alertas :: mensagem('Carga concluída com ocorrências. Confira os erros por linha abaixo.', 'erro')}"></th:block></th:block>
 
     <div class="overflow-x-auto rounded-painel border border-borda bg-superficie">
       <table class="w-full text-sm">

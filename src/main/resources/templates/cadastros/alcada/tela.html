@@ -8,14 +8,17 @@
 <th:block layout:fragment="titulo-pagina">Alçada de aprovação</th:block>
 <div layout:fragment="conteudo" class="flex flex-col gap-6">
 
-  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
-  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block>
+  <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block></th:block>
 
   <section aria-labelledby="vigente" class="grid grid-cols-2 gap-3 md:grid-cols-2">
     <h2 id="vigente" class="col-span-2 text-base font-semibold">Vigente</h2>
-    <th:block th:if="${vigente != null}">
-      <th:block th:replace="~{fragmentos/painel :: numero('Aprovação de uma pessoa até', ${@fmt.dinheiro(vigente.limiteUmaAprovacao)}, ${'Vigente desde ' + @fmt.data(vigente.vigenteDesde)})}"></th:block>
-      <th:block th:replace="~{fragmentos/painel :: numero('Acima disso exige assembleia', ${@fmt.dinheiro(vigente.limiteAssembleia)}, null)}"></th:block>
+    <th:block th:if="${vigente != null}"
+              th:with="limiteUm=${@fmt.dinheiro(vigente.limiteUmaAprovacao)},
+                       limiteAssembleia=${@fmt.dinheiro(vigente.limiteAssembleia)},
+                       desde=${'Vigente desde ' + @fmt.data(vigente.vigenteDesde)}">
+      <th:block th:replace="~{fragmentos/painel :: numero('Aprovação de uma pessoa até', ${limiteUm}, ${desde})}"></th:block>
+      <th:block th:replace="~{fragmentos/painel :: numero('Acima disso exige assembleia', ${limiteAssembleia}, null)}"></th:block>
     </th:block>
     <p th:if="${vigente == null}" class="col-span-2 rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
       Nenhuma alçada cadastrada ainda.

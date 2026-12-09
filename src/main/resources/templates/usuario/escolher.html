@@ -9,11 +9,10 @@
 <div layout:fragment="conteudo" class="flex max-w-xl flex-col gap-4">
 
   <p class="text-sm text-texto-secundario">
-    Até o login com Google, na fase 7, o usuário é escolhido nesta lista, sem senha.
+    Seletor de teste do ambiente local: troca o usuário em uso sem pedir senha. Não existe em produção.
   </p>
 
-  <th:block th:if="${erro != null}"
-            th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block></th:block>
 
   <form th:if="${not #lists.isEmpty(usuariosSeletor)}" th:action="@{/usuario-em-uso}" method="post"
         class="flex flex-col gap-3 rounded-painel border border-borda bg-superficie p-4">

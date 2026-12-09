@@ -114,6 +114,9 @@ class CargaWebTest extends IntegracaoTest {
     assertThat(html1).contains("Erros por linha");
     assertThat(html1).contains("00.421.981/0001-00");
     assertThat(html1).contains("666");
+    // Só a mensagem que corresponde ao resultado (antes as duas apareciam juntas).
+    assertThat(html1).contains("Carga concluída com ocorrências.");
+    assertThat(html1).doesNotContain("Carga concluída sem erros.");
 
     // Segunda execução pela tela: tudo ignorado, zero erros.
     var segundaExecucao =
@@ -132,7 +135,9 @@ class CargaWebTest extends IntegracaoTest {
         mvc.perform(get("/admin/carga").flashAttrs(segundaExecucao.getFlashMap()))
             .andExpect(status().isOk())
             .andReturn();
-    assertThat(tela2.getResponse().getContentAsString()).contains("Carga concluída sem erros.");
+    String html2 = tela2.getResponse().getContentAsString();
+    assertThat(html2).contains("Carga concluída sem erros.");
+    assertThat(html2).doesNotContain("Carga concluída com ocorrências.");
   }
 
   @Test

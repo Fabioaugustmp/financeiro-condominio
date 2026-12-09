@@ -8,8 +8,8 @@
 <th:block layout:fragment="titulo-pagina">A pagar</th:block>
 <div layout:fragment="conteudo" class="flex flex-col gap-4">
 
-  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
-  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block>
+  <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block></th:block>
 
   <p class="text-xs text-texto-secundario tabular-nums">
     <span th:text="${#lists.size(despesas)}">0</span> despesa(s) aprovada(s) aguardando pagamento.

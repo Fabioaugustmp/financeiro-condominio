@@ -8,7 +8,7 @@
 <th:block layout:fragment="titulo-pagina">Nova despesa</th:block>
 <div layout:fragment="conteudo" class="flex max-w-2xl flex-col gap-4">
 
-  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
 
   <form method="post" enctype="multipart/form-data" th:action="@{/despesas}" th:object="${form}"
         class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">

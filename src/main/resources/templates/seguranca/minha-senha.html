@@ -8,7 +8,7 @@
 <th:block layout:fragment="titulo-pagina">Alterar minha senha</th:block>
 <div layout:fragment="conteudo" class="flex max-w-md flex-col gap-4">
 
-  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
   <p th:if="${erro != null and erroCampo == null}"
      class="rounded-painel border border-alerta bg-alerta-fundo p-3 text-sm text-alerta"
      th:text="${erro}">Erro</p>

@@ -8,8 +8,8 @@
 <th:block layout:fragment="titulo-pagina">Extrato e conciliação</th:block>
 <div layout:fragment="conteudo" class="flex flex-col gap-5">
 
-  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
-  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block>
+  <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block></th:block>
 
   <section class="rounded-painel border border-borda bg-superficie p-4">
     <div class="flex flex-wrap items-end justify-between gap-3">

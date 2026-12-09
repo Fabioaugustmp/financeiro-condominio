@@ -8,7 +8,7 @@
 <th:block layout:fragment="titulo-pagina">Fornecedores</th:block>
 <div layout:fragment="conteudo" class="flex flex-col gap-4">
 
-  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
 
   <div class="flex flex-wrap items-end justify-between gap-3">
     <form method="get" th:action="@{/cadastros/fornecedores}" class="flex flex-wrap items-end gap-2" role="search">

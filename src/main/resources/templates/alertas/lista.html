@@ -8,7 +8,7 @@
 <th:block layout:fragment="titulo-pagina">Alertas</th:block>
 <div layout:fragment="conteudo" class="flex flex-col gap-4">
 
-  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
 
   <form method="get" th:action="@{/alertas}" class="flex flex-wrap items-center gap-3">
     <label class="flex min-h-11 items-center gap-2 text-sm text-texto">

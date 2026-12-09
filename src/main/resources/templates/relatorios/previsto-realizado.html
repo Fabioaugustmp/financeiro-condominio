@@ -10,7 +10,7 @@
 
   <th:block th:replace="~{relatorios/abas :: abas(${abaAtiva})}"></th:block>
 
-  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block></th:block>
 
   <!-- Filtro de período -->
   <section class="rounded-painel border border-borda bg-superficie p-4">
