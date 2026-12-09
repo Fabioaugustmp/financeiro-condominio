@@ -37,7 +37,10 @@ public class UsuarioAtualSeguranca implements UsuarioAtual {
     if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
       String email = extrairEmail(auth);
       if (email != null && !email.isBlank()) {
-        return usuarios.findByEmail(email.trim().toLowerCase(Locale.ROOT)).filter(Usuario::isAtivo);
+        // Sem flush: este método é chamado pela auditoria no meio do flush (ver o repositório).
+        return usuarios
+            .buscarPorEmailSemFlush(email.trim().toLowerCase(Locale.ROOT))
+            .filter(Usuario::isAtivo);
       }
     }
     UsuarioAtualSessao sessao = seletorLocal.getIfAvailable();
