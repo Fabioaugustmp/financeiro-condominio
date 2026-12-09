@@ -496,6 +496,52 @@ Tudo o que foi adiado das fases anteriores. Nenhuma regra de negócio muda aqui:
 
 ---
 
+## Fase 9. Visual
+
+Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thymeleaf. Só visual: nenhuma regra de negócio muda e os testes web existentes continuam passando. Em conflito, o `DESIGN.md` vence o HTML do Stitch (fundo `#F7F7F5`, textos com acento, sem fonte de ícones externa, sem dados inventados como nome do condomínio, unidades ou versão). Partes repetidas viram fragmentos em `templates/fragmentos/`. O mês continua escolhido em cada tela; seletor global de competência no cabeçalho fica fora desta fase.
+
+### Épico VISUAL
+
+- [ ] **FIN-091 Layout e menu agrupado** · M · depende de: FIN-079
+  - Menu lateral em grupos: Início; Despesas (lista, nova, a aprovar, a pagar); Banco (extrato, conciliação, entradas, transferências); Fechamento; Relatórios; Cadastros; Administração (usuários, espelho, carga). Cada item continua visível só para quem tem a permissão. Página `/cadastros` com atalhos para cada cadastro. No celular, barra inferior com até 4 atalhos do perfil e "Mais", que abre o menu completo. Ícones em SVG só onde ajudam (alerta, anexar, aprovar).
+  - Aceite: teste web do menu por perfil (grupos e itens visíveis); conferência visual em 390 px e 1280 px.
+
+- [ ] **FIN-092 Início conforme o Stitch** · M · depende de: FIN-091
+  - Conforme `telas/inicio-desktop.html` e `telas/inicio-mobile.html`: faixa de pendência com link para resolver, até quatro números de painel, gasto por categoria com barra horizontal e linha "Outras somam", tabela de parcelas vencendo em 30 dias.
+  - Aceite: teste web com e sem pendências; tela vazia diz o que vai aparecer ali.
+
+- [ ] **FIN-093 A aprovar conforme o Stitch** · M · depende de: FIN-091
+  - Conforme `telas/a-aprovar.html`: filtros Todas, Com alerta e Acima do limite; coluna de aprovações ("1 de 2"); linha com alerta em `alerta-fundo` com o texto curto embaixo do fornecedor; lista no celular.
+  - Aceite: teste web de cada filtro; conferência visual.
+
+- [ ] **FIN-094 Ficha da despesa conforme o Stitch** · M · depende de: FIN-091
+  - Conforme `telas/ficha-despesa.html`: cabeçalho com fornecedor, status e valor líquido; faixa de alerta; detalhes em duas colunas; comprovantes; aprovações por pessoa; histórico recolhível.
+  - Aceite: teste web da ficha com alerta, com aprovação parcial e paga.
+
+- [ ] **FIN-095 Nova despesa conforme o Stitch** · M · depende de: FIN-091
+  - Conforme `telas/nova-despesa.html` (a variante é só referência), mobile-first, mantendo a busca HTMX, o upload por câmera e os erros por campo do FIN-031.
+  - Aceite: testes web do FIN-031 passando; conferência visual em 390 px.
+
+- [ ] **FIN-096 Conciliação conforme o Stitch** · M · depende de: FIN-091
+  - Conforme `telas/conciliacao.html`: movimentos do extrato e lançamentos lado a lado, sugestões de par, pendências destacadas.
+  - Aceite: testes web da conciliação passando; conferência visual.
+
+- [ ] **FIN-097 Fechamento e Espelho conforme o Stitch** · M · depende de: FIN-091
+  - Conforme `telas/fechamento.html` e `telas/espelho.html`: checklist do fechamento com o estado de cada item e link para resolver; situação do espelho com contadores e erros.
+  - Aceite: testes web passando; conferência visual.
+
+- [ ] **FIN-098 Painel dos moradores conforme o Stitch** · M · depende de: FIN-091
+  - Conforme `telas/painel-publico.html` e o padrão gov.br do DESIGN.md. Nunca mostra nome de morador, unidade, CPF, dados bancários nem achados.
+  - Aceite: testes do painel público passando, incluindo os de dados pessoais; conferência visual.
+
+- [ ] **FIN-099 Ficha do fornecedor e revisão final** · P · depende de: FIN-092 a FIN-098
+  - Ficha do fornecedor conforme `telas/fornecedor.html`. Revisão de todas as telas em 390 px e 1280 px com prints de antes e depois.
+  - Aceite: nenhuma tela com estilo solto fora dos fragmentos; prints anexados ao relatório da fase.
+
+**Pronto da fase 9:** todas as telas do Stitch convertidas, menu agrupado em uso por todos os perfis e nenhuma regressão nos testes.
+
+---
+
 ## Fora do escopo da primeira versão
 
 Cobrança e inadimplência por unidade, integração direta com API de banco, leitura automática de NF por OCR, aplicativo nativo, multi-condomínio.
