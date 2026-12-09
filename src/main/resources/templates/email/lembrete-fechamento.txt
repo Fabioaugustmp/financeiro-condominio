@@ -1,0 +1,3 @@
+Lembrete de fechamento mensal: hoje é dia 5 e o mês [(${mes})] ainda não foi fechado.
+
+Acesse a tela "Fechamento" no sistema para conferir o checklist de pré-condições e concluir o fechamento do mês.

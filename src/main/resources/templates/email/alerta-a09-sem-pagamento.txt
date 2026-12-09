@@ -1,0 +1,8 @@
+A despesa [(${codigo})] foi aprovada há mais de 5 dias e ainda não foi marcada como paga.
+
+Fornecedor: [(${fornecedor})]
+Competência: [(${competencia})]
+Valor total: [(${valorTotal})]
+Descrição: [(${descricao})]
+
+Acesse a fila "A pagar" no sistema para registrar o pagamento e o comprovante.

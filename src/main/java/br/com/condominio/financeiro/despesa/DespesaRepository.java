@@ -142,6 +142,7 @@ public interface DespesaRepository
       JOIN FETCH d.fornecedor
       JOIN FETCH d.categoria
       LEFT JOIN FETCH d.conta
+      LEFT JOIN FETCH d.lancadoPor
       WHERE d.status = br.com.condominio.financeiro.despesa.StatusDespesa.APROVADA
       ORDER BY CASE WHEN d.vencimento IS NULL THEN 1 ELSE 0 END,
                d.vencimento ASC,
@@ -208,4 +209,18 @@ public interface DespesaRepository
       @Param("contaId") Long contaId,
       @Param("inicio") LocalDate inicio,
       @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT COALESCE(SUM(d.valorTotal), 0) FROM Despesa d
+      WHERE d.categoria.id = :categoriaId
+        AND d.competencia = :competencia
+        AND d.status NOT IN (
+            br.com.condominio.financeiro.despesa.StatusDespesa.RASCUNHO,
+            br.com.condominio.financeiro.despesa.StatusDespesa.RECUSADA,
+            br.com.condominio.financeiro.despesa.StatusDespesa.CANCELADA
+        )
+      """)
+  BigDecimal somarValorTotalAtivoPorCategoriaECompetencia(
+      @Param("categoriaId") Long categoriaId, @Param("competencia") LocalDate competencia);
 }

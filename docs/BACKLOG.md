@@ -368,7 +368,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Ficha da despesa mostra linha do tempo única com alterações (Envers), aprovações, alertas e respostas, conciliação.
   - Aceite: cada evento mostra quem, quando e o que mudou (campo, antes, depois).
 
-- [ ] **FIN-061 Alertas A07, A08, A09 e lembretes** · M · depende de: FIN-034, FIN-017, FIN-044
+- [x] **FIN-061 Alertas A07, A08, A09 e lembretes** · M · depende de: FIN-034, FIN-017, FIN-044
   - A07 fundo de reserva; A08 categoria acima do orçamento no mês; A09 aprovada há mais de 5 dias sem pagamento (diário 8h); lembrete de fechamento no dia 5.
   - Aceite: testes com `Clock` fixo para os agendamentos.
 

@@ -1,6 +1,8 @@
 package br.com.condominio.financeiro.aprovacao;
 
+import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -27,4 +29,12 @@ public interface AprovacaoRepository extends JpaRepository<Aprovacao, Long> {
 
   boolean existsByDespesaIdAndUsuarioIdAndDecisao(
       Long despesaId, Long usuarioId, DecisaoAprovacao decisao);
+
+  @Query(
+      """
+      SELECT MAX(a.dataHora) FROM Aprovacao a
+      WHERE a.despesa.id = :despesaId
+        AND a.decisao = br.com.condominio.financeiro.aprovacao.DecisaoAprovacao.APROVADA
+      """)
+  Optional<OffsetDateTime> findUltimaDataAprovacao(@Param("despesaId") Long despesaId);
 }
