@@ -382,7 +382,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Rotina semanal e sob demanda: para cada linha com `fin_id`, compara com o registro do sistema; lista eventos em ERRO, DIVERGENTE ou BLOQUEADO; depois da data de virada, lista linhas sem `fin_id` (digitadas à mão). Nova pré-condição do fechamento: **espelho do mês sem pendências**.
   - Aceite: alterar um valor à mão na cópia da planilha gera divergência na conferência e impede o fechamento do mês até ser resolvida.
 
-- [ ] **FIN-089 Tela do espelho** · M · depende de: FIN-088
+- [x] **FIN-089 Tela do espelho** · M · depende de: FIN-088
   - Tela do FINANCEIRO: modo atual, planilha conectada, fila (pendentes, erros, divergências) com a linha da planilha e o motivo, botão "Reenviar" e o resultado da última conferência. Aviso no Início quando houver erro.
   - Aceite: um evento em ERRO pode ser reenviado pela tela e passa para ENVIADO.
 

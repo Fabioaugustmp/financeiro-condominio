@@ -151,6 +151,12 @@
              th:aria-current="${menuAtivo == 'usuarios'} ? 'page' : null">Usuários</a>
         </li>
         <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).EDITAR_CADASTROS)}">
+          <a th:href="@{/espelho}"
+             class="flex min-h-11 items-center rounded-campo px-3 text-sm"
+             th:classappend="${menuAtivo == 'espelho'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
+             th:aria-current="${menuAtivo == 'espelho'} ? 'page' : null">Espelho</a>
+        </li>
+        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).EDITAR_CADASTROS)}">
           <a th:href="@{/admin/carga}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'carga'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"

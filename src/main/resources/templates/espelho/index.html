@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Espelho na planilha</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Espelho na planilha</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-5">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block>
+
+  <section class="rounded-painel border border-borda bg-superficie p-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="text-sm text-texto">
+        <p>
+          Modo: <strong th:text="${painel.modo.name()}">DESLIGADO</strong>
+          · Planilha:
+          <a th:if="${painel.urlPlanilha != null}" th:href="${painel.urlPlanilha}" target="_blank" rel="noopener noreferrer"
+             class="font-semibold text-destaque underline" th:text="${painel.planilhaId}">FinRPP</a>
+          <span th:if="${painel.urlPlanilha == null}" class="text-texto-secundario">Não configurada</span>
+        </p>
+        <p th:if="${painel.ultimaConferencia != null}" class="mt-1 text-xs tabular-nums text-texto-secundario">
+          Última conferência: <span th:text="${@fmt.dataHora(painel.ultimaConferencia.executadaEm)}">16/11/2026</span>
+          · <span th:text="${painel.ultimaConferencia.semProblemas()} ? 'sem divergências' : 'com pendências'">sem divergências</span>
+        </p>
+      </div>
+      <form method="post" th:action="@{/espelho/conferir}">
+        <button type="submit"
+                class="min-h-11 rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
+          Conferir planilha agora
+        </button>
+      </form>
+    </div>
+
+    <div class="mt-4 grid grid-cols-1 gap-3 border-t border-borda pt-4 sm:grid-cols-3">
+      <div class="rounded-campo border border-borda bg-fundo p-3">
+        <p class="text-xs text-texto-secundario">Enviados hoje</p>
+        <p class="mt-1 text-xl font-semibold tabular-nums text-ok" th:text="${painel.enviadosHoje}">0</p>
+      </div>
+      <div class="rounded-campo border border-borda bg-fundo p-3">
+        <p class="text-xs text-texto-secundario">Na fila</p>
+        <p class="mt-1 text-xl font-semibold tabular-nums text-atencao" th:text="${painel.naFila}">0</p>
+      </div>
+      <div class="rounded-campo border border-borda bg-fundo p-3">
+        <p class="text-xs text-texto-secundario">Com erro ou divergência</p>
+        <p class="mt-1 text-xl font-semibold tabular-nums text-alerta" th:text="${painel.comErro}">0</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fila de eventos -->
+  <section class="flex flex-col gap-2">
+    <h2 class="text-base font-semibold text-texto">Fila de envios</h2>
+    <p th:if="${#lists.isEmpty(painel.fila)}"
+       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+      Nenhum evento registrado na fila do espelho.
+    </p>
+    <div th:unless="${#lists.isEmpty(painel.fila)}"
+         class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-borda text-xs text-texto-secundario">
+            <th scope="col" class="h-10 px-3 text-left font-normal">Registro</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Aba</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Operação</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Situação</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Linha</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Tentativas</th>
+            <th scope="col" class="h-10 px-3 text-right font-normal">Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="ev : ${painel.fila}" class="border-b border-borda last:border-b-0">
+            <td class="px-3 py-2 font-semibold tabular-nums text-texto">
+              <span th:text="${ev.finId}">D0001</span>
+              <p th:if="${ev.ultimoErro != null}" class="mt-0.5 text-xs font-normal text-alerta"
+                 th:text="${ev.ultimoErro}">Motivo</p>
+            </td>
+            <td class="px-3 py-2 text-texto-secundario" th:text="${ev.aba.nome()}">Despesas</td>
+            <td class="px-3 py-2 text-texto-secundario" th:text="${ev.operacao.name()}">CRIAR</td>
+            <td class="px-3 py-2">
+              <span class="inline-flex rounded-campo border px-2 py-0.5 text-xs font-semibold"
+                    th:classappend="${ev.status.name() == 'ENVIADO'} ? 'border-ok bg-ok-fundo text-ok' : (${ev.status.name() == 'PENDENTE'} ? 'border-atencao bg-atencao-fundo text-atencao' : 'border-alerta bg-alerta-fundo text-alerta')"
+                    th:text="${ev.status.name()}">PENDENTE</span>
+            </td>
+            <td class="px-3 py-2 text-right tabular-nums text-texto-secundario"
+                th:text="${ev.linhaPlanilha != null ? ev.linhaPlanilha : '—'}">—</td>
+            <td class="px-3 py-2 text-right tabular-nums text-texto-secundario" th:text="${ev.tentativas}">0</td>
+            <td class="px-3 py-2 text-right">
+              <form th:if="${ev.status.name() != 'ENVIADO'}" method="post"
+                    th:action="@{/espelho/{id}/reenviar(id=${ev.id})}">
+                <button type="submit"
+                        class="min-h-11 rounded-campo border border-borda px-3 text-xs font-semibold text-destaque">
+                  Reenviar
+                </button>
+              </form>
+              <a th:if="${ev.status.name() == 'ENVIADO' and painel.urlPlanilha != null}"
+                 th:href="${painel.urlPlanilha}" target="_blank" rel="noopener noreferrer"
+                 class="text-xs font-semibold text-destaque underline">Abrir na planilha</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Resultado da última conferência -->
+  <section class="flex flex-col gap-2">
+    <h2 class="text-base font-semibold text-texto">Linhas na planilha sem registro no sistema</h2>
+    <p th:if="${painel.ultimaConferencia == null or #lists.isEmpty(painel.ultimaConferencia.linhasSemFinId)}"
+       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+      Nenhuma linha digitada à mão desde a virada.
+    </p>
+    <ul th:if="${painel.ultimaConferencia != null and not #lists.isEmpty(painel.ultimaConferencia.linhasSemFinId)}"
+        class="divide-y divide-borda rounded-painel border border-alerta bg-alerta-fundo text-sm text-alerta">
+      <li th:each="l : ${painel.ultimaConferencia.linhasSemFinId}" class="p-3 tabular-nums">
+        <strong th:text="${l.aba.nome() + ' · linha ' + l.linhaPlanilha}">Despesas · linha 10</strong>
+        <span th:text="${' — ' + l.carimbo + ' · ' + l.resumo}">Resumo</span>
+      </li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>

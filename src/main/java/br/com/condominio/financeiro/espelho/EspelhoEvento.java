@@ -123,6 +123,16 @@ public class EspelhoEvento {
   }
 
   /**
+   * Recoloca um evento com erro, divergência ou bloqueio na fila para reenvio imediato (FIN-089).
+   */
+  public void reagendarReenvio() {
+    this.status = StatusEspelhoEvento.PENDENTE;
+    this.tentativas = 0;
+    this.proximaTentativaEm = null;
+    this.ultimoErro = null;
+  }
+
+  /**
    * Registra uma falha de envio com espera exponencial (1, 2, 4, 8 min). Ao atingir {@code
    * maxTentativas}, muda para {@code ERRO} e devolve {@code true}.
    */

@@ -6,7 +6,19 @@
 </head>
 <body>
 <th:block layout:fragment="titulo-pagina">Início</th:block>
-<div layout:fragment="conteudo">
+<div layout:fragment="conteudo" class="flex flex-col gap-4">
+  <section th:if="${errosEspelho != null and errosEspelho > 0}"
+           class="flex flex-wrap items-center justify-between gap-3 rounded-painel border border-alerta bg-alerta-fundo p-4 text-sm text-alerta">
+    <p>
+      <strong>Espelho na planilha FinRPP:</strong>
+      <span class="tabular-nums" th:text="${errosEspelho + ' evento(s) com erro ou divergência.'}">1 evento com erro.</span>
+    </p>
+    <a th:href="@{/espelho}"
+       class="inline-flex min-h-11 items-center rounded-campo border border-alerta bg-superficie px-4 text-sm font-semibold text-alerta">
+      Ver espelho
+    </a>
+  </section>
+
   <p class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
     Aqui vão aparecer as pendências de cada perfil. O painel fica pronto na fase 6.
   </p>
