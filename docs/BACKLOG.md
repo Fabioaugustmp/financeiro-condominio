@@ -346,7 +346,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Serviço que avalia as pré-condições da ESPECIFICACAO (extrato completo, nada pendente ou ambíguo, alertas respondidos, saldo calculado = extrato por conta; a quinta, espelho sem pendências, entra no FIN-088) e devolve o estado de cada uma.
   - Aceite: testes para cada pré-condição falhando isoladamente.
 
-- [ ] **FIN-056 Fechar e assinar** · M · depende de: FIN-055
+- [x] **FIN-056 Fechar e assinar** · M · depende de: FIN-055
   - FINANCEIRO fecha quando o checklist está verde; REVISOR assina; grava saldos por conta.
   - Aceite: não fecha com pré-condição vermelha; só REVISOR assina; mês assinado fica disponível ao painel público.
 

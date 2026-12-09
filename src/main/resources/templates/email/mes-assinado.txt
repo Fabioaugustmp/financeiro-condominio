@@ -1,0 +1,6 @@
+O fechamento do mês [(${mes})] foi conferido e assinado pelo revisor.
+
+Fechado por: [(${fechadoPor})]
+Assinado por: [(${assinadoPor})]
+
+O mês agora está disponível para consulta no painel de transparência do condomínio.
