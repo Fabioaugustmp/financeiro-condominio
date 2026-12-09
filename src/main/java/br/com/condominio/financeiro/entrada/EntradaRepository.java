@@ -66,4 +66,15 @@ public interface EntradaRepository extends JpaRepository<Entrada, Long> {
       @Param("contaId") Long contaId,
       @Param("inicio") LocalDate inicio,
       @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT e FROM Entrada e
+      JOIN FETCH e.conta
+      WHERE e.data BETWEEN :inicio AND :fim
+        AND e.origem <> br.com.condominio.financeiro.entrada.OrigemEntrada.TRANSFERENCIA_INTERNA
+      ORDER BY e.data DESC, e.id DESC
+      """)
+  List<Entrada> findNoPeriodoParaRelatorio(
+      @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 }

@@ -83,9 +83,16 @@
   </form>
 
   <div id="resultados-despesas" th:fragment="resultados" class="flex flex-col gap-3">
-    <p class="text-xs text-texto-secundario tabular-nums">
-      <span th:text="${pagina.totalElements}">0</span> despesa(s) encontrada(s).
-    </p>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-xs text-texto-secundario tabular-nums">
+        <span th:text="${pagina.totalElements}">0</span> despesa(s) encontrada(s).
+      </p>
+      <a th:if="${podeExportar}"
+         th:href="@{/despesas/exportar.csv(mes=${filtro.mes}, fornecedorId=${filtro.fornecedorId}, categoriaId=${filtro.categoriaId}, status=${filtro.status}, origem=${filtro.origem}, comAlerta=${filtro.comAlerta}, ordenar=${filtro.ordenarEfetivo()})}"
+         class="inline-flex min-h-11 items-center rounded-campo border border-borda bg-superficie px-3 text-sm font-semibold text-destaque">
+        Exportar CSV
+      </a>
+    </div>
 
     <p th:if="${pagina.isEmpty()}"
        class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">

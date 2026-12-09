@@ -41,6 +41,11 @@
            class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm text-texto">
           Últimos 12 meses
         </a>
+        <a th:href="@{/relatorios/prestacao-contas.pdf(mes=${fimIso})}"
+           target="_blank" rel="noopener noreferrer"
+           class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm font-semibold text-destaque">
+          PDF de <span class="ml-1 tabular-nums" th:text="${fimIso}">2026-10</span>
+        </a>
       </div>
     </form>
   </section>

@@ -178,48 +178,55 @@
     </nav>
 
     <main id="conteudo" class="min-w-0 flex-1 px-4 pb-24 pt-6 md:px-6 md:pb-6">
-      <h1 class="mb-4 text-xl font-semibold text-texto" layout:fragment="titulo-pagina">Financeiro</h1>
+      <h1 class="mb-4 text-xl font-semibold text-texto"><th:block layout:fragment="titulo-pagina">Financeiro</th:block></h1>
       <div layout:fragment="conteudo"></div>
     </main>
   </div>
 
   <!-- Navegação no celular -->
-  <nav class="fixed inset-x-0 bottom-0 border-t border-borda bg-superficie md:hidden" aria-label="Principal">
-    <ul class="flex">
+  <nav class="fixed inset-x-0 bottom-0 overflow-x-auto border-t border-borda bg-superficie md:hidden" aria-label="Navegação rápida">
+    <ul class="flex min-w-full">
       <li class="flex-1">
         <a th:href="@{/}"
-           class="flex min-h-11 items-center justify-center text-sm"
-           th:classappend="${menuAtivo == 'inicio'} ? 'font-semibold text-destaque' : 'text-texto'">Início</a>
+           class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
+           th:classappend="${menuAtivo == 'inicio'} ? 'font-semibold text-destaque' : 'text-texto'"
+           th:aria-current="${menuAtivo == 'inicio'} ? 'page' : null">Início</a>
       </li>
       <li class="flex-1">
         <a th:href="@{/despesas}"
-           class="flex min-h-11 items-center justify-center text-sm"
-           th:classappend="${menuAtivo == 'despesas'} ? 'font-semibold text-destaque' : 'text-texto'">Despesas</a>
+           class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
+           th:classappend="${menuAtivo == 'despesas'} ? 'font-semibold text-destaque' : 'text-texto'"
+           th:aria-current="${menuAtivo == 'despesas'} ? 'page' : null">Despesas</a>
       </li>
       <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).LANCAR_DESPESA)}">
         <a th:href="@{/despesas/nova}"
-           class="flex min-h-11 items-center justify-center text-sm"
-           th:classappend="${menuAtivo == 'nova-despesa'} ? 'font-semibold text-destaque' : 'text-texto'">Nova</a>
+           class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
+           th:classappend="${menuAtivo == 'nova-despesa'} ? 'font-semibold text-destaque' : 'text-texto'"
+           th:aria-current="${menuAtivo == 'nova-despesa'} ? 'page' : null">Nova</a>
       </li>
       <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).MARCAR_DESPESA_PAGA)}">
         <a th:href="@{/a-pagar}"
-           class="flex min-h-11 items-center justify-center text-sm"
-           th:classappend="${menuAtivo == 'a-pagar'} ? 'font-semibold text-destaque' : 'text-texto'">Pagar</a>
+           class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
+           th:classappend="${menuAtivo == 'a-pagar'} ? 'font-semibold text-destaque' : 'text-texto'"
+           th:aria-current="${menuAtivo == 'a-pagar'} ? 'page' : null">Pagar</a>
       </li>
       <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).APROVAR_DESPESA)}">
         <a th:href="@{/a-aprovar}"
-           class="flex min-h-11 items-center justify-center text-sm"
-           th:classappend="${menuAtivo == 'a-aprovar'} ? 'font-semibold text-destaque' : 'text-texto'">Aprovar</a>
+           class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
+           th:classappend="${menuAtivo == 'a-aprovar'} ? 'font-semibold text-destaque' : 'text-texto'"
+           th:aria-current="${menuAtivo == 'a-aprovar'} ? 'page' : null">Aprovar</a>
       </li>
-      <li class="flex-1">
-        <a th:href="@{/cadastros/categorias}"
-           class="flex min-h-11 items-center justify-center text-sm"
-           th:classappend="${menuAtivo == 'cadastros'} ? 'font-semibold text-destaque' : 'text-texto'">Categorias</a>
+      <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).VER_RELATORIOS)}">
+        <a th:href="@{/relatorios}"
+           class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
+           th:classappend="${menuAtivo == 'relatorios'} ? 'font-semibold text-destaque' : 'text-texto'"
+           th:aria-current="${menuAtivo == 'relatorios'} ? 'page' : null">Relatórios</a>
       </li>
       <li class="flex-1" th:if="${localAtivo}">
         <a th:href="@{/dev/componentes}"
-           class="flex min-h-11 items-center justify-center text-sm"
-           th:classappend="${menuAtivo == 'componentes'} ? 'font-semibold text-destaque' : 'text-texto'">Componentes</a>
+           class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
+           th:classappend="${menuAtivo == 'componentes'} ? 'font-semibold text-destaque' : 'text-texto'"
+           th:aria-current="${menuAtivo == 'componentes'} ? 'page' : null">Componentes</a>
       </li>
     </ul>
   </nav>

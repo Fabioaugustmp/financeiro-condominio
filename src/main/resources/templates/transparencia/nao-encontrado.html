@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="nomeCondominio=${@environment.getProperty('condominio.nome', 'Condomínio')}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${nomeCondominio + ' · Mês não encontrado'}">Mês não encontrado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="min-h-screen bg-fundo font-sans text-base text-texto">
+  <header class="border-b border-borda bg-superficie">
+    <div class="mx-auto max-w-[1200px] px-4 py-4">
+      <p class="text-xs text-texto-secundario">Portal de transparência</p>
+      <h1 class="text-xl font-semibold text-texto" th:text="${nomeCondominio + ' · Prestação de contas'}">
+        Condomínio · Prestação de contas
+      </h1>
+    </div>
+  </header>
+  <main id="conteudo" class="mx-auto max-w-[1200px] px-4 py-6">
+    <div class="flex max-w-xl flex-col gap-4 rounded-painel border border-borda bg-superficie p-5">
+      <h2 class="text-base font-semibold text-texto">Mês indisponível</h2>
+      <p class="text-sm text-texto-secundario"
+         th:text="${mensagem != null ? mensagem : 'Este mês ainda não foi fechado e assinado pelo revisor.'}">
+        Este mês ainda não foi fechado e assinado pelo revisor.
+      </p>
+      <div>
+        <a th:href="@{/transparencia}"
+           class="inline-flex min-h-11 items-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
+          Ver meses disponíveis
+        </a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

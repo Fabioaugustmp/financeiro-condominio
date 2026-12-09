@@ -94,4 +94,15 @@ public interface TransferenciaInternaRepository extends JpaRepository<Transferen
       @Param("contaId") Long contaId,
       @Param("inicio") LocalDate inicio,
       @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT t FROM TransferenciaInterna t
+      JOIN FETCH t.contaOrigem
+      JOIN FETCH t.contaDestino
+      WHERE t.data BETWEEN :inicio AND :fim
+      ORDER BY t.data DESC, t.id DESC
+      """)
+  List<TransferenciaInterna> findNoPeriodoDetalhadas(
+      @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
 }

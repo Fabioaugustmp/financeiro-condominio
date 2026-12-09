@@ -8,17 +8,23 @@ import br.com.condominio.financeiro.armazenamento.ArquivoEnviado;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.despesa.regras.ValidacaoDespesaException;
 import br.com.condominio.financeiro.despesa.regras.ViolacaoRegra;
+import br.com.condominio.financeiro.relatorio.ExportacaoService;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.Set;
 import org.springframework.data.domain.Page;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -64,6 +70,7 @@ class DespesaController {
   private final DespesaService servico;
   private final AprovacaoService aprovacaoService;
   private final AuditoriaDespesaService auditoriaService;
+  private final ExportacaoService exportacaoService;
   private final VerificadorPerfil verificador;
   private final Clock clock;
 
@@ -71,11 +78,13 @@ class DespesaController {
       DespesaService servico,
       AprovacaoService aprovacaoService,
       AuditoriaDespesaService auditoriaService,
+      ExportacaoService exportacaoService,
       VerificadorPerfil verificador,
       Clock clock) {
     this.servico = servico;
     this.aprovacaoService = aprovacaoService;
     this.auditoriaService = auditoriaService;
+    this.exportacaoService = exportacaoService;
     this.verificador = verificador;
     this.clock = clock;
   }
@@ -98,6 +107,7 @@ class DespesaController {
     modelo.addAttribute("filtro", filtro);
     modelo.addAttribute("pagina", resultado);
     modelo.addAttribute("podeLancar", verificador.pode(Acao.LANCAR_DESPESA));
+    modelo.addAttribute("podeExportar", verificador.pode(Acao.VER_RELATORIOS));
     if (htmx != null) {
       return "despesas/lista :: resultados";
     }
@@ -108,6 +118,27 @@ class DespesaController {
     modelo.addAttribute("origensRecurso", OrigemRecurso.values());
     modelo.addAttribute("menuAtivo", "despesas");
     return "despesas/lista";
+  }
+
+  @GetMapping("/exportar.csv")
+  ResponseEntity<byte[]> exportarCsv(
+      @RequestParam(required = false) String mes,
+      @RequestParam(required = false) Long fornecedorId,
+      @RequestParam(required = false) Long categoriaId,
+      @RequestParam(required = false) StatusDespesa status,
+      @RequestParam(required = false) OrigemRecurso origem,
+      @RequestParam(defaultValue = "false") boolean comAlerta,
+      @RequestParam(defaultValue = "data_desc") String ordenar) {
+    FiltroDespesas filtro =
+        new FiltroDespesas(mes, fornecedorId, categoriaId, status, origem, comAlerta, ordenar);
+    byte[] csv = exportacaoService.exportarDespesasCsv(filtro);
+    String nome = "despesas" + (mes != null && !mes.isBlank() ? "-" + mes.trim() : "") + ".csv";
+    ContentDisposition disposicao =
+        ContentDisposition.attachment().filename(nome, StandardCharsets.UTF_8).build();
+    return ResponseEntity.ok()
+        .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+        .header(HttpHeaders.CONTENT_DISPOSITION, disposicao.toString())
+        .body(csv);
   }
 
   @GetMapping("/{id}")

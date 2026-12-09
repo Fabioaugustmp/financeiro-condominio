@@ -1,9 +1,15 @@
 package br.com.condominio.financeiro.despesa;
 
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ComprovanteRepository extends JpaRepository<Comprovante, Long> {
+
+  @Query("SELECT c FROM Comprovante c LEFT JOIN FETCH c.despesa WHERE c.id = :id")
+  Optional<Comprovante> findDetalhadoComDespesaById(@Param("id") Long id);
 
   List<Comprovante> findByDespesaIdOrderByIdAsc(Long despesaId);
 

@@ -44,6 +44,9 @@ dependencies {
 	// Espelho na planilha Google (FIN-081): só OAuth2, chamadas REST via RestClient do Spring.
 	implementation(libs.google.auth.library.oauth2.http)
 
+	// Geração do PDF da prestação de contas mensal a partir de template Thymeleaf (FIN-066).
+	implementation(libs.openhtmltopdf.pdfbox)
+
 	developmentOnly("org.springframework.boot:spring-boot-devtools")
 
 	// Testes

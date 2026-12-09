@@ -10,6 +10,18 @@
      th:aria-current="${abaAtiva == 'previsto-realizado'} ? 'page' : null">
     Previsto x realizado
   </a>
+  <a th:href="@{/relatorios/fundo-reserva}"
+     class="inline-flex min-h-11 items-center rounded-campo border px-3 text-sm"
+     th:classappend="${abaAtiva == 'fundo-reserva'} ? 'border-destaque bg-destaque-fundo font-semibold text-destaque' : 'border-borda bg-superficie text-texto'"
+     th:aria-current="${abaAtiva == 'fundo-reserva'} ? 'page' : null">
+    Fundo de reserva
+  </a>
+  <a th:href="@{/relatorios/fornecedores-contratos}"
+     class="inline-flex min-h-11 items-center rounded-campo border px-3 text-sm"
+     th:classappend="${abaAtiva == 'fornecedores-contratos'} ? 'border-destaque bg-destaque-fundo font-semibold text-destaque' : 'border-borda bg-superficie text-texto'"
+     th:aria-current="${abaAtiva == 'fornecedores-contratos'} ? 'page' : null">
+    Fornecedores e contratos
+  </a>
 </nav>
 
 </body>

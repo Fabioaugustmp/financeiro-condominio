@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="nomeCondominio=${@environment.getProperty('condominio.nome', 'Condomínio')}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${painel != null ? nomeCondominio + ' · Prestação de contas · ' + @fmt.mesAno(painel.mes) : nomeCondominio + ' · Prestação de contas'}">
+    Prestação de contas
+  </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="min-h-screen bg-fundo font-sans text-base text-texto">
+
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-campo focus:bg-superficie focus:px-3 focus:py-2 focus:outline-2 focus:outline-destaque">
+    Pular para o conteúdo
+  </a>
+
+  <!-- Cabeçalho institucional (sem login, sem dados internos) -->
+  <header class="border-b border-borda bg-superficie">
+    <div class="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-4">
+      <div>
+        <p class="text-xs text-texto-secundario">Portal de transparência</p>
+        <h1 class="text-xl font-semibold text-texto" th:text="${nomeCondominio + ' · Prestação de contas'}">
+          Condomínio · Prestação de contas
+        </h1>
+      </div>
+
+      <form th:if="${painel != null}" method="get" th:action="@{/transparencia}"
+            class="flex flex-wrap items-end gap-2" aria-label="Selecionar mês fechado">
+        <div>
+          <label for="mes-publico" class="mb-1 block text-xs text-texto-secundario">Mês assinado</label>
+          <select id="mes-publico" name="mes"
+                  class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+            <option th:each="m : ${painel.mesesAssinados}"
+                    th:value="${m.toString()}"
+                    th:selected="${m.equals(painel.mes)}"
+                    th:text="${@fmt.mesAno(m)}">Outubro/2026</option>
+          </select>
+        </div>
+        <button type="submit"
+                class="min-h-11 rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
+          Consultar
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <main id="conteudo" class="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6">
+
+    <!-- Estado vazio quando nenhum mês foi assinado -->
+    <section th:if="${painel == null}" class="rounded-painel border border-borda bg-superficie p-6">
+      <h2 class="text-base font-semibold text-texto">Nenhum mês fechado e assinado disponível ainda</h2>
+      <p class="mt-2 text-sm text-texto-secundario">
+        Os balancetes aparecem aqui automaticamente assim que o mês é fechado pelo responsável financeiro e assinado pelo revisor.
+      </p>
+    </section>
+
+    <th:block th:if="${painel != null}">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-painel border border-ok bg-ok-fundo px-4 py-3 text-sm text-ok">
+        <p class="font-semibold" th:text="${@fmt.mesAno(painel.mes)}">Outubro/2026</p>
+        <p class="tabular-nums" th:text="${'Mês fechado e conferido em ' + @fmt.dataHora(painel.assinadoEm)}">
+          Mês fechado e conferido em 10/11/2026
+        </p>
+      </div>
+
+      <!-- Resumo do mês -->
+      <section aria-label="Resumo do mês" class="flex flex-col gap-3">
+        <h2 class="text-base font-semibold text-texto">Resumo do mês</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-painel border border-borda bg-superficie p-4">
+            <p class="text-xs text-texto-secundario">Entradas no mês</p>
+            <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
+               th:text="${@fmt.dinheiro(painel.totalEntradas)}">R$ 0,00</p>
+          </div>
+          <div class="rounded-painel border border-borda bg-superficie p-4">
+            <p class="text-xs text-texto-secundario">Saídas no mês</p>
+            <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
+               th:text="${@fmt.dinheiro(painel.totalSaidas)}">R$ 0,00</p>
+            <p class="mt-1 text-xs tabular-nums text-texto-secundario"
+               th:text="${painel.comparacaoMesAnterior}">Comparação</p>
+          </div>
+          <div class="rounded-painel border border-borda bg-superficie p-4">
+            <p class="text-xs text-texto-secundario">Saldo total nas contas</p>
+            <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
+               th:text="${@fmt.dinheiro(painel.saldoTotalContas)}">R$ 0,00</p>
+          </div>
+          <div class="rounded-painel border border-borda bg-superficie p-4">
+            <p class="text-xs text-texto-secundario">Saldo do fundo de reserva</p>
+            <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
+               th:text="${@fmt.dinheiro(painel.saldoFundoReserva)}">R$ 0,00</p>
+          </div>
+        </div>
+
+        <p th:if="${painel.totalAdiantamentoGarantidora.signum() > 0}"
+           class="rounded-painel border border-borda border-l-[3px] border-l-atencao bg-atencao-fundo px-4 py-3 text-sm text-atencao tabular-nums"
+           th:text="${'Inclui ' + @fmt.dinheiro(painel.totalAdiantamentoGarantidora) + ' de adiantamento da garantidora, a ser devolvido (dívida, não receita).'}">
+          Nota de adiantamento
+        </p>
+
+        <div th:if="${not #lists.isEmpty(painel.saldosPorConta)}"
+             class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-borda text-xs text-texto-secundario">
+                <th scope="col" class="h-10 px-3 text-left font-normal">Conta do condomínio</th>
+                <th scope="col" class="h-10 px-3 text-right font-normal">Saldo no fechamento</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="s : ${painel.saldosPorConta}" class="h-10 border-b border-borda last:border-b-0">
+                <td class="px-3 font-semibold text-texto" th:text="${s.contaNome}">Conta</td>
+                <td class="px-3 text-right font-semibold tabular-nums text-texto"
+                    th:text="${@fmt.dinheiro(s.saldo)}">R$ 0,00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Para onde vai o dinheiro -->
+      <section class="flex flex-col gap-3">
+        <h2 class="text-base font-semibold text-texto">Para onde vai o dinheiro</h2>
+
+        <div th:if="${not #lists.isEmpty(painel.gastosPorCategoriaMes)}"
+             class="rounded-painel border border-borda bg-superficie p-4">
+          <p class="mb-3 text-xs text-texto-secundario" th:text="${'Gasto por categoria em ' + @fmt.mesAno(painel.mes)}">
+            Gasto por categoria no mês
+          </p>
+          <ul class="flex flex-col gap-3">
+            <li th:each="item : ${painel.gastosPorCategoriaMes}" class="flex flex-col gap-1">
+              <div class="flex items-baseline justify-between gap-3 text-sm">
+                <span class="min-w-0 truncate font-semibold text-texto" th:text="${item.categoriaNome}">Categoria</span>
+                <span class="shrink-0 tabular-nums text-texto">
+                  <strong th:text="${@fmt.dinheiro(item.valor)}">R$ 0,00</strong>
+                  <span class="ml-1 text-xs text-texto-secundario"
+                        th:text="${'(' + @fmt.percentual(item.percentual) + ')'}">(0,0%)</span>
+                </span>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-campo bg-fundo" aria-hidden="true">
+                <div class="h-full rounded-campo bg-destaque"
+                     th:style="${'width: ' + item.larguraBarra + '%'}"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Previsto x realizado do mês -->
+        <div th:if="${not #lists.isEmpty(painel.previstoRealizadoMes)}"
+             class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-borda text-xs text-texto-secundario">
+                <th scope="col" class="h-10 px-3 text-left font-normal">Categoria (Previsto x realizado)</th>
+                <th scope="col" class="h-10 px-3 text-right font-normal">Previsto</th>
+                <th scope="col" class="h-10 px-3 text-right font-normal">Realizado</th>
+                <th scope="col" class="h-10 px-3 text-right font-normal">Diferença</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="l : ${painel.previstoRealizadoMes}" class="h-10 border-b border-borda last:border-b-0">
+                <td class="px-3 font-semibold text-texto" th:text="${l.categoriaNome}">Categoria</td>
+                <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(l.previsto)}">R$ 0,00</td>
+                <td class="px-3 text-right font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(l.realizado)}">R$ 0,00</td>
+                <td class="px-3 text-right tabular-nums"
+                    th:classappend="${l.acimaDoPrevisto} ? 'font-semibold text-alerta' : 'text-texto'"
+                    th:text="${@fmt.dinheiro(l.diferenca)}">R$ 0,00</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="h-10 border-t border-borda bg-fundo font-semibold">
+                <td class="px-3 text-texto">Total</td>
+                <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(painel.totalPrevistoMes)}">R$ 0,00</td>
+                <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(painel.totalRealizadoMes)}">R$ 0,00</td>
+                <td class="px-3 text-right tabular-nums text-texto"
+                    th:text="${@fmt.dinheiro(painel.totalRealizadoMes.subtract(painel.totalPrevistoMes))}">R$ 0,00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Acumulado no ano -->
+        <details th:if="${not #lists.isEmpty(painel.gastosPorCategoriaAno)}"
+                 class="rounded-painel border border-borda bg-superficie p-4">
+          <summary class="cursor-pointer text-sm font-semibold text-destaque"
+                   th:text="${'Ver gasto acumulado por categoria em ' + painel.mes.year}">
+            Ver gasto acumulado no ano
+          </summary>
+          <div class="mt-3 overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b border-borda text-xs text-texto-secundario">
+                  <th scope="col" class="h-10 px-3 text-left font-normal">Categoria</th>
+                  <th scope="col" class="h-10 px-3 text-right font-normal">Acumulado no ano</th>
+                  <th scope="col" class="h-10 px-3 text-right font-normal">Participação</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="item : ${painel.gastosPorCategoriaAno}" class="h-10 border-b border-borda last:border-b-0">
+                  <td class="px-3 font-semibold text-texto" th:text="${item.categoriaNome}">Categoria</td>
+                  <td class="px-3 text-right font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(item.valor)}">R$ 0,00</td>
+                  <td class="px-3 text-right tabular-nums text-texto-secundario" th:text="${@fmt.percentual(item.percentual)}">0,0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- Evolução dos últimos 12 meses -->
+      <section class="flex flex-col gap-2">
+        <h2 class="text-base font-semibold text-texto">Evolução dos últimos 12 meses</h2>
+        <div class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-borda text-xs text-texto-secundario">
+                <th scope="col" class="h-10 px-3 text-left font-normal">Mês</th>
+                <th scope="col" class="h-10 px-3 text-right font-normal">Total pago</th>
+                <th scope="col" class="h-10 px-3 text-right font-normal">Pago com fundo de reserva</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="ev : ${painel.evolucao12Meses}" class="h-10 border-b border-borda last:border-b-0">
+                <td class="px-3 font-semibold tabular-nums text-texto" th:text="${@fmt.mesAno(ev.mes)}">Outubro/2026</td>
+                <td class="px-3 text-right font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(ev.totalPago)}">R$ 0,00</td>
+                <td class="px-3 text-right tabular-nums text-texto-secundario" th:text="${@fmt.dinheiro(ev.pagoFundoReserva)}">R$ 0,00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Contratos vigentes -->
+      <section class="flex flex-col gap-2">
+        <h2 class="text-base font-semibold text-texto">Contratos vigentes</h2>
+        <p th:if="${#lists.isEmpty(painel.contratos)}"
+           class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+          Nenhum contrato vigente cadastrado.
+        </p>
+        <div th:unless="${#lists.isEmpty(painel.contratos)}"
+             class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-borda text-xs text-texto-secundario">
+                <th scope="col" class="h-10 px-3 text-left font-normal">Fornecedor</th>
+                <th scope="col" class="h-10 px-3 text-left font-normal">Objeto</th>
+                <th scope="col" class="h-10 px-3 text-right font-normal">Valor mensal</th>
+                <th scope="col" class="h-10 px-3 text-left font-normal">Último reajuste</th>
+                <th scope="col" class="h-10 px-3 text-right font-normal">Parcelas restantes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="c : ${painel.contratos}" class="h-10 border-b border-borda last:border-b-0">
+                <td class="px-3 font-semibold text-texto" th:text="${c.fornecedorNome}">Fornecedor</td>
+                <td class="px-3 text-texto" th:text="${c.objeto}">Objeto</td>
+                <td class="px-3 text-right tabular-nums text-texto"
+                    th:text="${c.valorMensal != null ? @fmt.dinheiro(c.valorMensal) : '—'}">R$ 0,00</td>
+                <td class="px-3 tabular-nums text-texto-secundario" th:text="${c.ultimoReajuste}">Sem reajuste</td>
+                <td class="px-3 text-right tabular-nums text-texto"
+                    th:text="${c.parcelasRestantes != null ? c.parcelasRestantes : '—'}">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Despesas do mês -->
+      <section class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <h2 class="text-base font-semibold text-texto">Despesas do mês</h2>
+          <form method="get" th:action="@{/transparencia}" class="flex flex-wrap items-end gap-2">
+            <input type="hidden" name="mes" th:value="${painel.mes.toString()}">
+            <div>
+              <label for="busca-publica" class="mb-1 block text-xs text-texto-secundario">Buscar fornecedor ou categoria</label>
+              <input id="busca-publica" name="q" type="search" th:value="${busca}"
+                     placeholder="Ex.: Água, elevadores"
+                     class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+            </div>
+            <button type="submit"
+                    class="min-h-11 rounded-campo border border-borda bg-superficie px-4 text-sm text-texto">
+              Filtrar
+            </button>
+          </form>
+        </div>
+
+        <p th:if="${#lists.isEmpty(painel.despesasDoMes)}"
+           class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+          Nenhuma despesa encontrada para este filtro.
+        </p>
+
+        <!-- Desktop -->
+        <div th:unless="${#lists.isEmpty(painel.despesasDoMes)}"
+             class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-borda text-xs text-texto-secundario">
+                <th scope="col" class="h-10 px-3 text-left font-normal">Data</th>
+                <th scope="col" class="h-10 px-3 text-left font-normal">Fornecedor</th>
+                <th scope="col" class="h-10 px-3 text-left font-normal">Categoria</th>
+                <th scope="col" class="h-10 px-3 text-right font-normal">Valor</th>
+                <th scope="col" class="h-10 px-3 text-left font-normal">Comprovante</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="d : ${painel.despesasDoMes}" class="h-10 border-b border-borda last:border-b-0">
+                <td class="px-3 tabular-nums text-texto-secundario" th:text="${@fmt.data(d.data)}">16/10/2026</td>
+                <td class="px-3 font-semibold text-texto" th:text="${d.fornecedorNome}">Fornecedor</td>
+                <td class="px-3 text-texto" th:text="${d.categoriaNome}">Categoria</td>
+                <td class="px-3 text-right font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(d.valor)}">R$ 0,00</td>
+                <td class="px-3">
+                  <span th:if="${#lists.isEmpty(d.comprovantes)}" class="text-xs text-texto-secundario">—</span>
+                  <span th:each="c, iter : ${d.comprovantes}">
+                    <a th:href="${c.externo} ? ${c.url} : @{${c.url}}"
+                       target="_blank" rel="noopener noreferrer"
+                       class="font-semibold text-destaque underline"
+                       th:text="${#lists.size(d.comprovantes) > 1 ? c.rotulo + ' ' + (iter.index + 1) : c.rotulo}">Ver</a>
+                    <span th:if="${!iter.last}" class="mx-1 text-texto-secundario">·</span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Celular -->
+        <ul th:unless="${#lists.isEmpty(painel.despesasDoMes)}"
+            class="divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+          <li th:each="d : ${painel.despesasDoMes}" class="p-3">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-semibold text-texto" th:text="${d.fornecedorNome}">Fornecedor</span>
+              <span class="shrink-0 font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(d.valor)}">R$ 0,00</span>
+            </div>
+            <div class="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-texto-secundario tabular-nums">
+              <span>
+                <span th:text="${d.categoriaNome}">Categoria</span>
+                <span> · </span>
+                <span th:text="${@fmt.data(d.data)}">16/10/2026</span>
+              </span>
+              <span th:unless="${#lists.isEmpty(d.comprovantes)}">
+                <a th:each="c, iter : ${d.comprovantes}"
+                   th:href="${c.externo} ? ${c.url} : @{${c.url}}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="inline-flex min-h-11 items-center px-1 font-semibold text-destaque underline"
+                   th:text="${#lists.size(d.comprovantes) > 1 ? 'Ver ' + (iter.index + 1) : 'Ver comprovante'}">Ver comprovante</a>
+              </span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </th:block>
+
+  </main>
+
+  <footer class="mt-8 border-t border-borda bg-superficie">
+    <div class="mx-auto max-w-[1200px] px-4 py-4 text-xs text-texto-secundario">
+      Dúvidas sobre alguma despesa? Fale com o conselho pelo e-mail do condomínio.
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -73,7 +73,7 @@
           <a th:each="c : ${item.comprovantes}"
              th:href="${c.arquivoChave != null} ? @{/comprovantes/{id}(id=${c.id})} : ${c.urlExterna}"
              target="_blank" rel="noopener noreferrer"
-             class="inline-flex min-h-9 items-center rounded-campo border border-borda bg-superficie px-2.5 text-destaque hover:underline"
+             class="inline-flex min-h-11 items-center rounded-campo border border-borda bg-superficie px-3 text-destaque hover:underline"
              th:text="${c.tipo.rotulo + (c.arquivoNome != null ? ' · ' + c.arquivoNome : '')}">NF</a>
         </div>
 

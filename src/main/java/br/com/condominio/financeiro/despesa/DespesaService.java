@@ -169,6 +169,16 @@ public class DespesaService {
     return new PageImpl<>(itens, paginacao, resultado.getTotalElements());
   }
 
+  /**
+   * Lista todas as despesas correspondentes ao filtro, sem paginação, para exportação CSV
+   * (FIN-066).
+   */
+  @Transactional(readOnly = true)
+  public List<Despesa> listarTodasFiltradas(FiltroDespesas filtro) {
+    verificador.exigirAcao(Acao.VER_RELATORIOS);
+    return despesas.findAll(especificacao(filtro), ordenacao(filtro));
+  }
+
   @Transactional(readOnly = true)
   public FormularioDespesaAux.Opcoes opcoesFiltro() {
     verificador.exigirAcao(Acao.VISUALIZAR);

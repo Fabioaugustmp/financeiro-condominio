@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title th:text="${'Prestação de contas · ' + fmt.mesAno(mes)}">Prestação de contas</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 16mm 14mm 18mm 14mm;
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 8pt;
+        color: #5f5e5a;
+      }
+    }
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 9pt;
+      color: #1f1f1d;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      font-size: 14pt;
+      margin: 0 0 2pt 0;
+      color: #1f1f1d;
+    }
+    h2 {
+      font-size: 10.5pt;
+      margin: 14pt 0 6pt 0;
+      padding-bottom: 3pt;
+      border-bottom: 1px solid #e3e2de;
+      color: #1f5c4a;
+    }
+    .subtitulo {
+      font-size: 9pt;
+      color: #5f5e5a;
+      margin: 0 0 12pt 0;
+    }
+    .resumo {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 6pt 0;
+      margin: 0 -6pt 8pt -6pt;
+    }
+    .resumo td {
+      border: 1px solid #e3e2de;
+      padding: 8pt;
+      background-color: #ffffff;
+      vertical-align: top;
+      width: 25%;
+    }
+    .rotulo {
+      font-size: 7.5pt;
+      color: #5f5e5a;
+      margin: 0 0 3pt 0;
+    }
+    .numero {
+      font-size: 12pt;
+      font-weight: bold;
+      margin: 0;
+      color: #1f1f1d;
+    }
+    .nota {
+      font-size: 8pt;
+      color: #5f5e5a;
+      margin: 4pt 0 10pt 0;
+    }
+    table.dados {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10pt;
+    }
+    table.dados th {
+      font-size: 7.5pt;
+      font-weight: bold;
+      color: #5f5e5a;
+      text-align: left;
+      padding: 5pt 4pt;
+      border-bottom: 1px solid #e3e2de;
+      background-color: #f7f7f5;
+    }
+    table.dados td {
+      font-size: 8pt;
+      padding: 4pt;
+      border-bottom: 1px solid #e3e2de;
+      vertical-align: top;
+    }
+    table.dados tfoot td {
+      font-weight: bold;
+      background-color: #f7f7f5;
+      border-top: 1px solid #1f1f1d;
+    }
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .alerta {
+      color: #a32d2d;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1 th:text="${nomeCondominio + ' · Prestação de contas'}">Condomínio · Prestação de contas</h1>
+  <p class="subtitulo" th:text="${'Mês de referência: ' + fmt.mesAno(mes)}">Mês de referência: Outubro/2026</p>
+
+  <table class="resumo">
+    <tr>
+      <td>
+        <p class="rotulo">Entradas no mês</p>
+        <p class="numero" th:text="${fmt.dinheiro(totalEntradasGeral)}">R$ 0,00</p>
+      </td>
+      <td>
+        <p class="rotulo">Saídas pagas no mês</p>
+        <p class="numero" th:text="${fmt.dinheiro(previstoRealizado.totalRealizado)}">R$ 0,00</p>
+      </td>
+      <td>
+        <p class="rotulo">Previsto no mês</p>
+        <p class="numero" th:text="${fmt.dinheiro(previstoRealizado.totalPrevisto)}">R$ 0,00</p>
+      </td>
+      <td>
+        <p class="rotulo">Pago com fundo de reserva</p>
+        <p class="numero" th:text="${fmt.dinheiro(totalFundoReserva)}">R$ 0,00</p>
+      </td>
+    </tr>
+  </table>
+
+  <p class="nota" th:if="${totalAdiantamentoGarantidora.signum() > 0}"
+     th:text="${'Inclui ' + fmt.dinheiro(totalAdiantamentoGarantidora) + ' de adiantamento da garantidora (dívida a ser devolvida, não receita).'}">
+    Nota de adiantamento
+  </p>
+
+  <h2>Resumo por categoria (Previsto x realizado)</h2>
+  <p class="nota" th:if="${#lists.isEmpty(previstoRealizado.linhasPorCategoria)}">
+    Nenhuma despesa paga ou orçamento previsto neste mês.
+  </p>
+  <table class="dados" th:unless="${#lists.isEmpty(previstoRealizado.linhasPorCategoria)}">
+    <thead>
+      <tr>
+        <th>Categoria</th>
+        <th class="num">Previsto</th>
+        <th class="num">Realizado</th>
+        <th class="num">Diferença</th>
+        <th class="num">% previsto</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="l : ${previstoRealizado.linhasPorCategoria}">
+        <td th:text="${l.categoriaNome}">Categoria</td>
+        <td class="num" th:text="${fmt.dinheiro(l.previsto)}">R$ 0,00</td>
+        <td class="num" th:text="${fmt.dinheiro(l.realizado)}">R$ 0,00</td>
+        <td class="num" th:classappend="${l.acimaDoPrevisto} ? ' alerta' : ''"
+            th:text="${fmt.dinheiro(l.diferenca)}">R$ 0,00</td>
+        <td class="num" th:text="${l.percentualRealizado != null ? fmt.percentual(l.percentualRealizado) : '—'}">—</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>Total</td>
+        <td class="num" th:text="${fmt.dinheiro(previstoRealizado.totalPrevisto)}">R$ 0,00</td>
+        <td class="num" th:text="${fmt.dinheiro(previstoRealizado.totalRealizado)}">R$ 0,00</td>
+        <td class="num" th:text="${fmt.dinheiro(previstoRealizado.totalDiferenca)}">R$ 0,00</td>
+        <td class="num" th:text="${previstoRealizado.totalPercentualRealizado != null ? fmt.percentual(previstoRealizado.totalPercentualRealizado) : '—'}">—</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <h2>Despesas pagas no mês</h2>
+  <p class="nota" th:if="${#lists.isEmpty(despesas)}">
+    Nenhuma despesa paga registrada neste mês.
+  </p>
+  <table class="dados" th:unless="${#lists.isEmpty(despesas)}">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Código</th>
+        <th>Fornecedor</th>
+        <th>Categoria</th>
+        <th>Descrição</th>
+        <th>Origem</th>
+        <th class="num">Valor líquido</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="d : ${despesas}">
+        <td class="num" th:text="${d.dataPagamento != null ? fmt.data(d.dataPagamento) : fmt.competencia(d.competencia)}">16/10/2026</td>
+        <td th:text="${d.codigo}">D0001</td>
+        <td th:text="${d.fornecedor.nome}">Fornecedor</td>
+        <td th:text="${d.categoria.nome}">Categoria</td>
+        <td th:text="${d.descricao}">Descrição</td>
+        <td th:text="${d.origemRecurso.rotulo}">Saldo em conta</td>
+        <td class="num" th:text="${fmt.dinheiro(d.valorLiquido)}">R$ 0,00</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

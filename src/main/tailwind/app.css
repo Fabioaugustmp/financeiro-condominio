@@ -25,3 +25,18 @@
   --radius-campo: 6px;
   --radius-painel: 8px;
 }
+
+/* Revisão de acessibilidade e celular (FIN-068): foco visível AA e sem rolagem horizontal em 390 px. */
+body {
+  overflow-x: clip;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--color-destaque);
+  outline-offset: 2px;
+}

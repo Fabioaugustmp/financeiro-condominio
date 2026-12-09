@@ -22,6 +22,8 @@ class WebConfig implements WebMvcConfigurer {
         .excludePathPatterns(
             "/escolher-usuario",
             "/usuario-em-uso",
+            "/transparencia",
+            "/transparencia/**",
             "/css/**",
             "/js/**",
             "/img/**",

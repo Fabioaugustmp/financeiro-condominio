@@ -25,5 +25,14 @@ public interface ContratoRepository extends JpaRepository<Contrato, Long> {
       """)
   List<Contrato> findVigentesComParcelas();
 
+  @Query(
+      """
+      SELECT c FROM Contrato c
+      JOIN FETCH c.fornecedor
+      JOIN FETCH c.categoria
+      ORDER BY c.situacao ASC, c.fornecedor.nome ASC, c.objeto ASC
+      """)
+  List<Contrato> findTodosDetalhados();
+
   boolean existsByFornecedorIdAndObjetoIgnoreCase(Long fornecedorId, String objeto);
 }

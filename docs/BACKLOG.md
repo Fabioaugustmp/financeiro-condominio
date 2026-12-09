@@ -404,25 +404,25 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Por categoria e mês, com diferença e percentual; filtro de período.
   - Aceite: total realizado de nov/2025 a out/2026 por categoria confere com a soma das despesas, excluindo transferências.
 
-- [ ] **FIN-064 Fundo de reserva** · M · depende de: FIN-047, FIN-031
+- [x] **FIN-064 Fundo de reserva** · M · depende de: FIN-047, FIN-031
   - Pago com origem fundo de reserva por mês, resgates, aplicações e tarifas de resgate.
   - Aceite: de nov/2025 a out/2026, R$ 153.839,01 pagos com origem fundo de reserva nos dados migrados.
 
-- [ ] **FIN-065 Fornecedores e contratos** · M · depende de: FIN-016, FIN-036
+- [x] **FIN-065 Fornecedores e contratos** · M · depende de: FIN-016, FIN-036
   - Gasto por fornecedor em 12 meses; contratos com valor de referência, reajustes observados e registrados, parcelas restantes.
   - Aceite: Guardia mostra reajuste de R$ 66.675,00 para R$ 73.211,08 (+9,8%).
 
-- [ ] **FIN-066 Exportação CSV e PDF do mês** · M · depende de: FIN-063
+- [x] **FIN-066 Exportação CSV e PDF do mês** · M · depende de: FIN-063
   - CSV de despesas filtradas; PDF da prestação de contas mensal (resumo, categorias, despesas) gerado a partir de template Thymeleaf (OpenHTMLtoPDF).
   - Aceite: PDF abre com acentos corretos e valores formatados.
 
 ### Épico TRANSPARÊNCIA
 
-- [ ] **FIN-067 Painel público** · G · depende de: FIN-056, FIN-063, FIN-064
+- [x] **FIN-067 Painel público** · G · depende de: FIN-056, FIN-063, FIN-064
   - `/transparencia` sem login, conforme `telas/painel-publico.html`: seletor de meses assinados, resumo, para onde vai o dinheiro, previsto x realizado, contratos, despesas do mês com link para o comprovante (URL assinada no FIN-078). Fornecedor do tipo MORADOR aparece como "Reembolso a morador".
   - Aceite: teste web confirma que nenhuma resposta pública contém nome de morador, CPF, dados bancários ou o texto de achados; mês não assinado retorna 404.
 
-- [ ] **FIN-068 Revisão de acessibilidade e celular** · M · depende de: FIN-062, FIN-067
+- [x] **FIN-068 Revisão de acessibilidade e celular** · M · depende de: FIN-062, FIN-067
   - Contraste AA, navegação por teclado, rótulos de formulário, alvos de 44 px, telas em 390 px.
   - Aceite: lista de verificação preenchida no PR; sem erros críticos no Lighthouse de acessibilidade nas telas principais.
 

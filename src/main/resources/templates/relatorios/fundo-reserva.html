@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Relatórios · Fundo de reserva</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Relatórios</th:block>
+<div layout:fragment="conteudo" class="flex flex-col gap-5">
+
+  <th:block th:replace="~{relatorios/abas :: abas(${abaAtiva})}"></th:block>
+
+  <th:block th:if="${erro != null}" th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block>
+
+  <section class="rounded-painel border border-borda bg-superficie p-4">
+    <form method="get" th:action="@{/relatorios/fundo-reserva}"
+          class="flex flex-wrap items-end justify-between gap-3">
+      <div class="flex flex-wrap items-end gap-3">
+        <div>
+          <label for="inicio-fr" class="mb-1 block text-xs text-texto-secundario">Mês inicial</label>
+          <input id="inicio-fr" name="inicio" type="month" th:value="${inicioIso}" required
+                 class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-base tabular-nums text-texto">
+        </div>
+        <div>
+          <label for="fim-fr" class="mb-1 block text-xs text-texto-secundario">Mês final</label>
+          <input id="fim-fr" name="fim" type="month" th:value="${fimIso}" required
+                 class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-base tabular-nums text-texto">
+        </div>
+        <button type="submit"
+                class="min-h-11 rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
+          Consultar
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a th:href="@{/relatorios/fundo-reserva(inicio=${ultimos12InicioIso}, fim=${ultimos12FimIso})}"
+           class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm text-texto">
+          Últimos 12 meses
+        </a>
+      </div>
+    </form>
+  </section>
+
+  <th:block th:if="${relatorio != null}">
+    <section aria-label="Resumo do fundo de reserva" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-painel border border-borda bg-superficie p-4">
+        <p class="text-xs text-texto-secundario">Pago com fundo de reserva</p>
+        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
+           th:text="${@fmt.dinheiro(relatorio.totalPagoFundoReserva)}">R$ 0,00</p>
+        <p class="mt-1 text-xs tabular-nums text-texto-secundario"
+           th:text="${@fmt.competencia(relatorio.inicio.atDay(1)) + ' a ' + @fmt.competencia(relatorio.fim.atDay(1))}">
+          11/2025 a 10/2026
+        </p>
+      </div>
+
+      <div class="rounded-painel border border-borda bg-superficie p-4">
+        <p class="text-xs text-texto-secundario">Aplicações no período</p>
+        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
+           th:text="${@fmt.dinheiro(relatorio.totalAplicacoes)}">R$ 0,00</p>
+        <p class="mt-1 text-xs text-texto-secundario">Conta corrente → Fundo</p>
+      </div>
+
+      <div class="rounded-painel border border-borda bg-superficie p-4">
+        <p class="text-xs text-texto-secundario">Resgates líquidos</p>
+        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
+           th:text="${@fmt.dinheiro(relatorio.totalResgates)}">R$ 0,00</p>
+        <p class="mt-1 text-xs tabular-nums text-texto-secundario"
+           th:text="${'Bruto: ' + @fmt.dinheiro(relatorio.totalBrutoResgates)}">Bruto: R$ 0,00</p>
+      </div>
+
+      <div class="rounded-painel border border-borda bg-superficie p-4">
+        <p class="text-xs text-texto-secundario">Tarifas e IR de resgate</p>
+        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums"
+           th:classappend="${relatorio.totalTarifasResgate.signum() > 0} ? 'text-atencao' : 'text-texto'"
+           th:text="${@fmt.dinheiro(relatorio.totalTarifasResgate)}">R$ 0,00</p>
+        <p class="mt-1 text-xs text-texto-secundario">Custo dos resgates no período</p>
+      </div>
+    </section>
+
+    <!-- Mês a mês -->
+    <section class="flex flex-col gap-2">
+      <h2 class="text-base font-semibold text-texto">Movimentação mês a mês</h2>
+      <div class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th scope="col" class="h-10 px-3 text-left font-normal">Mês</th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Pago com fundo</th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Aplicações</th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Resgates</th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Tarifas de resgate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="m : ${relatorio.porMes}" class="h-10 border-b border-borda last:border-b-0">
+              <td class="px-3 font-semibold tabular-nums text-texto" th:text="${@fmt.mesAno(m.mes)}">Outubro/2026</td>
+              <td class="px-3 text-right font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(m.pagoFundoReserva)}">R$ 0,00</td>
+              <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(m.aplicacoes)}">R$ 0,00</td>
+              <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(m.resgates)}">R$ 0,00</td>
+              <td class="px-3 text-right tabular-nums text-texto-secundario" th:text="${@fmt.dinheiro(m.tarifasResgate)}">R$ 0,00</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="h-10 border-t border-borda bg-fundo font-semibold">
+              <td class="px-3 text-texto">Total</td>
+              <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(relatorio.totalPagoFundoReserva)}">R$ 0,00</td>
+              <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(relatorio.totalAplicacoes)}">R$ 0,00</td>
+              <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(relatorio.totalResgates)}">R$ 0,00</td>
+              <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(relatorio.totalTarifasResgate)}">R$ 0,00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Aplicações e resgates -->
+    <section class="flex flex-col gap-2">
+      <h2 class="text-base font-semibold text-texto">Aplicações e resgates</h2>
+      <p th:if="${#lists.isEmpty(relatorio.movimentacoes)}"
+         class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+        Nenhuma aplicação ou resgate registrado no período.
+      </p>
+      <div th:unless="${#lists.isEmpty(relatorio.movimentacoes)}"
+           class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th scope="col" class="h-10 px-3 text-left font-normal">Data</th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Código</th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Tipo</th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Motivo</th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Valor líquido</th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Tarifa</th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Valor bruto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="mov : ${relatorio.movimentacoes}" class="h-10 border-b border-borda last:border-b-0">
+              <td class="px-3 tabular-nums text-texto" th:text="${@fmt.data(mov.data)}">10/10/2026</td>
+              <td class="px-3 tabular-nums text-texto-secundario" th:text="${mov.codigo}">T0001</td>
+              <td class="px-3 font-semibold text-texto" th:text="${mov.tipo}">Resgate</td>
+              <td class="px-3 text-texto" th:text="${mov.motivo}">Motivo</td>
+              <td class="px-3 text-right tabular-nums text-texto" th:text="${@fmt.dinheiro(mov.valor)}">R$ 0,00</td>
+              <td class="px-3 text-right tabular-nums text-texto-secundario" th:text="${@fmt.dinheiro(mov.tarifa)}">R$ 0,00</td>
+              <td class="px-3 text-right font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(mov.valorBruto)}">R$ 0,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Despesas pagas com origem fundo de reserva -->
+    <section class="flex flex-col gap-2">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-base font-semibold text-texto">Despesas pagas com fundo de reserva</h2>
+        <span class="text-xs tabular-nums text-texto-secundario"
+              th:text="${#lists.size(relatorio.despesasPagas) + ' lançamento(s)'}">0 lançamentos</span>
+      </div>
+      <p th:if="${#lists.isEmpty(relatorio.despesasPagas)}"
+         class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+        Nenhuma despesa paga com origem fundo de reserva neste período.
+      </p>
+      <div th:unless="${#lists.isEmpty(relatorio.despesasPagas)}"
+           class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th scope="col" class="h-10 px-3 text-left font-normal">Data</th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Fornecedor</th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Categoria</th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Descrição</th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Valor líquido</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="d : ${relatorio.despesasPagas}" class="h-10 border-b border-borda last:border-b-0">
+              <td class="px-3 tabular-nums text-texto-secundario" th:text="${@fmt.data(d.dataPagamento)}">10/10/2026</td>
+              <td class="px-3 font-semibold text-texto">
+                <a th:href="@{/despesas/{id}(id=${d.id})}" class="text-destaque hover:underline"
+                   th:text="${d.fornecedorNome}">Fornecedor</a>
+              </td>
+              <td class="px-3 text-texto" th:text="${d.categoriaNome}">Categoria</td>
+              <td class="px-3 text-texto-secundario" th:text="${d.descricao}">Descrição</td>
+              <td class="px-3 text-right font-semibold tabular-nums text-texto"
+                  th:text="${@fmt.dinheiro(d.valorLiquido)}">R$ 0,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul th:unless="${#lists.isEmpty(relatorio.despesasPagas)}"
+          class="divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+        <li th:each="d : ${relatorio.despesasPagas}">
+          <a th:href="@{/despesas/{id}(id=${d.id})}" class="flex min-h-11 flex-col gap-1 p-3">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-semibold text-texto" th:text="${d.fornecedorNome}">Fornecedor</span>
+              <span class="shrink-0 font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(d.valorLiquido)}">R$ 0,00</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2 text-xs text-texto-secundario tabular-nums">
+              <span th:text="${d.categoriaNome}">Categoria</span>
+              <span>·</span>
+              <span th:text="${@fmt.data(d.dataPagamento)}">10/10/2026</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </th:block>
+
+</div>
+</body>
+</html>

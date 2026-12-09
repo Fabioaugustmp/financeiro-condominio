@@ -318,4 +318,58 @@ public interface DespesaRepository
       """)
   List<Despesa> findPagasParaRelatorioNoPeriodo(
       @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT d FROM Despesa d
+      JOIN FETCH d.fornecedor
+      JOIN FETCH d.categoria c
+      WHERE d.status IN (
+          br.com.condominio.financeiro.despesa.StatusDespesa.PAGA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.CONCILIADA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.MIGRADA
+      )
+        AND d.transferenciaMigrada = false
+        AND c.grupo <> br.com.condominio.financeiro.cadastro.categoria.GrupoCategoria.TRANSFERENCIA
+        AND d.origemRecurso = :origem
+        AND COALESCE(d.dataPagamento, d.competencia) BETWEEN :inicio AND :fim
+      ORDER BY COALESCE(d.dataPagamento, d.competencia) DESC, d.id DESC
+      """)
+  List<Despesa> findPagasPorOrigemNoPeriodo(
+      @Param("origem") OrigemRecurso origem,
+      @Param("inicio") LocalDate inicio,
+      @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT d FROM Despesa d
+      JOIN FETCH d.fornecedor
+      JOIN FETCH d.categoria c
+      WHERE d.status IN (
+          br.com.condominio.financeiro.despesa.StatusDespesa.PAGA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.CONCILIADA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.MIGRADA
+      )
+        AND d.transferenciaMigrada = false
+        AND c.grupo <> br.com.condominio.financeiro.cadastro.categoria.GrupoCategoria.TRANSFERENCIA
+        AND COALESCE(d.dataPagamento, d.competencia) BETWEEN :inicio AND :fim
+      ORDER BY COALESCE(d.dataPagamento, d.competencia) DESC, d.id DESC
+      """)
+  List<Despesa> findPagasDetalhadasNoPeriodo(
+      @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT d FROM Despesa d
+      JOIN FETCH d.contrato
+      WHERE d.contrato IS NOT NULL
+        AND d.status IN (
+            br.com.condominio.financeiro.despesa.StatusDespesa.PAGA,
+            br.com.condominio.financeiro.despesa.StatusDespesa.CONCILIADA,
+            br.com.condominio.financeiro.despesa.StatusDespesa.MIGRADA
+        )
+        AND d.transferenciaMigrada = false
+      ORDER BY COALESCE(d.dataPagamento, d.competencia) ASC, d.id ASC
+      """)
+  List<Despesa> findPagasDeContratosOrdenadasCronologicamente();
 }

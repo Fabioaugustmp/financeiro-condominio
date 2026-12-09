@@ -7,10 +7,12 @@ googleJavaFormat = "2.0.0"
 jacoco = "0.8.16"
 tailwindcss = "4.3.5"
 googleAuthLibrary = "1.59.0"
+openhtmltopdf = "1.1.114"
 
 [libraries]
 thymeleaf-layout-dialect = { module = "nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect", version.ref = "thymeleafLayoutDialect" }
 google-auth-library-oauth2-http = { module = "com.google.auth:google-auth-library-oauth2-http", version.ref = "googleAuthLibrary" }
+openhtmltopdf-pdfbox = { module = "io.github.openhtmltopdf:openhtmltopdf-pdfbox", version.ref = "openhtmltopdf" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "springBoot" }
