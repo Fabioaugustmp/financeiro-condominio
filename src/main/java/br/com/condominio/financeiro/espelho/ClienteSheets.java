@@ -2,6 +2,7 @@ package br.com.condominio.financeiro.espelho;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -143,6 +144,45 @@ public class ClienteSheets {
       }
     }
     return Optional.empty();
+  }
+
+  /**
+   * Lista todas as linhas (base 1) marcadas com developer metadata {@code fin_id} em uma aba
+   * específica (usado na conferência semanal e sob demanda, FIN-088).
+   */
+  public Map<Integer, String> listarFinIdsNaAba(String spreadsheetId, int sheetId) {
+    exigirPlanilhaId(spreadsheetId);
+    Map<String, Object> filtro =
+        Map.of(
+            "developerMetadataLookup",
+            Map.of("metadataKey", CHAVE_FIN_ID, "locationType", "ROW", "visibility", "DOCUMENT"));
+    Map<String, Object> corpo = Map.of("dataFilters", List.of(filtro));
+    RespostaBuscaMetadata resposta =
+        http.post()
+            .uri("/v4/spreadsheets/{id}/developerMetadata:search", spreadsheetId)
+            .header(HttpHeaders.AUTHORIZATION, bearer())
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(corpo)
+            .retrieve()
+            .body(RespostaBuscaMetadata.class);
+    Map<Integer, String> mapa = new LinkedHashMap<>();
+    if (resposta == null || resposta.matchedDeveloperMetadata() == null) {
+      return mapa;
+    }
+    for (MetadataEncontrado item : resposta.matchedDeveloperMetadata()) {
+      if (item.developerMetadata() == null || item.developerMetadata().location() == null) {
+        continue;
+      }
+      DimensaoLinha dim = item.developerMetadata().location().dimensionRange();
+      if (dim != null
+          && dim.sheetId() == sheetId
+          && "ROWS".equals(dim.dimension())
+          && dim.startIndex() != null
+          && item.developerMetadata().metadataValue() != null) {
+        mapa.put(dim.startIndex() + 1, item.developerMetadata().metadataValue());
+      }
+    }
+    return mapa;
   }
 
   /** Associa developer metadata {@code fin_id=<valor>} a uma linha (base 1) via batchUpdate. */

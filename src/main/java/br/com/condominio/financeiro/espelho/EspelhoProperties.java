@@ -1,6 +1,7 @@
 package br.com.condominio.financeiro.espelho;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -21,6 +22,7 @@ public class EspelhoProperties {
   private String oauthTokenUrl = "https://oauth2.googleapis.com/token";
   private String oauthAuthUrl = "https://accounts.google.com/o/oauth2/v2/auth";
   private String pastaComprovantes = "Comprovantes - Sistema Financeiro";
+  private LocalDate dataVirada;
 
   public static EspelhoProperties doAmbiente() {
     EspelhoProperties p = new EspelhoProperties();
@@ -137,6 +139,14 @@ public class EspelhoProperties {
 
   public void setPastaComprovantes(String pastaComprovantes) {
     this.pastaComprovantes = pastaComprovantes;
+  }
+
+  public LocalDate getDataVirada() {
+    return dataVirada;
+  }
+
+  public void setDataVirada(LocalDate dataVirada) {
+    this.dataVirada = dataVirada;
   }
 
   public static class Planilha {

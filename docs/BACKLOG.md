@@ -378,7 +378,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
   - Estorno de despesa ou entrada já espelhada cria nova linha com valores negativos e item "ESTORNO DE <código>: <motivo>". A linha original não é alterada nem apagada.
   - Aceite: depois do estorno, a soma das duas linhas na planilha é zero.
 
-- [ ] **FIN-088 Conferência planilha x sistema** · M · depende de: FIN-087, FIN-055
+- [x] **FIN-088 Conferência planilha x sistema** · M · depende de: FIN-087, FIN-055
   - Rotina semanal e sob demanda: para cada linha com `fin_id`, compara com o registro do sistema; lista eventos em ERRO, DIVERGENTE ou BLOQUEADO; depois da data de virada, lista linhas sem `fin_id` (digitadas à mão). Nova pré-condição do fechamento: **espelho do mês sem pendências**.
   - Aceite: alterar um valor à mão na cópia da planilha gera divergência na conferência e impede o fechamento do mês até ser resolvida.
 
