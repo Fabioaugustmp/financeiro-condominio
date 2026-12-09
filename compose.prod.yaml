@@ -1,0 +1,95 @@
+name: financeiro-prod
+
+# Compose de referência para implantação em produção (FIN-070).
+# Copie .env.example para .env, preencha os segredos reais fora do Git e suba com:
+#   docker compose -f compose.prod.yaml up -d --build
+#
+# Para usar um PostgreSQL gerenciado externo (recomendado), basta preencher SPRING_DATASOURCE_*.
+# Para subir com PostgreSQL em contêiner no mesmo host, adicione: --profile com-banco-local
+
+services:
+  app:
+    build:
+      context: .
+      target: prod
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      CONDOMINIO_NOME: ${CONDOMINIO_NOME:-Condomínio}
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:?Defina SPRING_DATASOURCE_URL}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:?Defina SPRING_DATASOURCE_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:?Defina SPRING_DATASOURCE_PASSWORD}
+      DB_POOL_MAX: ${DB_POOL_MAX:-5}
+
+      # Armazenamento S3-compatível (Cloudflare R2, Backblaze B2, AWS S3, MinIO)
+      ARMAZENAMENTO_TIPO: ${ARMAZENAMENTO_TIPO:-s3}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      S3_PATH_STYLE: ${S3_PATH_STYLE:-true}
+      S3_PREFIXO: ${S3_PREFIXO:-}
+
+      # Segurança e acesso (FIN-074 a FIN-079)
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
+      APP_ADMIN_SENHA: ${APP_ADMIN_SENHA:-}
+      APP_ADMIN_NOME: ${APP_ADMIN_NOME:-Administrador}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      SEGURANCA_URL_SEGREDO: ${SEGURANCA_URL_SEGREDO:?Defina SEGURANCA_URL_SEGREDO}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-true}
+
+      # Notificações por e-mail
+      EMAIL_HABILITADO: ${EMAIL_HABILITADO:-true}
+      EMAIL_REMETENTE: ${EMAIL_REMETENTE:-financeiro@condominio.org.br}
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+      SPRING_MAIL_SMTP_AUTH: ${SPRING_MAIL_SMTP_AUTH:-true}
+      SPRING_MAIL_STARTTLS: ${SPRING_MAIL_STARTTLS:-true}
+
+      # Espelho na planilha Google FinRPP (FIN-081)
+      ESPELHO_MODO: ${ESPELHO_MODO:-DESLIGADO}
+      ESPELHO_PLANILHA_ID: ${ESPELHO_PLANILHA_ID:-}
+      ESPELHO_TOKEN_PATH: /espelho-token/google-token.json
+      ESPELHO_CLIENT_ID: ${ESPELHO_CLIENT_ID:-}
+      ESPELHO_CLIENT_SECRET: ${ESPELHO_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - espelho-token:/espelho-token
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"UP\"' <&3",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  db:
+    image: postgres:16.16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-financeiro}
+      POSTGRES_USER: ${POSTGRES_USER:-financeiro}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
+    volumes:
+      - pgdata-prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    profiles: ["com-banco-local"]
+
+volumes:
+  pgdata-prod:
+  espelho-token:

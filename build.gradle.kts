@@ -52,6 +52,13 @@ dependencies {
 	// Geração do PDF da prestação de contas mensal a partir de template Thymeleaf (FIN-066).
 	implementation(libs.openhtmltopdf.pdfbox)
 
+	// Armazenamento S3-compatível em produção (FIN-069), enxuto com UrlConnectionHttpClient.
+	implementation(libs.aws.s3) {
+		exclude(group = "software.amazon.awssdk", module = "apache-client")
+		exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
+	}
+	implementation(libs.aws.url.connection.client)
+
 	developmentOnly("org.springframework.boot:spring-boot-devtools")
 
 	// Testes

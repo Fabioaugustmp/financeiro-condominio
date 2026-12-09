@@ -468,11 +468,11 @@ Tudo o que foi adiado das fases anteriores. Nenhuma regra de negócio muda aqui:
 
 ### Épico ENTREGA
 
-- [ ] **FIN-069 Armazenamento S3-compatível** · M · depende de: FIN-078
+- [x] **FIN-069 Armazenamento S3-compatível** · M · depende de: FIN-078
   - Implementação de `ArmazenamentoArquivos` para S3-compatível, perfil `prod`.
   - Aceite: teste de integração com contêiner compatível com S3 (ex.: MinIO via Testcontainers).
 
-- [ ] **FIN-070 Imagem e configuração de produção** · M · depende de: FIN-069
+- [x] **FIN-070 Imagem e configuração de produção** · M · depende de: FIN-069
   - Imagem do alvo `prod` do `Dockerfile` (FIN-002), `compose.prod.yaml` de referência, `application-prod.yml` só com variáveis de ambiente, logs em JSON sem dados pessoais, actuator `health` exposto e o resto fechado.
   - Aceite: imagem sobe com variáveis de exemplo e PostgreSQL externo.
 
@@ -480,7 +480,7 @@ Tudo o que foi adiado das fases anteriores. Nenhuma regra de negócio muda aqui:
   - Publicação em um provedor com PostgreSQL gerenciado, HTTPS e domínio; backup diário do banco testado com restauração.
   - Aceite: restauração de backup em ambiente separado documentada e executada uma vez.
 
-- [ ] **FIN-072 Manual de operação** · P · depende de: FIN-071
+- [x] **FIN-072 Manual de operação** · P · depende de: FIN-071
   - `docs/OPERACAO.md`: cadastrar usuário, importar extrato, conciliar, fechar o mês, responder alertas, restaurar backup, trocar alçada.
   - Aceite: o responsável financeiro consegue fechar um mês de teste seguindo só o manual.
 

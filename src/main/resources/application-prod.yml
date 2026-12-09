@@ -1,0 +1,70 @@
+# Configuração exclusiva de produção (FIN-069, FIN-070, FIN-079).
+# Todos os parâmetros sensíveis e de infraestrutura vêm exclusivamente de variáveis de ambiente.
+
+condominio:
+  nome: ${CONDOMINIO_NOME:Condomínio}
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:5}
+  mail:
+    host: ${SPRING_MAIL_HOST:}
+    port: ${SPRING_MAIL_PORT:587}
+    username: ${SPRING_MAIL_USERNAME:}
+    password: ${SPRING_MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SPRING_MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${SPRING_MAIL_STARTTLS:true}
+
+armazenamento:
+  tipo: ${ARMAZENAMENTO_TIPO:s3}
+  pasta: ${ARMAZENAMENTO_PASTA:/tmp/armazenamento-local}
+  s3:
+    endpoint: ${S3_ENDPOINT:}
+    regiao: ${S3_REGION:us-east-1}
+    bucket: ${S3_BUCKET:}
+    access-key: ${S3_ACCESS_KEY:}
+    secret-key: ${S3_SECRET_KEY:}
+    path-style: ${S3_PATH_STYLE:true}
+    prefixo: ${S3_PREFIXO:}
+
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        secure: ${SESSION_COOKIE_SECURE:true}
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    mail:
+      enabled: false
+
+# Logs estruturados em JSON (ECS) no stdout, sem SQL/parâmetros ou dados pessoais.
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    root: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.orm.jdbc.bind: WARN
+    org.springframework.security: WARN
