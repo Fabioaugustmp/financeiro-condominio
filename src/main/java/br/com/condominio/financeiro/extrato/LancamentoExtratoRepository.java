@@ -55,6 +55,16 @@ public interface LancamentoExtratoRepository extends JpaRepository<LancamentoExt
 
   @Query(
       """
+      SELECT COUNT(l) FROM LancamentoExtrato l
+      WHERE l.statusConciliacao = br.com.condominio.financeiro.extrato.StatusConciliacao.SEM_CORRESPONDENTE
+        AND l.valor < 0
+      """)
+  long countSaidasSemCorrespondente();
+
+  long countByStatusConciliacao(StatusConciliacao statusConciliacao);
+
+  @Query(
+      """
       SELECT l FROM LancamentoExtrato l
       JOIN FETCH l.conta
       LEFT JOIN FETCH l.conciliadoPor

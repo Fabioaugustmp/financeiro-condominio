@@ -68,6 +68,14 @@ public interface AlertaRepository extends JpaRepository<Alerta, Long> {
       """
       SELECT COUNT(a) FROM Alerta a
       WHERE a.respondidoEm IS NULL
+        AND a.despesa.status <> br.com.condominio.financeiro.despesa.StatusDespesa.CANCELADA
+      """)
+  long countPendentes();
+
+  @Query(
+      """
+      SELECT COUNT(a) FROM Alerta a
+      WHERE a.respondidoEm IS NULL
         AND a.despesa.competencia = :competencia
         AND a.despesa.status <> br.com.condominio.financeiro.despesa.StatusDespesa.CANCELADA
       """)

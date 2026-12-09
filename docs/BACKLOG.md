@@ -394,7 +394,7 @@ Regras de referência (B01–B11, A01–A10) estão em `docs/ESPECIFICACAO.md`, 
 
 ### Épico PAINEL DA GESTÃO
 
-- [ ] **FIN-062 Tela Início** · M · depende de: FIN-041, FIN-043, FIN-052
+- [x] **FIN-062 Tela Início** · M · depende de: FIN-041, FIN-043, FIN-052
   - Conforme `telas/inicio.html`: pago no mês (com comparação ao mês anterior), pago com fundo de reserva, pendências por perfil, gasto por categoria, parcelas vencendo em 30 dias.
   - Aceite: com os dados migrados e mês 10/2026: pago no mês R$ 193.074,81; fundo de reserva R$ 8.569,55.
 

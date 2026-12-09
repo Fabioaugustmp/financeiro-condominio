@@ -31,6 +31,8 @@ public interface FechamentoRepository extends JpaRepository<Fechamento, Long> {
       """)
   List<Fechamento> findTodosDetalhados();
 
+  long countByAssinadoEmIsNull();
+
   @Query(
       """
       SELECT f FROM Fechamento f

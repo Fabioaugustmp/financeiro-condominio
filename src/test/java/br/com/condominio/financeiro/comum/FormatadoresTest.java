@@ -53,4 +53,13 @@ class FormatadoresTest {
     OffsetDateTime momento = OffsetDateTime.of(2026, 10, 16, 17, 32, 0, 0, ZoneOffset.UTC);
     assertThat(fmt.dataHora(momento)).isEqualTo("16/10/2026 14:32");
   }
+
+  @Test
+  void mesAnoEPercentualEmPtBr() {
+    assertThat(fmt.mesAno(java.time.YearMonth.of(2026, 10))).isEqualTo("Outubro/2026");
+    assertThat(fmt.mesAno(null)).isEmpty();
+    assertThat(fmt.percentual(new BigDecimal("4.44"))).isEqualTo("4,4%");
+    assertThat(fmt.percentual(new BigDecimal("100"))).isEqualTo("100,0%");
+    assertThat(fmt.percentual(null)).isEmpty();
+  }
 }

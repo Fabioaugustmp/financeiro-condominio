@@ -63,6 +63,22 @@ public class Formatadores {
         .transform(nome -> Character.toUpperCase(nome.charAt(0)) + nome.substring(1));
   }
 
+  /** Nome do mês em português com ano: {@code 2026-10} vira {@code Outubro/2026}. */
+  public String mesAno(java.time.YearMonth mes) {
+    return mes == null ? "" : nomeMes(mes.getMonthValue()) + "/" + mes.getYear();
+  }
+
+  /** Percentual com uma casa decimal em pt-BR: {@code 4.4} vira {@code 4,4%}. */
+  public String percentual(BigDecimal valor) {
+    if (valor == null) {
+      return "";
+    }
+    BigDecimal v = valor.setScale(1, RoundingMode.HALF_EVEN);
+    DecimalFormatSymbols simbolos = DecimalFormatSymbols.getInstance(PT_BR);
+    DecimalFormat formato = new DecimalFormat("#,##0.0", simbolos);
+    return formato.format(v) + "%";
+  }
+
   /** Número com duas casas e vírgula decimal, sem R$: 1234.5 vira "1.234,50". */
   public String numeroDecimal(BigDecimal valor) {
     return valor == null ? "" : numero(valor.setScale(2, RoundingMode.HALF_EVEN));

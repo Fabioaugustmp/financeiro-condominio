@@ -1,32 +1,47 @@
 package br.com.condominio.financeiro.painel;
 
-import br.com.condominio.financeiro.espelho.EspelhoPainelService;
-import br.com.condominio.financeiro.usuario.Acao;
-import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import java.time.Clock;
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
-/** Página inicial. O painel completo com pendências por perfil entra na fase 6 (FIN-062). */
+/** Página inicial da gestão com indicadores, pendências por perfil e vencimentos (FIN-062). */
 @Controller
 class InicioController {
 
-  private final EspelhoPainelService espelhoService;
-  private final VerificadorPerfil verificador;
+  private final InicioService inicioService;
+  private final Clock clock;
 
-  InicioController(EspelhoPainelService espelhoService, VerificadorPerfil verificador) {
-    this.espelhoService = espelhoService;
-    this.verificador = verificador;
+  InicioController(InicioService inicioService, Clock clock) {
+    this.inicioService = inicioService;
+    this.clock = clock;
   }
 
   @GetMapping("/")
-  String inicio(Model modelo) {
-    if (verificador.pode(Acao.EDITAR_CADASTROS)) {
-      modelo.addAttribute("errosEspelho", espelhoService.contarEventosComErro());
-    } else {
-      modelo.addAttribute("errosEspelho", 0L);
-    }
+  String inicio(@RequestParam(required = false) String mes, Model modelo) {
+    YearMonth mesReferencia = resolverMes(mes);
+    PainelInicio painel = inicioService.montar(mesReferencia);
+
+    modelo.addAttribute("painel", painel);
+    modelo.addAttribute("mesIso", mesReferencia.toString());
+    modelo.addAttribute("mesAnteriorIso", mesReferencia.minusMonths(1).toString());
+    modelo.addAttribute("mesProximoIso", mesReferencia.plusMonths(1).toString());
+    modelo.addAttribute("errosEspelho", painel.errosEspelho());
     modelo.addAttribute("menuAtivo", "inicio");
     return "inicio";
+  }
+
+  private YearMonth resolverMes(String mes) {
+    if (mes == null || mes.isBlank()) {
+      return YearMonth.now(clock);
+    }
+    try {
+      return YearMonth.parse(mes.trim());
+    } catch (DateTimeParseException e) {
+      return YearMonth.now(clock);
+    }
   }
 }

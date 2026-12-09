@@ -223,4 +223,83 @@ public interface DespesaRepository
       """)
   BigDecimal somarValorTotalAtivoPorCategoriaECompetencia(
       @Param("categoriaId") Long categoriaId, @Param("competencia") LocalDate competencia);
+
+  long countByStatus(StatusDespesa status);
+
+  @Query(
+      """
+      SELECT COALESCE(SUM(d.valorLiquido), 0) FROM Despesa d
+      WHERE d.status IN (
+          br.com.condominio.financeiro.despesa.StatusDespesa.PAGA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.CONCILIADA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.MIGRADA
+      )
+        AND d.transferenciaMigrada = false
+        AND d.dataPagamento BETWEEN :inicio AND :fim
+      """)
+  BigDecimal somarValorLiquidoPagoNoPeriodo(
+      @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT COALESCE(SUM(d.valorLiquido), 0) FROM Despesa d
+      WHERE d.status IN (
+          br.com.condominio.financeiro.despesa.StatusDespesa.PAGA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.CONCILIADA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.MIGRADA
+      )
+        AND d.transferenciaMigrada = false
+        AND d.origemRecurso = :origem
+        AND d.dataPagamento BETWEEN :inicio AND :fim
+      """)
+  BigDecimal somarValorLiquidoPagoPorOrigemNoPeriodo(
+      @Param("origem") OrigemRecurso origem,
+      @Param("inicio") LocalDate inicio,
+      @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT d.categoria.id AS categoriaId,
+             d.categoria.nome AS categoriaNome,
+             COALESCE(SUM(d.valorLiquido), 0) AS total
+      FROM Despesa d
+      WHERE d.status IN (
+          br.com.condominio.financeiro.despesa.StatusDespesa.PAGA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.CONCILIADA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.MIGRADA
+      )
+        AND d.transferenciaMigrada = false
+        AND d.dataPagamento BETWEEN :inicio AND :fim
+      GROUP BY d.categoria.id, d.categoria.nome
+      ORDER BY SUM(d.valorLiquido) DESC, d.categoria.nome ASC
+      """)
+  List<TotalPorCategoria> somarPagoPorCategoriaNoPeriodo(
+      @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT d FROM Despesa d
+      JOIN FETCH d.fornecedor
+      LEFT JOIN FETCH d.contrato
+      WHERE d.status IN (
+          br.com.condominio.financeiro.despesa.StatusDespesa.LANCADA,
+          br.com.condominio.financeiro.despesa.StatusDespesa.APROVADA
+      )
+        AND d.vencimento BETWEEN :inicio AND :fim
+      ORDER BY d.vencimento ASC, d.id ASC
+      """)
+  List<Despesa> findAbertasVencendoEntre(
+      @Param("inicio") LocalDate inicio, @Param("fim") LocalDate fim);
+
+  @Query(
+      """
+      SELECT d FROM Despesa d
+      JOIN FETCH d.contrato
+      WHERE d.contrato.id IN :contratoIds
+        AND d.status IN :statuses
+      ORDER BY d.parcela DESC, d.dataPagamento DESC, d.id DESC
+      """)
+  List<Despesa> findPorContratosComStatus(
+      @Param("contratoIds") Collection<Long> contratoIds,
+      @Param("statuses") Collection<StatusDespesa> statuses);
 }
