@@ -1,6 +1,7 @@
 package br.com.condominio.financeiro.usuario;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -12,11 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Testa o seletor provisório restrito ao perfil {@code local} (FIN-009, FIN-075). */
 @AutoConfigureMockMvc
+@ActiveProfiles({"test", "local"})
 @Transactional
 class UsuarioEmUsoWebTest extends IntegracaoTest {
 
@@ -24,10 +28,8 @@ class UsuarioEmUsoWebTest extends IntegracaoTest {
   @Autowired UsuarioRepository usuarios;
 
   @Test
-  void telaInternaSemUsuarioEscolhidoRedirecionaParaEscolha() throws Exception {
-    mvc.perform(get("/"))
-        .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/escolher-usuario"));
+  void telaInternaSemUsuarioAutenticadoRedirecionaParaLogin() throws Exception {
+    mvc.perform(get("/")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/login"));
   }
 
   @Test
@@ -41,14 +43,20 @@ class UsuarioEmUsoWebTest extends IntegracaoTest {
     MockHttpSession sessao = new MockHttpSession();
 
     mvc.perform(
-            post("/usuario-em-uso").session(sessao).param("usuarioId", lancador.getId().toString()))
+            post("/usuario-em-uso")
+                .with(csrf())
+                .session(sessao)
+                .param("usuarioId", lancador.getId().toString()))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/"));
     assertThat(selecionado(mvc.perform(get("/").session(sessao)).andReturn()))
         .isEqualTo(lancador.getId());
 
     mvc.perform(
-        post("/usuario-em-uso").session(sessao).param("usuarioId", financeiro.getId().toString()));
+        post("/usuario-em-uso")
+            .with(csrf())
+            .session(sessao)
+            .param("usuarioId", financeiro.getId().toString()));
     assertThat(selecionado(mvc.perform(get("/").session(sessao)).andReturn()))
         .isEqualTo(financeiro.getId());
   }
@@ -61,12 +69,15 @@ class UsuarioEmUsoWebTest extends IntegracaoTest {
     MockHttpSession sessao = new MockHttpSession();
 
     mvc.perform(
-            post("/usuario-em-uso").session(sessao).param("usuarioId", inativo.getId().toString()))
+            post("/usuario-em-uso")
+                .with(csrf())
+                .session(sessao)
+                .param("usuarioId", inativo.getId().toString()))
         .andExpect(status().is3xxRedirection())
         .andExpect(redirectedUrl("/escolher-usuario"));
     mvc.perform(get("/").session(sessao))
         .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/escolher-usuario"));
+        .andExpect(redirectedUrl("/login"));
   }
 
   /** Id do usuário marcado como selecionado no seletor do cabeçalho. */

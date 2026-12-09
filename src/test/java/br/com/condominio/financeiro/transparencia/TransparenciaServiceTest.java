@@ -7,12 +7,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import br.com.condominio.financeiro.armazenamento.ArmazenamentoArquivos;
+import br.com.condominio.financeiro.armazenamento.AssinadorUrlArquivo;
 import br.com.condominio.financeiro.cadastro.categoria.Categoria;
 import br.com.condominio.financeiro.cadastro.conta.Conta;
 import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
 import br.com.condominio.financeiro.cadastro.conta.TipoConta;
 import br.com.condominio.financeiro.cadastro.fornecedor.Fornecedor;
 import br.com.condominio.financeiro.cadastro.fornecedor.TipoFornecedor;
+import br.com.condominio.financeiro.comum.AcessoNegadoException;
 import br.com.condominio.financeiro.comum.Formatadores;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.despesa.Comprovante;
@@ -35,9 +37,13 @@ import br.com.condominio.financeiro.relatorio.ResumoContratoRelatorio;
 import br.com.condominio.financeiro.usuario.Perfil;
 import br.com.condominio.financeiro.usuario.Usuario;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
@@ -47,9 +53,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** Testes unitários do {@link TransparenciaService} (FIN-067). */
+/** Testes unitários do {@link TransparenciaService} (FIN-067, FIN-078). */
 @ExtendWith(MockitoExtension.class)
 class TransparenciaServiceTest {
+
+  private static final Clock CLOCK =
+      Clock.fixed(Instant.parse("2026-11-16T12:00:00Z"), ZoneId.of("America/Sao_Paulo"));
 
   @Mock FechamentoRepository fechamentos;
   @Mock DespesaRepository despesas;
@@ -61,10 +70,12 @@ class TransparenciaServiceTest {
   @Mock FornecedoresContratosService contratosService;
   @Mock ArmazenamentoArquivos armazenamento;
 
+  private AssinadorUrlArquivo assinador;
   private TransparenciaService service;
 
   @BeforeEach
   void setUp() {
+    assinador = new AssinadorUrlArquivo("segredo-teste-unit".getBytes(StandardCharsets.UTF_8));
     service =
         new TransparenciaService(
             fechamentos,
@@ -76,7 +87,9 @@ class TransparenciaServiceTest {
             fundoReservaService,
             contratosService,
             armazenamento,
-            new Formatadores());
+            assinador,
+            new Formatadores(),
+            CLOCK);
   }
 
   @Test
@@ -220,7 +233,21 @@ class TransparenciaServiceTest {
   }
 
   @Test
-  void comprovantePublicoSoAbreParaMesAssinado() {
+  void comprovanteAssinadoValidaAssinaturaExpiracaoEMesAssinado() {
+    String chave = "a".repeat(64) + ".pdf";
+    long expValido = CLOCK.instant().plusSeconds(600).getEpochSecond();
+    String sigValida = assinador.assinar(chave, expValido);
+
+    // Adulterada -> AcessoNegadoException (403)
+    assertThatThrownBy(() -> service.abrirComprovanteAssinado(chave, expValido, "invalida"))
+        .isInstanceOf(AcessoNegadoException.class);
+
+    // Expirada -> AcessoNegadoException (403)
+    long expPassado = CLOCK.instant().minusSeconds(60).getEpochSecond();
+    String sigExpirada = assinador.assinar(chave, expPassado);
+    assertThatThrownBy(() -> service.abrirComprovanteAssinado(chave, expPassado, sigExpirada))
+        .isInstanceOf(AcessoNegadoException.class);
+
     Despesa d = mock(Despesa.class);
     when(d.isTransferenciaMigrada()).thenReturn(false);
     when(d.getStatus()).thenReturn(StatusDespesa.CONCILIADA);
@@ -228,20 +255,20 @@ class TransparenciaServiceTest {
 
     Comprovante c = mock(Comprovante.class);
     when(c.getDespesa()).thenReturn(d);
-    when(c.getArquivoChave()).thenReturn("chave-1");
-    when(comprovantes.findDetalhadoComDespesaById(10L)).thenReturn(Optional.of(c));
+    when(comprovantes.findDetalhadosComDespesaPorArquivoChave(chave)).thenReturn(List.of(c));
 
     // Mês não assinado -> 404
     when(fechamentos.findByMes(LocalDate.of(2026, 10, 1))).thenReturn(Optional.empty());
-    assertThatThrownBy(() -> service.abrirComprovantePublico(10L))
+    assertThatThrownBy(() -> service.abrirComprovanteAssinado(chave, expValido, sigValida))
         .isInstanceOf(RegistroNaoEncontradoException.class);
 
-    // Mês assinado -> devolve bytes
+    // Mês assinado + URL válida -> devolve bytes
     Fechamento assinado = mock(Fechamento.class);
     when(assinado.isAssinado()).thenReturn(true);
     when(fechamentos.findByMes(LocalDate.of(2026, 10, 1))).thenReturn(Optional.of(assinado));
-    when(armazenamento.abrir("chave-1")).thenReturn("PDF".getBytes());
+    when(armazenamento.abrir(chave)).thenReturn("PDF".getBytes(StandardCharsets.UTF_8));
 
-    assertThat(service.abrirComprovantePublico(10L).conteudo()).isEqualTo("PDF".getBytes());
+    assertThat(service.abrirComprovanteAssinado(chave, expValido, sigValida).conteudo())
+        .isEqualTo("PDF".getBytes(StandardCharsets.UTF_8));
   }
 }

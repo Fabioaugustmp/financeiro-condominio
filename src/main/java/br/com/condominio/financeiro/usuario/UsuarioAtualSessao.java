@@ -1,17 +1,25 @@
 package br.com.condominio.financeiro.usuario;
 
 import jakarta.servlet.http.HttpSession;
+import java.util.List;
 import java.util.Optional;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
- * Implementação provisória de {@link UsuarioAtual} (FIN-009): o usuário escolhido no seletor fica
- * na sessão HTTP, sem senha. Fora de uma requisição web (jobs, testes sem MockMvc) não há usuário.
+ * Seletor provisório de usuário na sessão HTTP, restrito exclusivamente ao perfil {@code local}
+ * (FIN-009, FIN-075). Nunca é carregado em {@code prod}.
  */
 @Component
-class UsuarioAtualSessao implements UsuarioAtual {
+@Profile("local")
+public class UsuarioAtualSessao {
 
   static final String CHAVE_SESSAO = "usuarioEmUsoId";
 
@@ -21,18 +29,27 @@ class UsuarioAtualSessao implements UsuarioAtual {
     this.usuarios = usuarios;
   }
 
-  @Override
   public Optional<Usuario> atual() {
     return idNaSessao().flatMap(usuarios::findById).filter(Usuario::isAtivo);
   }
 
-  /** Guarda o usuário escolhido na sessão. A validação (existe e está ativo) é do serviço. */
-  void registrar(Long usuarioId) {
+  /** Guarda o usuário escolhido na sessão e sincroniza o SecurityContext no perfil local. */
+  void registrar(Usuario usuario) {
     HttpSession sessao = sessao(true);
     if (sessao == null) {
       throw new IllegalStateException("Escolher usuário exige uma requisição web.");
     }
-    sessao.setAttribute(CHAVE_SESSAO, usuarioId);
+    sessao.setAttribute(CHAVE_SESSAO, usuario.getId());
+
+    UsernamePasswordAuthenticationToken auth =
+        UsernamePasswordAuthenticationToken.authenticated(
+            usuario.getEmail(),
+            null,
+            List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getPerfil().name())));
+    SecurityContext contexto = SecurityContextHolder.createEmptyContext();
+    contexto.setAuthentication(auth);
+    SecurityContextHolder.setContext(contexto);
+    sessao.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, contexto);
   }
 
   private Optional<Long> idNaSessao() {

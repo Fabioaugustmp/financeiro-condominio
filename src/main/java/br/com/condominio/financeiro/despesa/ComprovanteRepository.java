@@ -11,6 +11,11 @@ public interface ComprovanteRepository extends JpaRepository<Comprovante, Long> 
   @Query("SELECT c FROM Comprovante c LEFT JOIN FETCH c.despesa WHERE c.id = :id")
   Optional<Comprovante> findDetalhadoComDespesaById(@Param("id") Long id);
 
+  @Query(
+      "SELECT c FROM Comprovante c JOIN FETCH c.despesa WHERE c.arquivoChave = :arquivoChave ORDER BY c.id ASC")
+  List<Comprovante> findDetalhadosComDespesaPorArquivoChave(
+      @Param("arquivoChave") String arquivoChave);
+
   List<Comprovante> findByDespesaIdOrderByIdAsc(Long despesaId);
 
   List<Comprovante> findByDespesaIdInOrderByIdAsc(List<Long> despesaIds);

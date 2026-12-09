@@ -6,6 +6,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
+import java.time.Duration;
 import java.util.HexFormat;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,14 +24,23 @@ public class LocalArmazenamento implements ArmazenamentoArquivos {
   private static final Pattern CHAVE_VALIDA = Pattern.compile("[0-9a-f]{64}\\.(pdf|jpg|png|heic)");
 
   private final Path pasta;
+  private final AssinadorUrlArquivo assinador;
+  private final Clock clock;
 
   @Autowired
-  public LocalArmazenamento(@Value("${armazenamento.pasta}") String pasta) {
-    this(Path.of(pasta));
+  public LocalArmazenamento(
+      @Value("${armazenamento.pasta}") String pasta, AssinadorUrlArquivo assinador, Clock clock) {
+    this(Path.of(pasta), assinador, clock);
   }
 
   public LocalArmazenamento(Path pasta) {
+    this(pasta, new AssinadorUrlArquivo(""), Clock.systemUTC());
+  }
+
+  public LocalArmazenamento(Path pasta, AssinadorUrlArquivo assinador, Clock clock) {
     this.pasta = pasta;
+    this.assinador = assinador;
+    this.clock = clock;
   }
 
   @Override
@@ -56,13 +67,28 @@ public class LocalArmazenamento implements ArmazenamentoArquivos {
 
   @Override
   public byte[] abrir(String chave) {
-    if (chave == null || !CHAVE_VALIDA.matcher(chave).matches()) {
-      throw new IllegalArgumentException("Chave de arquivo inválida.");
-    }
+    validarChave(chave);
     try {
       return Files.readAllBytes(pasta.resolve(chave));
     } catch (IOException e) {
       throw new UncheckedIOException("Não foi possível ler o arquivo.", e);
+    }
+  }
+
+  @Override
+  public String urlAssinada(String chave, Duration validade) {
+    validarChave(chave);
+    if (validade == null || validade.isNegative() || validade.isZero()) {
+      throw new IllegalArgumentException("A validade da URL assinada deve ser positiva.");
+    }
+    long exp = clock.instant().plus(validade).getEpochSecond();
+    String sig = assinador.assinar(chave, exp);
+    return "/transparencia/comprovantes/arquivo?chave=" + chave + "&exp=" + exp + "&sig=" + sig;
+  }
+
+  private static void validarChave(String chave) {
+    if (chave == null || !CHAVE_VALIDA.matcher(chave).matches()) {
+      throw new IllegalArgumentException("Chave de arquivo inválida.");
     }
   }
 

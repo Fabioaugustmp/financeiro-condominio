@@ -11,15 +11,17 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-/** Telas de relatórios e exportação PDF da gestão (FINANCEIRO, SÍNDICO e REVISOR). */
+/** Telas de relatórios e exportação PDF da gestão (FINANCEIRO, SÍNDICO, REVISOR e ADMIN). */
 @Controller
 @RequestMapping("/relatorios")
+@PreAuthorize("hasAnyRole('FINANCEIRO', 'SINDICO', 'REVISOR', 'ADMIN')")
 class RelatorioController {
 
   private final PrevistoRealizadoService previstoRealizadoService;

@@ -1,5 +1,6 @@
 package br.com.condominio.financeiro.usuario;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -7,8 +8,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Tela e ação do seletor de usuário (provisório, até o login da fase 7). */
+/** Seletor de usuário exclusivo do perfil {@code local} (FIN-075: não existe em {@code prod}). */
 @Controller
+@Profile("local")
 class UsuarioEmUsoController {
 
   private final UsuarioEmUsoService servico;

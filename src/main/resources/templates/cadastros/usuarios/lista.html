@@ -22,6 +22,7 @@
           <th scope="col" class="h-10 px-3 text-left font-normal">Nome</th>
           <th scope="col" class="h-10 px-3 text-left font-normal">E-mail</th>
           <th scope="col" class="h-10 px-3 text-left font-normal">Perfil</th>
+          <th scope="col" class="h-10 px-3 text-left font-normal">Acesso</th>
           <th scope="col" class="h-10 px-3 text-left font-normal">Situação</th>
           <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
         </tr>
@@ -31,6 +32,7 @@
           <td class="px-3" th:text="${u.nome}">Nome</td>
           <td class="px-3" th:text="${u.email}">email</td>
           <td class="px-3" th:text="${u.perfil.rotulo}">Perfil</td>
+          <td class="px-3 text-xs text-texto-secundario" th:text="${u.temSenha()} ? 'Senha configurada' : 'Sem senha (Google)'">Senha</td>
           <td class="px-3" th:text="${u.ativo} ? 'Ativo' : 'Inativo'">Ativo</td>
           <td class="px-3 text-right">
             <a th:href="@{/cadastros/usuarios/{id}/editar(id=${u.id})}"

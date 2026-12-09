@@ -28,7 +28,12 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
 	implementation(libs.thymeleaf.layout.dialect)
+	implementation("org.thymeleaf.extras:thymeleaf-extras-springsecurity6")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
+
+	// Segurança e acesso (FIN-074 a FIN-079): login por e-mail/senha (BCrypt) e Google OAuth2 opcional.
+	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-oauth2-client")
 
 	// Dados
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
@@ -51,6 +56,7 @@ dependencies {
 
 	// Testes
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-thymeleaf-test")

@@ -5,7 +5,8 @@ public enum Perfil {
   LANCADOR("Lançador"),
   FINANCEIRO("Financeiro"),
   SINDICO("Síndico"),
-  REVISOR("Revisor");
+  REVISOR("Revisor"),
+  ADMIN("Administrador");
 
   private final String rotulo;
 

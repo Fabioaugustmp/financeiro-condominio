@@ -230,6 +230,24 @@ public class InicioService {
                 "Ver alertas",
                 alertasPendentes > 0));
       }
+      case ADMIN -> {
+        long erros = espelhoService.contarEventosComErro();
+        yield List.of(
+            new PendenciaInicio(
+                "Espelho com erro ou divergência",
+                erros,
+                erros == 0 ? "Espelho em dia" : null,
+                "/espelho",
+                "Ver espelho",
+                erros > 0),
+            new PendenciaInicio(
+                "Alertas sem resposta",
+                alertasPendentes,
+                alertasPendentes == 0 ? "Nenhum alerta pendente" : null,
+                "/alertas",
+                "Ver alertas",
+                alertasPendentes > 0));
+      }
     };
   }
 

@@ -32,11 +32,24 @@
         <option value="">Escolha</option>
         <option th:each="p : ${perfis}" th:value="${p}" th:selected="${perfil == p}" th:text="${p.rotulo}">Perfil</option>
       </select>
+      <p th:if="${erroCampo == 'perfil'}" class="mt-1 text-sm text-alerta" th:text="${erro}">Erro</p>
+    </div>
+
+    <div>
+      <label for="senha" class="mb-1 block text-xs text-texto-secundario"
+             th:text="${id == null} ? 'Senha de acesso (mínimo 8 caracteres)' : 'Nova senha (deixe em branco para manter a atual)'">
+        Senha de acesso
+      </label>
+      <input id="senha" name="senha" type="password" autocomplete="new-password" minlength="8"
+             th:classappend="${erroCampo == 'senha'} ? 'border-alerta'"
+             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      <p class="mt-1 text-xs text-texto-secundario">Obrigatória para login por e-mail e senha; opcional se o usuário entrar apenas com Google.</p>
+      <p th:if="${erroCampo == 'senha'}" class="mt-1 text-sm text-alerta" th:text="${erro}">Erro</p>
     </div>
 
     <label class="flex min-h-11 items-center gap-3 text-sm text-texto">
       <input type="checkbox" name="ativo" value="true" th:checked="${ativo}" class="size-5 accent-destaque">
-      Ativo (pode ser escolhido para agir no sistema)
+      Ativo (pode entrar e agir no sistema)
     </label>
     <p th:if="${erroCampo == 'ativo'}" class="text-sm text-alerta" th:text="${erro}">Erro</p>
 

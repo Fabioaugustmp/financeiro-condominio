@@ -59,6 +59,8 @@ class PermissoesPorPerfilTest extends IntegracaoTest {
         Perfil.REVISOR,
         EnumSet.of(
             Acao.VISUALIZAR, Acao.COMENTAR_DESPESA, Acao.ASSINAR_FECHAMENTO, Acao.VER_RELATORIOS));
+    PERMITIDO.put(
+        Perfil.ADMIN, EnumSet.of(Acao.VISUALIZAR, Acao.EDITAR_CADASTROS, Acao.VER_RELATORIOS));
   }
 
   @Autowired UsuarioAtualFixo usuarioAtual;

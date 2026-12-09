@@ -4,19 +4,33 @@ import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import java.util.List;
 import java.util.Locale;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Cadastro de usuários. Só o FINANCEIRO. Não deixa o sistema sem um FINANCEIRO ativo. */
+/**
+ * Cadastro de usuários (FINANCEIRO e ADMIN). Protege contra remoção/desativação do último
+ * FINANCEIRO ativo e do último ADMIN ativo, e gerencia senhas com hash BCrypt (FIN-019, FIN-074).
+ */
 @Service
 public class CadastroUsuarioService {
 
-  private final UsuarioRepository usuarios;
-  private final VerificadorPerfil verificador;
+  public static final int TAMANHO_MINIMO_SENHA = 8;
 
-  public CadastroUsuarioService(UsuarioRepository usuarios, VerificadorPerfil verificador) {
+  private final UsuarioRepository usuarios;
+  private final UsuarioAtual usuarioAtual;
+  private final VerificadorPerfil verificador;
+  private final PasswordEncoder passwordEncoder;
+
+  public CadastroUsuarioService(
+      UsuarioRepository usuarios,
+      UsuarioAtual usuarioAtual,
+      VerificadorPerfil verificador,
+      PasswordEncoder passwordEncoder) {
     this.usuarios = usuarios;
+    this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
+    this.passwordEncoder = passwordEncoder;
   }
 
   @Transactional(readOnly = true)
@@ -36,29 +50,92 @@ public class CadastroUsuarioService {
   @Transactional
   public Usuario criar(DadosUsuario dados) {
     verificador.exigirAcao(Acao.EDITAR_CADASTROS);
+    if (dados.perfil() == null) {
+      throw new CampoInvalidoException("perfil", "Escolha um perfil.");
+    }
     String email = normalizarEmail(dados.email());
     validarEmailUnico(email, null);
-    return usuarios.save(Usuario.novo(email, dados.nome().trim(), dados.perfil()));
+    Usuario novo = Usuario.novo(email, dados.nome().trim(), dados.perfil());
+    if (!dados.ativo()) {
+      novo.desativar();
+    }
+    aplicarSenhaOpcional(novo, dados.senha());
+    return usuarios.save(novo);
   }
 
   @Transactional
   public Usuario alterar(Long id, DadosUsuario dados) {
     verificador.exigirAcao(Acao.EDITAR_CADASTROS);
+    if (dados.perfil() == null) {
+      throw new CampoInvalidoException("perfil", "Escolha um perfil.");
+    }
     Usuario usuario = buscar(id);
     String email = normalizarEmail(dados.email());
     validarEmailUnico(email, id);
     boolean ativo = dados.ativo();
-    boolean eraFinanceiroAtivo = usuario.isAtivo() && usuario.getPerfil() == Perfil.FINANCEIRO;
-    boolean continuaFinanceiroAtivo = ativo && dados.perfil() == Perfil.FINANCEIRO;
-    if (eraFinanceiroAtivo
-        && !continuaFinanceiroAtivo
-        && usuarios.countByPerfilAndAtivoTrue(Perfil.FINANCEIRO) <= 1) {
-      throw new CampoInvalidoException(
-          "ativo",
-          "Não é possível desativar ou trocar o perfil do último usuário financeiro ativo.");
-    }
+
+    protegerUltimoAtivo(
+        usuario,
+        dados.perfil(),
+        ativo,
+        Perfil.FINANCEIRO,
+        "Não é possível desativar ou trocar o perfil do último usuário financeiro ativo.");
+    protegerUltimoAtivo(
+        usuario,
+        dados.perfil(),
+        ativo,
+        Perfil.ADMIN,
+        "Não é possível desativar ou trocar o perfil do último administrador ativo.");
+
     usuario.alterar(email, dados.nome().trim(), dados.perfil(), ativo);
+    aplicarSenhaOpcional(usuario, dados.senha());
     return usuario;
+  }
+
+  /** Permite ao usuário autenticado alterar a própria senha (exige a senha atual se já houver). */
+  @Transactional
+  public void alterarPropriaSenha(String senhaAtual, String novaSenha, String confirmacao) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    Usuario atual = usuarioAtual.obter();
+    Usuario gerenciado =
+        usuarios
+            .findById(atual.getId())
+            .orElseThrow(() -> new RegistroNaoEncontradoException("Usuário não encontrado."));
+    if (gerenciado.temSenha()
+        && (senhaAtual == null
+            || !passwordEncoder.matches(senhaAtual, gerenciado.getSenhaHash()))) {
+      throw new CampoInvalidoException("senhaAtual", "A senha atual está incorreta.");
+    }
+    validarNovaSenha(novaSenha);
+    if (confirmacao == null || !novaSenha.equals(confirmacao)) {
+      throw new CampoInvalidoException(
+          "confirmacao", "A confirmação não confere com a nova senha.");
+    }
+    gerenciado.definirSenhaHash(passwordEncoder.encode(novaSenha));
+  }
+
+  private void protegerUltimoAtivo(
+      Usuario usuario, Perfil novoPerfil, boolean novoAtivo, Perfil protegido, String mensagem) {
+    boolean eraAtivo = usuario.isAtivo() && usuario.getPerfil() == protegido;
+    boolean continuaAtivo = novoAtivo && novoPerfil == protegido;
+    if (eraAtivo && !continuaAtivo && usuarios.countByPerfilAndAtivoTrue(protegido) <= 1) {
+      throw new CampoInvalidoException("ativo", mensagem);
+    }
+  }
+
+  private void aplicarSenhaOpcional(Usuario usuario, String senha) {
+    if (senha == null || senha.isBlank()) {
+      return;
+    }
+    validarNovaSenha(senha);
+    usuario.definirSenhaHash(passwordEncoder.encode(senha));
+  }
+
+  private static void validarNovaSenha(String senha) {
+    if (senha == null || senha.length() < TAMANHO_MINIMO_SENHA) {
+      throw new CampoInvalidoException(
+          "senha", "A senha precisa ter pelo menos " + TAMANHO_MINIMO_SENHA + " caracteres.");
+    }
   }
 
   private void validarEmailUnico(String email, Long idAtual) {

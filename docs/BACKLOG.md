@@ -436,27 +436,27 @@ Tudo o que foi adiado das fases anteriores. Nenhuma regra de negócio muda aqui:
 
 ### Épico SEGURANÇA
 
-- [ ] **FIN-074 Login com Google restrito** · M · depende de: FIN-068
+- [x] **FIN-074 Login com Google restrito** · M · depende de: FIN-068
   - Dependências spring-security, oauth2-client e spring-security-test. `OAuth2UserService` que carrega o usuário pelo e-mail e atribui `ROLE_<PERFIL>`; e-mail não cadastrado ou inativo vê a tela "Acesso não liberado". Usuário inicial FINANCEIRO criado a partir de `APP_ADMIN_EMAIL`.
   - Aceite: teste com `oauth2Login()` para usuário ativo, inativo e inexistente; README explica como criar as credenciais OAuth no Google Cloud.
 
-- [ ] **FIN-075 UsuarioAtual pelo login** · P · depende de: FIN-074
+- [x] **FIN-075 UsuarioAtual pelo login** · P · depende de: FIN-074
   - Nova implementação `UsuarioAtualSeguranca`, lendo o `SecurityContext`. O seletor de usuário passa a existir só no perfil `local` e nunca é carregado em `prod`.
   - Aceite: todos os testes existentes passam sem alteração de regra; teste confirma que `/escolher-usuario` não existe no perfil `prod`.
 
-- [ ] **FIN-076 Mapa de acesso por rota** · P · depende de: FIN-075
+- [x] **FIN-076 Mapa de acesso por rota** · P · depende de: FIN-075
   - `SecurityFilterChain` com rotas públicas (`/transparencia/**`, estáticos, login) e demais autenticadas. `@PreAuthorize` habilitado; `sec:authorize` nos menus.
   - Aceite: teste parametrizado que percorre a matriz perfil × rota da seção 4 da ESPECIFICACAO e confere 200 ou 403.
 
-- [ ] **FIN-077 CSRF em formulários e HTMX** · P · depende de: FIN-076
+- [x] **FIN-077 CSRF em formulários e HTMX** · P · depende de: FIN-076
   - CSRF ligado; HTMX envia o token por meta tag e `hx-headers`.
   - Aceite: POST sem token retorna 403; todas as telas com formulário continuam funcionando.
 
-- [ ] **FIN-078 Comprovantes por URL assinada** · M · depende de: FIN-076
+- [x] **FIN-078 Comprovantes por URL assinada** · M · depende de: FIN-076
   - `ArmazenamentoArquivos.urlAssinada(validade)`; `/comprovantes/{id}` exige login; painel público usa link assinado de validade curta, só para meses assinados.
   - Aceite: testes de URL válida, expirada e adulterada; comprovante de mês não assinado não abre pelo painel.
 
-- [ ] **FIN-079 Endurecimento e revisão** · M · depende de: FIN-077, FIN-078
+- [x] **FIN-079 Endurecimento e revisão** · M · depende de: FIN-077, FIN-078
   - Cabeçalhos de segurança, cookie de sessão `Secure`, `HttpOnly`, `SameSite=Lax`; tempo de sessão; segredos só em variáveis de ambiente (`.env.example`); logs sem dados pessoais; revisão contra o OWASP Top 10 registrada em `docs/SEGURANCA.md`.
   - Aceite: checklist preenchido; nenhum segredo no repositório (busca no histórico do git).
 

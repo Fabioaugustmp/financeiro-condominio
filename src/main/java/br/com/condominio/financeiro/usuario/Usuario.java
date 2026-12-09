@@ -12,6 +12,7 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import java.util.Locale;
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.NotAudited;
 
 @Entity
 @Table(name = "usuario")
@@ -35,6 +36,11 @@ public class Usuario extends BaseEntity {
 
   @Column(nullable = false)
   private boolean ativo;
+
+  /** Hash BCrypt da senha (opcional quando o usuário usa apenas login Google). Nunca auditado. */
+  @NotAudited
+  @Column(name = "senha_hash", length = 100)
+  private String senhaHash;
 
   protected Usuario() {
     // exigido pelo JPA
@@ -89,5 +95,17 @@ public class Usuario extends BaseEntity {
 
   public boolean isAtivo() {
     return ativo;
+  }
+
+  public void definirSenhaHash(String senhaHash) {
+    this.senhaHash = senhaHash == null || senhaHash.isBlank() ? null : senhaHash;
+  }
+
+  public String getSenhaHash() {
+    return senhaHash;
+  }
+
+  public boolean temSenha() {
+    return senhaHash != null && !senhaHash.isBlank();
   }
 }

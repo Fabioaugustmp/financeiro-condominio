@@ -1,34 +1,11 @@
 package br.com.condominio.financeiro.config;
 
-import br.com.condominio.financeiro.usuario.UsuarioAtual;
-import br.com.condominio.financeiro.usuario.UsuarioEmUsoInterceptor;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+/**
+ * Configuração Web MVC. A partir da fase 7 (FIN-075/076), a proteção de rotas e o redirecionamento
+ * para {@code /login} ficam sob responsabilidade do Spring Security ({@code SegurancaConfig}).
+ */
 @Configuration
-class WebConfig implements WebMvcConfigurer {
-
-  private final UsuarioAtual usuarioAtual;
-
-  WebConfig(UsuarioAtual usuarioAtual) {
-    this.usuarioAtual = usuarioAtual;
-  }
-
-  @Override
-  public void addInterceptors(InterceptorRegistry registro) {
-    registro
-        .addInterceptor(new UsuarioEmUsoInterceptor(usuarioAtual))
-        .excludePathPatterns(
-            "/escolher-usuario",
-            "/usuario-em-uso",
-            "/transparencia",
-            "/transparencia/**",
-            "/css/**",
-            "/js/**",
-            "/img/**",
-            "/actuator/**",
-            "/error",
-            "/favicon.ico");
-  }
-}
+class WebConfig implements WebMvcConfigurer {}

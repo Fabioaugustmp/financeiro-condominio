@@ -1,10 +1,12 @@
 package br.com.condominio.financeiro.transparencia;
 
 import br.com.condominio.financeiro.armazenamento.ArmazenamentoArquivos;
+import br.com.condominio.financeiro.armazenamento.AssinadorUrlArquivo;
 import br.com.condominio.financeiro.cadastro.conta.Conta;
 import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
 import br.com.condominio.financeiro.cadastro.conta.TipoConta;
 import br.com.condominio.financeiro.cadastro.fornecedor.TipoFornecedor;
+import br.com.condominio.financeiro.comum.AcessoNegadoException;
 import br.com.condominio.financeiro.comum.Formatadores;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.despesa.Comprovante;
@@ -31,6 +33,8 @@ import br.com.condominio.financeiro.relatorio.ResumoContratoRelatorio;
 import br.com.condominio.financeiro.relatorio.ResumoMesPrevistoRealizado;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -44,14 +48,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Monta o painel público de transparência para moradores (FIN-067): somente leitura, sem login,
- * apenas meses assinados pelo revisor e sem exposição de dados pessoais (nomes de moradores,
- * unidade, CPF, agência/conta bancária ou achados de migração).
+ * Monta o painel público de transparência para moradores (FIN-067, FIN-078): somente leitura, sem
+ * login, apenas meses assinados pelo revisor, comprovantes por URL assinada de validade curta e sem
+ * exposição de dados pessoais.
  */
 @Service
 public class TransparenciaService {
 
   public static final String ROTULO_REEMBOLSO_MORADOR = "Reembolso a morador";
+  public static final Duration VALIDADE_URL_COMPROVANTE = Duration.ofMinutes(15);
+
   private static final BigDecimal CEM = new BigDecimal("100");
   private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
   private static final Set<StatusDespesa> STATUS_PAGOS =
@@ -66,7 +72,9 @@ public class TransparenciaService {
   private final FundoReservaService fundoReservaService;
   private final FornecedoresContratosService contratosService;
   private final ArmazenamentoArquivos armazenamento;
+  private final AssinadorUrlArquivo assinador;
   private final Formatadores fmt;
+  private final Clock clock;
 
   public TransparenciaService(
       FechamentoRepository fechamentos,
@@ -78,7 +86,9 @@ public class TransparenciaService {
       FundoReservaService fundoReservaService,
       FornecedoresContratosService contratosService,
       ArmazenamentoArquivos armazenamento,
-      Formatadores fmt) {
+      AssinadorUrlArquivo assinador,
+      Formatadores fmt,
+      Clock clock) {
     this.fechamentos = fechamentos;
     this.despesas = despesas;
     this.comprovantes = comprovantes;
@@ -88,7 +98,9 @@ public class TransparenciaService {
     this.fundoReservaService = fundoReservaService;
     this.contratosService = contratosService;
     this.armazenamento = armazenamento;
+    this.assinador = assinador;
     this.fmt = fmt;
+    this.clock = clock;
   }
 
   /**
@@ -123,7 +135,6 @@ public class TransparenciaService {
     LocalDate inicioMes = mes.atDay(1);
     LocalDate fimMes = mes.atEndOfMonth();
 
-    // Entradas e adiantamento da garantidora (nunca expõe pagante individual)
     BigDecimal totalEntradas = zero();
     BigDecimal totalAdiantamento = zero();
     for (Entrada e : entradas.findNoPeriodoParaRelatorio(inicioMes, fimMes)) {
@@ -134,7 +145,6 @@ public class TransparenciaService {
       }
     }
 
-    // Saídas do mês e comparação com o mês anterior
     YearMonth mesAnterior = mes.minusMonths(1);
     RelatorioPrevistoRealizado prMes = previstoRealizadoService.calcularSemPerfil(mes, mes);
     BigDecimal totalSaidas = prMes.totalRealizado();
@@ -144,7 +154,6 @@ public class TransparenciaService {
                 mesAnterior.atDay(1), mesAnterior.atEndOfMonth()));
     String comparacaoMesAnterior = descreverComparacao(totalSaidas, saidasAnterior, mesAnterior);
 
-    // Saldos por conta a partir do fechamento assinado (somente nome da conta e saldo)
     Map<Long, TipoConta> tiposPorContaId = new HashMap<>();
     for (Conta c : contas.findAll()) {
       tiposPorContaId.put(c.getId(), c.getTipo());
@@ -163,7 +172,6 @@ public class TransparenciaService {
       }
     }
 
-    // Para onde vai o dinheiro: categorias no mês e no ano até o mês
     List<GastoCategoria> categoriasMes =
         montarBarrasCategoria(
             despesas.somarPagoPorCategoriaNoPeriodo(inicioMes, fimMes), totalSaidas);
@@ -173,7 +181,6 @@ public class TransparenciaService {
         totaisAno.stream().map(t -> dinheiro(t.getTotal())).reduce(zero(), BigDecimal::add);
     List<GastoCategoria> categoriasAno = montarBarrasCategoria(totaisAno, somaAno);
 
-    // Evolução dos últimos 12 meses (gasto total + fundo de reserva)
     YearMonth inicio12 = mes.minusMonths(11);
     RelatorioPrevistoRealizado pr12 = previstoRealizadoService.calcularSemPerfil(inicio12, mes);
     RelatorioFundoReserva fr12 = fundoReservaService.calcularSemPerfil(inicio12, mes);
@@ -188,13 +195,11 @@ public class TransparenciaService {
               m.mes(), m.realizado(), frPorMes.getOrDefault(m.mes(), zero())));
     }
 
-    // Contratos vigentes
     List<ContratoPublico> contratosPublicos =
         contratosService.listarContratosVigentesSemPerfil().stream()
             .map(this::paraContratoPublico)
             .toList();
 
-    // Despesas do mês (anonimizando MORADOR e omitindo achados/CPF/dados bancários)
     List<Despesa> pagasMes = despesas.findPagasDetalhadasNoPeriodo(inicioMes, fimMes);
     List<Long> despesaIds = pagasMes.stream().map(Despesa::getId).toList();
     Map<Long, List<Comprovante>> compPorDespesa = new LinkedHashMap<>();
@@ -223,8 +228,10 @@ public class TransparenciaService {
         if (c.getUrlExterna() != null && !c.getUrlExterna().isBlank()) {
           links.add(new ComprovantePublico("Ver", c.getUrlExterna(), true));
         } else if (c.getArquivoChave() != null && !c.getArquivoChave().isBlank()) {
-          links.add(
-              new ComprovantePublico("Ver", "/transparencia/comprovantes/" + c.getId(), false));
+          String urlAssinada =
+              armazenamento.urlAssinada(c.getArquivoChave(), VALIDADE_URL_COMPROVANTE);
+          boolean externa = urlAssinada.startsWith("http://") || urlAssinada.startsWith("https://");
+          links.add(new ComprovantePublico("Ver", urlAssinada, externa));
         }
       }
 
@@ -257,33 +264,34 @@ public class TransparenciaService {
   }
 
   /**
-   * Serve comprovante somente se pertencer a uma despesa paga de um mês fechado e assinado pelo
-   * revisor (FIN-067; na fase 7 evolui para URL assinada em FIN-078).
+   * Entrega comprovante público somente mediante URL assinada válida e não expirada, e somente se
+   * pertencer a uma despesa paga de mês assinado pelo revisor (FIN-078).
    */
   @Transactional(readOnly = true)
-  public ConteudoComprovante abrirComprovantePublico(Long comprovanteId) {
-    Comprovante comp =
-        comprovantes
-            .findDetalhadoComDespesaById(comprovanteId)
-            .orElseThrow(() -> new RegistroNaoEncontradoException("Comprovante não encontrado."));
-
-    Despesa d = comp.getDespesa();
-    if (d == null
-        || d.isTransferenciaMigrada()
-        || !STATUS_PAGOS.contains(d.getStatus())
-        || comp.getArquivoChave() == null
-        || comp.getArquivoChave().isBlank()) {
-      throw new RegistroNaoEncontradoException("Comprovante não disponível.");
+  public ConteudoComprovante abrirComprovanteAssinado(String chave, long exp, String sig) {
+    AssinadorUrlArquivo.ResultadoValidacao validacao =
+        assinador.validar(chave, exp, sig, clock.instant());
+    if (validacao != AssinadorUrlArquivo.ResultadoValidacao.VALIDA) {
+      throw new AcessoNegadoException();
     }
 
-    LocalDate dataRef = d.getDataPagamento() != null ? d.getDataPagamento() : d.getCompetencia();
-    LocalDate mesRef = dataRef.withDayOfMonth(1);
-    boolean mesAssinado = fechamentos.findByMes(mesRef).map(Fechamento::isAssinado).orElse(false);
-    if (!mesAssinado) {
-      throw new RegistroNaoEncontradoException("Comprovante não disponível.");
+    List<Comprovante> candidatos = comprovantes.findDetalhadosComDespesaPorArquivoChave(chave);
+    for (Comprovante comp : candidatos) {
+      Despesa d = comp.getDespesa();
+      if (d == null || d.isTransferenciaMigrada() || !STATUS_PAGOS.contains(d.getStatus())) {
+        continue;
+      }
+      LocalDate dataRef = d.getDataPagamento() != null ? d.getDataPagamento() : d.getCompetencia();
+      boolean mesAssinado =
+          fechamentos
+              .findByMes(dataRef.withDayOfMonth(1))
+              .map(Fechamento::isAssinado)
+              .orElse(false);
+      if (mesAssinado) {
+        return new ConteudoComprovante(comp, armazenamento.abrir(chave));
+      }
     }
-
-    return new ConteudoComprovante(comp, armazenamento.abrir(comp.getArquivoChave()));
+    throw new RegistroNaoEncontradoException("Comprovante não disponível.");
   }
 
   private ContratoPublico paraContratoPublico(ResumoContratoRelatorio r) {

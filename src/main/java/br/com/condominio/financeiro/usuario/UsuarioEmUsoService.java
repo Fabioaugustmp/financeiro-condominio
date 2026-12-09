@@ -1,10 +1,12 @@
 package br.com.condominio.financeiro.usuario;
 
 import java.util.List;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
-/** Regras do seletor provisório: só usuários ativos podem ser escolhidos. */
+/** Regras do seletor provisório (somente perfil {@code local}, FIN-075). */
 @Service
+@Profile("local")
 public class UsuarioEmUsoService {
 
   private final UsuarioRepository usuarios;
@@ -25,6 +27,6 @@ public class UsuarioEmUsoService {
             .findById(usuarioId)
             .filter(Usuario::isAtivo)
             .orElseThrow(UsuarioIndisponivelException::new);
-    sessao.registrar(escolhido.getId());
+    sessao.registrar(escolhido);
   }
 }

@@ -1,10 +1,14 @@
 <!doctype html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:with="nomeCondominio=${@environment.getProperty('condominio.nome')},
                localAtivo=${#arrays.contains(@environment.activeProfiles, 'local')}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}">
+  <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}">
   <title layout:fragment="titulo">Financeiro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,21 +23,39 @@
   <a href="#conteudo" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded-campo focus:bg-superficie focus:px-3 focus:py-2 focus:outline-2 focus:outline-destaque">Pular para o conteúdo</a>
 
   <header class="border-b border-borda bg-superficie">
-    <div class="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-4">
+    <div class="mx-auto flex min-h-14 max-w-[1200px] flex-wrap items-center justify-between gap-2 px-4 py-2">
       <a th:href="@{/}" class="text-base font-semibold text-texto" th:text="${nomeCondominio}">Condomínio</a>
-      <!-- Seletor provisório de usuário (FIN-009). Some na fase 7, quando entra o login Google. -->
-      <form th:if="${not #lists.isEmpty(usuariosSeletor)}" th:action="@{/usuario-em-uso}" method="post"
-            class="flex items-center gap-2" aria-label="Usuário em uso">
-        <label for="seletor-usuario" class="sr-only">Usuário em uso</label>
-        <select id="seletor-usuario" name="usuarioId"
-                class="min-h-11 max-w-[14rem] rounded-campo border border-borda bg-superficie px-2 text-sm text-texto">
-          <option th:each="u : ${usuariosSeletor}" th:value="${u.id}"
-                  th:selected="${usuarioEmUso != null and usuarioEmUso.id == u.id}"
-                  th:text="${u.nome + ' · ' + u.perfil.rotulo}">Nome</option>
-        </select>
-        <button type="submit"
-                class="min-h-11 rounded-campo border border-borda px-3 text-sm text-texto">Usar</button>
-      </form>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Seletor rápido de usuário: existe exclusivamente no perfil local (FIN-075). -->
+        <form th:if="${localAtivo and not #lists.isEmpty(usuariosSeletor)}" th:action="@{/usuario-em-uso}" method="post"
+              class="flex items-center gap-2" aria-label="Usuário em uso (local)">
+          <label for="seletor-usuario" class="sr-only">Usuário em uso</label>
+          <select id="seletor-usuario" name="usuarioId"
+                  class="min-h-11 max-w-[14rem] rounded-campo border border-borda bg-superficie px-2 text-sm text-texto">
+            <option th:each="u : ${usuariosSeletor}" th:value="${u.id}"
+                    th:selected="${usuarioEmUso != null and usuarioEmUso.id == u.id}"
+                    th:text="${u.nome + ' · ' + u.perfil.rotulo}">Nome</option>
+          </select>
+          <button type="submit"
+                  class="min-h-11 rounded-campo border border-borda px-3 text-sm text-texto">Usar</button>
+        </form>
+
+        <!-- Usuário autenticado (FIN-074/075) -->
+        <div th:if="${usuarioEmUso != null}" class="flex items-center gap-2">
+          <span th:unless="${localAtivo and not #lists.isEmpty(usuariosSeletor)}"
+                class="text-sm text-texto-secundario"
+                th:text="${usuarioEmUso.nome + ' · ' + usuarioEmUso.perfil.rotulo}">Usuário</span>
+          <a th:href="@{/minha-senha}"
+             class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm text-texto">
+            Senha
+          </a>
+          <form th:action="@{/logout}" method="post">
+            <button type="submit"
+                    class="min-h-11 rounded-campo border border-borda px-3 text-sm text-texto">Sair</button>
+          </form>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -54,19 +76,22 @@
              th:classappend="${menuAtivo == 'despesas'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'despesas'} ? 'page' : null">Despesas</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).LANCAR_DESPESA)}">
+        <li sec:authorize="hasRole('LANCADOR')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).LANCAR_DESPESA)}">
           <a th:href="@{/despesas/nova}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'nova-despesa'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'nova-despesa'} ? 'page' : null">Nova despesa</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).APROVAR_DESPESA)}">
+        <li sec:authorize="hasAnyRole('FINANCEIRO','SINDICO')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).APROVAR_DESPESA)}">
           <a th:href="@{/a-aprovar}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'a-aprovar'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'a-aprovar'} ? 'page' : null">A aprovar</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).MARCAR_DESPESA_PAGA)}">
+        <li sec:authorize="hasRole('LANCADOR')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).MARCAR_DESPESA_PAGA)}">
           <a th:href="@{/a-pagar}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'a-pagar'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
@@ -84,25 +109,29 @@
              th:classappend="${menuAtivo == 'transferencias'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'transferencias'} ? 'page' : null">Transferências</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).IMPORTAR_EXTRATO)}">
+        <li sec:authorize="hasRole('FINANCEIRO')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).IMPORTAR_EXTRATO)}">
           <a th:href="@{/extrato}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'extrato'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'extrato'} ? 'page' : null">Extrato</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).CONCILIAR)}">
+        <li sec:authorize="hasRole('FINANCEIRO')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).CONCILIAR)}">
           <a th:href="@{/conciliacao}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'conciliacao'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'conciliacao'} ? 'page' : null">Conciliação</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).FECHAR_MES) or @verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).ASSINAR_FECHAMENTO)}">
+        <li sec:authorize="hasAnyRole('FINANCEIRO','REVISOR')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).FECHAR_MES) or @verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).ASSINAR_FECHAMENTO)}">
           <a th:href="@{/fechamento}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'fechamento'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'fechamento'} ? 'page' : null">Fechamento</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).VER_RELATORIOS)}">
+        <li sec:authorize="hasAnyRole('FINANCEIRO','SINDICO','REVISOR','ADMIN')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).VER_RELATORIOS)}">
           <a th:href="@{/relatorios}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'relatorios'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
@@ -150,19 +179,22 @@
              th:classappend="${menuAtivo == 'alcada'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'alcada'} ? 'page' : null">Alçada</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).EDITAR_CADASTROS)}">
+        <li sec:authorize="hasAnyRole('FINANCEIRO','ADMIN')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).EDITAR_CADASTROS)}">
           <a th:href="@{/cadastros/usuarios}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'usuarios'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'usuarios'} ? 'page' : null">Usuários</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).EDITAR_CADASTROS)}">
+        <li sec:authorize="hasAnyRole('FINANCEIRO','ADMIN')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).EDITAR_CADASTROS)}">
           <a th:href="@{/espelho}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'espelho'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
              th:aria-current="${menuAtivo == 'espelho'} ? 'page' : null">Espelho</a>
         </li>
-        <li th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).EDITAR_CADASTROS)}">
+        <li sec:authorize="hasAnyRole('FINANCEIRO','ADMIN')"
+            th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).EDITAR_CADASTROS)}">
           <a th:href="@{/admin/carga}"
              class="flex min-h-11 items-center rounded-campo px-3 text-sm"
              th:classappend="${menuAtivo == 'carga'} ? 'bg-destaque-fundo font-semibold text-destaque' : 'text-texto'"
@@ -198,25 +230,29 @@
            th:classappend="${menuAtivo == 'despesas'} ? 'font-semibold text-destaque' : 'text-texto'"
            th:aria-current="${menuAtivo == 'despesas'} ? 'page' : null">Despesas</a>
       </li>
-      <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).LANCAR_DESPESA)}">
+      <li class="flex-1" sec:authorize="hasRole('LANCADOR')"
+          th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).LANCAR_DESPESA)}">
         <a th:href="@{/despesas/nova}"
            class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
            th:classappend="${menuAtivo == 'nova-despesa'} ? 'font-semibold text-destaque' : 'text-texto'"
            th:aria-current="${menuAtivo == 'nova-despesa'} ? 'page' : null">Nova</a>
       </li>
-      <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).MARCAR_DESPESA_PAGA)}">
+      <li class="flex-1" sec:authorize="hasRole('LANCADOR')"
+          th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).MARCAR_DESPESA_PAGA)}">
         <a th:href="@{/a-pagar}"
            class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
            th:classappend="${menuAtivo == 'a-pagar'} ? 'font-semibold text-destaque' : 'text-texto'"
            th:aria-current="${menuAtivo == 'a-pagar'} ? 'page' : null">Pagar</a>
       </li>
-      <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).APROVAR_DESPESA)}">
+      <li class="flex-1" sec:authorize="hasAnyRole('FINANCEIRO','SINDICO')"
+          th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).APROVAR_DESPESA)}">
         <a th:href="@{/a-aprovar}"
            class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
            th:classappend="${menuAtivo == 'a-aprovar'} ? 'font-semibold text-destaque' : 'text-texto'"
            th:aria-current="${menuAtivo == 'a-aprovar'} ? 'page' : null">Aprovar</a>
       </li>
-      <li class="flex-1" th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).VER_RELATORIOS)}">
+      <li class="flex-1" sec:authorize="hasAnyRole('FINANCEIRO','SINDICO','REVISOR','ADMIN')"
+          th:if="${@verificadorPerfil.pode(T(br.com.condominio.financeiro.usuario.Acao).VER_RELATORIOS)}">
         <a th:href="@{/relatorios}"
            class="flex min-h-11 items-center justify-center whitespace-nowrap px-2 text-sm"
            th:classappend="${menuAtivo == 'relatorios'} ? 'font-semibold text-destaque' : 'text-texto'"
@@ -230,6 +266,17 @@
       </li>
     </ul>
   </nav>
+
+  <!-- CSRF automático em todas as requisições HTMX (FIN-077) -->
+  <script>
+    document.body.addEventListener('htmx:configRequest', function (evento) {
+      var token = document.querySelector('meta[name="_csrf"]');
+      var header = document.querySelector('meta[name="_csrf_header"]');
+      if (token && header) {
+        evento.detail.headers[header.content] = token.content;
+      }
+    });
+  </script>
 
 </body>
 </html>

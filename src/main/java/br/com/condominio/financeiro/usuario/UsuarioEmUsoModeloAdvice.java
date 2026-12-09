@@ -1,18 +1,23 @@
 package br.com.condominio.financeiro.usuario;
 
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-/** Dados do cabeçalho (usuário em uso e lista do seletor) para todas as telas. */
+/**
+ * Dados do cabeçalho (usuário em uso e, apenas no perfil {@code local}, a lista do seletor
+ * provisório) para as telas internas.
+ */
 @ControllerAdvice
 class UsuarioEmUsoModeloAdvice {
 
-  private final UsuarioEmUsoService servico;
+  private final ObjectProvider<UsuarioEmUsoService> seletorLocal;
   private final UsuarioAtual usuarioAtual;
 
-  UsuarioEmUsoModeloAdvice(UsuarioEmUsoService servico, UsuarioAtual usuarioAtual) {
-    this.servico = servico;
+  UsuarioEmUsoModeloAdvice(
+      ObjectProvider<UsuarioEmUsoService> seletorLocal, UsuarioAtual usuarioAtual) {
+    this.seletorLocal = seletorLocal;
     this.usuarioAtual = usuarioAtual;
   }
 
@@ -23,6 +28,7 @@ class UsuarioEmUsoModeloAdvice {
 
   @ModelAttribute("usuariosSeletor")
   List<Usuario> usuariosSeletor() {
-    return servico.listarAtivos();
+    UsuarioEmUsoService servico = seletorLocal.getIfAvailable();
+    return servico == null ? List.of() : servico.listarAtivos();
   }
 }

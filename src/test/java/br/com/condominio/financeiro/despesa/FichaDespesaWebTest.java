@@ -183,10 +183,10 @@ class FichaDespesaWebTest extends IntegracaoTest {
     usuarioAtual.limpar();
     mvc.perform(get("/despesas/{id}", criada.getId()))
         .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/escolher-usuario"));
+        .andExpect(redirectedUrl("/login"));
     mvc.perform(get("/comprovantes/{id}", comprovanteId))
         .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/escolher-usuario"));
+        .andExpect(redirectedUrl("/login"));
     assertThatThrownBy(() -> servico.ficha(criada.getId()))
         .isInstanceOf(UsuarioNaoEscolhidoException.class);
   }
@@ -233,7 +233,7 @@ class FichaDespesaWebTest extends IntegracaoTest {
     usuarioAtual.limpar();
     mvc.perform(get("/despesas/{id}", migradaComAchado.getId()))
         .andExpect(status().is3xxRedirection())
-        .andExpect(redirectedUrl("/escolher-usuario"));
+        .andExpect(redirectedUrl("/login"));
   }
 
   @Test

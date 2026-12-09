@@ -199,6 +199,14 @@ class InicioServiceTest {
     assertThat(revisor.pendencias().get(0).rotulo()).isEqualTo("Fechamentos para assinar");
     assertThat(revisor.pendencias().get(0).quantidade()).isEqualTo(1L);
     assertThat(revisor.pendencias().get(0).link()).isEqualTo("/fechamento");
+
+    // ADMIN vê pendências do espelho e alertas
+    usuarioAtual.definir(Usuario.novo("adm@cond.com", "Admin", Perfil.ADMIN));
+    when(espelhoService.contarEventosComErro()).thenReturn(2L);
+    PainelInicio admin = service.montar(mes);
+    assertThat(admin.pendencias().get(0).rotulo()).isEqualTo("Espelho com erro ou divergência");
+    assertThat(admin.pendencias().get(0).quantidade()).isEqualTo(2L);
+    assertThat(admin.pendencias().get(0).link()).isEqualTo("/espelho");
   }
 
   @Test

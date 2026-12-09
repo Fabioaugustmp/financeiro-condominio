@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Alterar minha senha</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Alterar minha senha</th:block>
+<div layout:fragment="conteudo" class="flex max-w-md flex-col gap-4">
+
+  <th:block th:if="${mensagem != null}" th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block>
+  <p th:if="${erro != null and erroCampo == null}"
+     class="rounded-painel border border-alerta bg-alerta-fundo p-3 text-sm text-alerta"
+     th:text="${erro}">Erro</p>
+
+  <form method="post" th:action="@{/minha-senha}"
+        class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+
+    <div th:if="${temSenhaAtual}">
+      <label for="senhaAtual" class="mb-1 block text-xs text-texto-secundario">Senha atual</label>
+      <input id="senhaAtual" name="senhaAtual" type="password" autocomplete="current-password" required
+             th:classappend="${erroCampo == 'senhaAtual'} ? 'border-alerta'"
+             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      <p th:if="${erroCampo == 'senhaAtual'}" class="mt-1 text-sm text-alerta" th:text="${erro}">Erro</p>
+    </div>
+
+    <div>
+      <label for="novaSenha" class="mb-1 block text-xs text-texto-secundario">Nova senha (mínimo 8 caracteres)</label>
+      <input id="novaSenha" name="novaSenha" type="password" autocomplete="new-password" minlength="8" required
+             th:classappend="${erroCampo == 'senha'} ? 'border-alerta'"
+             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      <p th:if="${erroCampo == 'senha'}" class="mt-1 text-sm text-alerta" th:text="${erro}">Erro</p>
+    </div>
+
+    <div>
+      <label for="confirmacao" class="mb-1 block text-xs text-texto-secundario">Confirmar nova senha</label>
+      <input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="8" required
+             th:classappend="${erroCampo == 'confirmacao'} ? 'border-alerta'"
+             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      <p th:if="${erroCampo == 'confirmacao'}" class="mt-1 text-sm text-alerta" th:text="${erro}">Erro</p>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="submit"
+              class="min-h-11 rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
+        Salvar senha
+      </button>
+      <a th:href="@{/}"
+         class="inline-flex min-h-11 items-center rounded-campo border border-borda px-4 text-sm text-texto">
+        Voltar
+      </a>
+    </div>
+  </form>
+</div>
+</body>
+</html>

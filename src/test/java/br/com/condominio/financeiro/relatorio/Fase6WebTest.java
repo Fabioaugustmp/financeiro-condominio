@@ -312,8 +312,11 @@ class Fase6WebTest extends IntegracaoTest {
                 null,
                 new BigDecimal("30.00"),
                 false));
+    byte[] pdfSetembro =
+        "%PDF-1.4\n1 0 obj<< /Title (Setembro) >>endobj\ntrailer<<>>\n%%EOF\n"
+            .getBytes(StandardCharsets.US_ASCII);
     ArquivoArmazenado pdfSalvoSet =
-        armazenamento.salvar(new ArquivoEnviado("recibo-set.pdf", PDF_MINIMO));
+        armazenamento.salvar(new ArquivoEnviado("recibo-set.pdf", pdfSetembro));
     Comprovante compSet =
         comprovantes.save(Comprovante.deArquivo(despSet, TipoComprovante.NF, pdfSalvoSet));
 
@@ -361,10 +364,11 @@ class Fase6WebTest extends IntegracaoTest {
     fechOut.assinar(revisor, OffsetDateTime.of(2026, 11, 6, 14, 0, 0, 0, ZoneOffset.UTC), null);
     fechamentos.save(fechOut);
 
-    // Mês fechado mas não assinado (09/2026) -> 404 e comprovante -> 404
+    // Mês fechado mas não assinado (09/2026) -> 404 e comprovante assinado -> 404
+    String urlAssinadaSet =
+        armazenamento.urlAssinada(compSet.getArquivoChave(), java.time.Duration.ofMinutes(15));
     mvc.perform(get("/transparencia").param("mes", "2026-09")).andExpect(status().isNotFound());
-    mvc.perform(get("/transparencia/comprovantes/" + compSet.getId()))
-        .andExpect(status().isNotFound());
+    mvc.perform(get(urlAssinadaSet)).andExpect(status().isNotFound());
 
     // Mês assinado (10/2026) -> 200 sem dados pessoais, sem CPF, sem PIX, sem achados
     mvc.perform(get("/transparencia").param("mes", "2026-10"))
@@ -381,8 +385,10 @@ class Fase6WebTest extends IntegracaoTest {
         .andExpect(content().string(not(containsString("ACHADO_CONFIDENCIAL_TESTE"))))
         .andExpect(content().string(not(containsString("Financeiro Fase6"))));
 
-    // Comprovante de mês assinado abre sem login
-    mvc.perform(get("/transparencia/comprovantes/" + compOut.getId()))
+    // Comprovante de mês assinado abre sem login via URL assinada (FIN-078)
+    String urlAssinadaOut =
+        armazenamento.urlAssinada(compOut.getArquivoChave(), java.time.Duration.ofMinutes(15));
+    mvc.perform(get(urlAssinadaOut))
         .andExpect(status().isOk())
         .andExpect(header().string("Content-Type", containsString("application/pdf")));
 

@@ -1,6 +1,7 @@
 package br.com.condominio.financeiro.usuario;
 
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,9 +11,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/** Cadastro de usuários, só para o FINANCEIRO. */
+/** Cadastro de usuários e gestão de acessos (FINANCEIRO e ADMIN). */
 @Controller
 @RequestMapping("/cadastros/usuarios")
+@PreAuthorize("hasAnyRole('FINANCEIRO', 'ADMIN')")
 class CadastroUsuarioController {
 
   private final CadastroUsuarioService servico;
@@ -40,10 +42,11 @@ class CadastroUsuarioController {
       @RequestParam String nome,
       @RequestParam(required = false) Perfil perfil,
       @RequestParam(defaultValue = "false") boolean ativo,
+      @RequestParam(required = false) String senha,
       Model modelo,
       RedirectAttributes redirecionamento) {
     try {
-      servico.criar(new DadosUsuario(email, nome, perfil, ativo));
+      servico.criar(new DadosUsuario(email, nome, perfil, ativo, senha));
     } catch (CampoInvalidoException e) {
       return formulario(modelo, null, email, nome, perfil, ativo, e);
     }
@@ -64,10 +67,11 @@ class CadastroUsuarioController {
       @RequestParam String nome,
       @RequestParam(required = false) Perfil perfil,
       @RequestParam(defaultValue = "false") boolean ativo,
+      @RequestParam(required = false) String senha,
       Model modelo,
       RedirectAttributes redirecionamento) {
     try {
-      servico.alterar(id, new DadosUsuario(email, nome, perfil, ativo));
+      servico.alterar(id, new DadosUsuario(email, nome, perfil, ativo, senha));
     } catch (CampoInvalidoException e) {
       return formulario(modelo, id, email, nome, perfil, ativo, e);
     }

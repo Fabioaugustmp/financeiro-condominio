@@ -90,6 +90,16 @@ As flags `-XX:+UseSerialGC -XX:TieredStopAtLevel=1` estão no `ENTRYPOINT` do al
 - `docs/design/`: regras visuais (DESIGN.md), pedidos para o Stitch e telas exportadas.
 - `dados/`: planilha original, planilha normalizada e CSVs de carga inicial.
 
-Login com Google e as demais proteções de segurança ficam para a fase 7. Até lá, o sistema roda só localmente, com um seletor de usuário no cabeçalho.
+## Segurança e acesso (Fase 7)
+
+O sistema usa **Spring Security** com login padrão por **e-mail e senha (BCrypt)** e um perfil **Administrador (`ADMIN`)** dedicado à gestão de usuários, senhas, cadastros, carga inicial e espelho — sem aprovar despesas nem assinar fechamentos, preservando a segregação de funções.
+
+- **Administrador inicial**: defina `APP_ADMIN_EMAIL` e `APP_ADMIN_SENHA` no `.env` (ou variáveis de ambiente do servidor). Na primeira subida, o usuário `ADMIN` é criado automaticamente (nunca registre senhas no Git).
+- **Ambiente local (`local`)**: os 5 usuários de exemplo (`admin`, `lancador`, `financeiro`, `sindico`, `revisor` `@exemplo.local`) nascem com senha `admin123`, e o seletor rápido (`/escolher-usuario`) fica disponível apenas no perfil `local` (desabilitado em `prod`).
+- **Login opcional com Google OAuth2**: para ativar o botão **"Entrar com Google"** na tela `/login`:
+  1. No Google Cloud Console, crie um cliente OAuth 2.0 do tipo **Aplicativo da Web**.
+  2. Cadastre a URI de redirecionamento autorizada: `http://localhost:8080/login/oauth2/code/google` (em produção: `https://<seu-dominio>/login/oauth2/code/google`).
+  3. Defina `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no `.env` (fora do Git). Apenas e-mails previamente cadastrados e ativos em `/cadastros/usuarios` têm acesso liberado.
+- **URLs assinadas de comprovantes**: defina `SEGURANCA_URL_SEGREDO` com um valor aleatório longo em produção (ex.: 32+ bytes).
 
 Os dados em `dados/` são do condomínio. Se o repositório for para o GitHub, mantenha-o privado.
