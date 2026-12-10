@@ -514,7 +514,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Conforme `telas/a-aprovar.html`: filtros Todas, Com alerta e Acima do limite; coluna de aprovações ("1 de 2"); linha com alerta em `alerta-fundo` com o texto curto embaixo do fornecedor; lista no celular.
   - Aceite: teste web de cada filtro; conferência visual.
 
-- [ ] **FIN-094 Ficha da despesa conforme o Stitch** · M · depende de: FIN-091
+- [x] **FIN-094 Ficha da despesa conforme o Stitch** · M · depende de: FIN-091
   - Conforme `telas/ficha-despesa.html`: cabeçalho com fornecedor, status e valor líquido; faixa de alerta; detalhes em duas colunas; comprovantes; aprovações por pessoa; histórico recolhível.
   - Aceite: teste web da ficha com alerta, com aprovação parcial e paga.
 

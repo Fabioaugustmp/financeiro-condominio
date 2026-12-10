@@ -19,6 +19,16 @@ public record FichaDespesa(
         && despesa.getValorTotalPlanilhaAntiga().compareTo(despesa.getValorTotal()) != 0;
   }
 
+  /** Alertas ainda sem resposta, mostrados na faixa do topo da ficha (FIN-094). */
+  public List<Alerta> alertasSemResposta() {
+    return alertas.stream().filter(a -> !a.isRespondido()).toList();
+  }
+
+  /** Alertas já respondidos, mostrados com a resposta abaixo dos detalhes. */
+  public List<Alerta> alertasRespondidos() {
+    return alertas.stream().filter(Alerta::isRespondido).toList();
+  }
+
   public boolean podeCancelar() {
     return despesa.getStatus() == StatusDespesa.LANCADA
         || despesa.getStatus() == StatusDespesa.RECUSADA;

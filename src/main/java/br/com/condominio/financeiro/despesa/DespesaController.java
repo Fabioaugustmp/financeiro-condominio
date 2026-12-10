@@ -203,6 +203,7 @@ class DespesaController {
       PainelAprovacao painel = aprovacaoService.painelDaDespesa(id);
       modelo.addAttribute(
           "painelAprovacao", erro != null ? painel.comErro(erro) : painel.comMensagem(mensagem));
+      modelo.addAttribute("atualizarSituacao", true);
       return "despesas/ficha :: painelAprovacao";
     }
     if (erro != null) {
@@ -232,6 +233,7 @@ class DespesaController {
       PainelAprovacao painel = aprovacaoService.painelDaDespesa(id);
       modelo.addAttribute(
           "painelAprovacao", erro != null ? painel.comErro(erro) : painel.comMensagem(mensagem));
+      modelo.addAttribute("atualizarSituacao", true);
       return "despesas/ficha :: painelAprovacao";
     }
     if (erro != null) {
