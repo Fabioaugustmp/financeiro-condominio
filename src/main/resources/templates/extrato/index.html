@@ -46,44 +46,82 @@
     </form>
   </section>
 
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-semibold text-texto">Importações recentes</h2>
-    <p th:if="${#lists.isEmpty(importacoes)}"
-       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
-      Nenhum extrato importado ainda.
-    </p>
-    <div th:unless="${#lists.isEmpty(importacoes)}"
-         class="overflow-x-auto rounded-painel border border-borda bg-superficie">
-      <table class="w-full text-sm">
-        <thead>
-          <tr class="border-b border-borda text-xs text-texto-secundario">
-            <th scope="col" class="h-10 px-3 text-left font-normal">Importado em</th>
-            <th scope="col" class="h-10 px-3 text-left font-normal">Conta</th>
-            <th scope="col" class="h-10 px-3 text-left font-normal">Arquivo</th>
-            <th scope="col" class="h-10 px-3 text-left font-normal">Período</th>
-            <th scope="col" class="h-10 px-3 text-right font-normal">Lançamentos</th>
-            <th scope="col" class="h-10 px-3 text-right font-normal">Saldo final informado</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr th:each="imp : ${importacoes}" class="h-10 border-b border-borda last:border-b-0">
-            <td class="px-3 tabular-nums" th:text="${@fmt.dataHora(imp.importadoEm)}">16/10/2026 14:00</td>
-            <td class="px-3 font-semibold text-texto" th:text="${imp.conta.nome}">Sicoob</td>
-            <td class="px-3 text-texto-secundario" th:text="${imp.arquivoNome}">extrato.ofx</td>
-            <td class="px-3 tabular-nums text-xs text-texto-secundario">
-              <span th:if="${imp.dataInicio != null and imp.dataFim != null}"
-                    th:text="${@fmt.data(imp.dataInicio) + ' a ' + @fmt.data(imp.dataFim)}">01/10 a 31/10</span>
-              <span th:unless="${imp.dataInicio != null and imp.dataFim != null}">—</span>
-            </td>
-            <td class="px-3 text-right tabular-nums"
-                th:text="${imp.totalLancamentos + ' (' + imp.novosLancamentos + ' novos)'}">61 (61 novos)</td>
-            <td class="px-3 text-right font-semibold tabular-nums"
-                th:text="${imp.saldoFinal != null} ? ${@fmt.dinheiro(imp.saldoFinal)} : '—'">R$ 0,00</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <section class="flex flex-col gap-3">
+    <h2 class="text-base font-semibold text-texto">Importações</h2>
+
+    <form th:replace="~{fragmentos/lista :: formulario(${lista}, 'Nome do arquivo', ~{extrato/index :: filtrosImportacoes})}"></form>
+
+    <div th:fragment="resultados"
+         th:replace="~{fragmentos/lista :: resultados(${lista}, ~{extrato/index :: tabelaImportacoes}, 'importação', 'importações', 'Nenhum extrato importado ainda.')}"></div>
   </section>
+
+  <!-- Definições usadas pelos fragmentos acima; não aparecem sozinhas. -->
+  <th:block th:if="${false}">
+
+    <th:block th:fragment="filtrosImportacoes">
+      <div>
+        <label for="filtro-conta" class="mb-1 block text-xs text-texto-secundario">Conta</label>
+        <select id="filtro-conta" name="contaId"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todas</option>
+          <option th:each="c : ${contas}" th:value="${c.id}" th:selected="${filtro.contaId == c.id}" th:text="${c.nome}">Conta</option>
+        </select>
+      </div>
+    </th:block>
+
+    <th:block th:fragment="tabelaImportacoes">
+      <div class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'importado', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'conta', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'arquivo', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'periodo', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'lancamentos', 'right')}"></th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Saldo final informado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="imp : ${lista.itens}" class="h-10 border-b border-borda last:border-b-0">
+              <td class="px-3 tabular-nums" th:text="${@fmt.dataHora(imp.importadoEm)}">16/10/2026 14:00</td>
+              <td class="px-3 font-semibold text-texto" th:text="${imp.conta.nome}">Sicoob</td>
+              <td class="px-3 text-texto-secundario" th:text="${imp.arquivoNome}">extrato.ofx</td>
+              <td class="px-3 tabular-nums text-xs text-texto-secundario">
+                <span th:if="${imp.dataInicio != null and imp.dataFim != null}"
+                      th:text="${@fmt.data(imp.dataInicio) + ' a ' + @fmt.data(imp.dataFim)}">01/10 a 31/10</span>
+                <span th:unless="${imp.dataInicio != null and imp.dataFim != null}">—</span>
+              </td>
+              <td class="px-3 text-right tabular-nums"
+                  th:text="${imp.totalLancamentos + ' (' + imp.novosLancamentos + ' novos)'}">61 (61 novos)</td>
+              <td class="px-3 text-right font-semibold tabular-nums"
+                  th:text="${imp.saldoFinal != null} ? ${@fmt.dinheiro(imp.saldoFinal)} : '—'">R$ 0,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="flex flex-col divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+        <li th:each="imp : ${lista.itens}" class="flex flex-col gap-1 p-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-semibold text-texto" th:text="${imp.conta.nome}">Sicoob</span>
+            <span class="shrink-0 font-semibold tabular-nums text-texto"
+                  th:text="${imp.saldoFinal != null} ? ${@fmt.dinheiro(imp.saldoFinal)} : '—'">R$ 0,00</span>
+          </div>
+          <p class="truncate text-xs text-texto-secundario" th:text="${imp.arquivoNome}">extrato.ofx</p>
+          <div class="flex flex-wrap items-center gap-x-2 text-xs text-texto-secundario tabular-nums">
+            <span th:text="${@fmt.dataHora(imp.importadoEm)}">16/10/2026 14:00</span>
+            <span aria-hidden="true">·</span>
+            <span th:if="${imp.dataInicio != null and imp.dataFim != null}"
+                  th:text="${@fmt.data(imp.dataInicio) + ' a ' + @fmt.data(imp.dataFim)}">01/10 a 31/10</span>
+            <span aria-hidden="true">·</span>
+            <span th:text="${imp.totalLancamentos + ' (' + imp.novosLancamentos + ' novos)'}">61 (61 novos)</span>
+          </div>
+        </li>
+      </ul>
+    </th:block>
+
+  </th:block>
 
 </div>
 </body>

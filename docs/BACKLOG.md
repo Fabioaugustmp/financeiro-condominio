@@ -548,7 +548,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Fornecedores, Contratos, Categorias, Contas e Usuários com o padrão do FIN-100.
   - Aceite: o mesmo do FIN-100 para cada cadastro.
 
-- [ ] **FIN-102 Padrão de lista em Entradas, Transferências, Extrato e A pagar** · M · depende de: FIN-100
+- [x] **FIN-102 Padrão de lista em Entradas, Transferências, Extrato e A pagar** · M · depende de: FIN-100
   - Entradas (totais do topo valem para todo o resultado filtrado, calculados no banco), Transferências, histórico de importações do Extrato e fila A pagar (depois de pagar, volta para a mesma página e filtros). A conciliação fica no FIN-096.
   - Aceite: o mesmo do FIN-100 para cada tela.
 

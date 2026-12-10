@@ -11,17 +11,33 @@
   <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
   <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block></th:block>
 
-  <p class="text-xs text-texto-secundario tabular-nums">
-    <span th:text="${#lists.size(despesas)}">0</span> despesa(s) aprovada(s) aguardando pagamento.
-  </p>
+  <form th:replace="~{fragmentos/lista :: formulario(${lista}, 'Código, fornecedor, descrição ou NF', ~{despesas/a-pagar :: filtrosAPagar})}"></form>
 
-  <p th:if="${#lists.isEmpty(despesas)}"
-     class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
-    Nenhuma despesa aprovada aguardando pagamento.
-  </p>
+  <div th:fragment="resultados"
+       th:replace="~{fragmentos/lista :: resultados(${lista}, ~{despesas/a-pagar :: cartoesAPagar}, 'despesa aguardando pagamento', 'despesas aguardando pagamento', 'Nenhuma despesa aprovada aguardando pagamento.')}"></div>
 
-  <ul th:unless="${#lists.isEmpty(despesas)}" class="flex flex-col gap-3">
-    <li th:each="d : ${despesas}"
+  <!-- Definições usadas pelos fragmentos acima; não aparecem sozinhas. -->
+  <th:block th:if="${false}">
+
+  <th:block th:fragment="filtrosAPagar">
+    <div>
+      <label for="categoriaId" class="mb-1 block text-xs text-texto-secundario">Categoria</label>
+      <select id="categoriaId" name="categoriaId"
+              class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+        <option value="">Todas</option>
+        <option th:each="c : ${categorias}" th:value="${c.id}" th:selected="${filtro.categoriaId == c.id}" th:text="${c.nome}">Categoria</option>
+      </select>
+    </div>
+    <label class="flex min-h-11 items-center gap-2 self-end text-sm text-texto">
+      <input type="checkbox" name="vencidas" value="true" th:checked="${filtro.apenasVencidas}" class="h-5 w-5">
+      Só vencidas
+    </label>
+  </th:block>
+
+  <th:block th:fragment="cartoesAPagar">
+  <div class="hidden md:block"><div th:replace="~{fragmentos/lista :: ordenar(${lista})}"></div></div>
+  <ul class="flex flex-col gap-3">
+    <li th:each="d : ${lista.itens}"
         class="flex flex-col gap-3 rounded-painel border border-borda bg-superficie p-4">
 
       <div class="flex flex-wrap items-baseline justify-between gap-2">
@@ -47,6 +63,8 @@
 
       <form method="post" th:action="@{/a-pagar/{id}/pagar(id=${d.id})}" enctype="multipart/form-data"
             class="grid grid-cols-1 gap-3 border-t border-borda pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Depois de pagar, volta para a mesma página, filtros e ordem da fila. -->
+        <input type="hidden" name="voltar" th:value="${lista.urlPagina(lista.numero)}">
         <div>
           <label th:for="${'data-pag-' + d.id}" class="mb-1 block text-xs text-texto-secundario">
             Data do pagamento
@@ -87,6 +105,9 @@
       </form>
     </li>
   </ul>
+  </th:block>
+
+  </th:block>
 
 </div>
 </body>
