@@ -207,11 +207,17 @@ class ConciliacaoWebTest extends IntegracaoTest {
     // Tela mostra seções Ambíguos (com D1 e D2) e Sem lançamento (com link Criar despesa).
     mvc.perform(get("/conciliacao").param("contaId", contaSicoob.getId().toString()))
         .andExpect(status().isOk())
-        .andExpect(content().string(containsString("Ambíguos (1)")))
-        .andExpect(content().string(containsString("Sem lançamento (3)")))
+        .andExpect(content().string(containsString("1 para escolher")))
+        .andExpect(content().string(containsString("3 pendentes")))
         .andExpect(content().string(containsString(d1.getCodigo())))
         .andExpect(content().string(containsString(d2.getCodigo())))
-        .andExpect(content().string(containsString("Criar despesa")));
+        .andExpect(content().string(containsString("Criar despesa")))
+        // FIN-096: cada candidata tem o botão "Este", que envia a despesa escolhida.
+        .andExpect(
+            content().string(containsString("name=\"despesaId\" value=\"" + d1.getId() + "\"")))
+        .andExpect(
+            content().string(containsString("name=\"despesaId\" value=\"" + d2.getId() + "\"")))
+        .andExpect(content().string(containsString("Motivo da escolha")));
 
     LancamentoExtrato lancAmbiguo = buscarPorFitid("FIT-AMB");
     LancamentoExtrato lancEnt = buscarPorFitid("FIT-ENT-MAN");
