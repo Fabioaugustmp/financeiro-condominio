@@ -518,7 +518,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Conforme `telas/ficha-despesa.html`: cabeçalho com fornecedor, status e valor líquido; faixa de alerta; detalhes em duas colunas; comprovantes; aprovações por pessoa; histórico recolhível.
   - Aceite: teste web da ficha com alerta, com aprovação parcial e paga.
 
-- [ ] **FIN-095 Nova despesa conforme o Stitch** · M · depende de: FIN-091
+- [x] **FIN-095 Nova despesa conforme o Stitch** · M · depende de: FIN-091
   - Conforme `telas/nova-despesa.html` (a variante é só referência), mobile-first, mantendo a busca HTMX, o upload por câmera e os erros por campo do FIN-031.
   - Corrigir (achados na conferência do FIN-093): valor em formato brasileiro ("150,00") é recusado com mensagem técnica em inglês; após erro, a tela perde a data da NF e o valor; o total calculado na tela lê "150.00" como R$ 15.000,00.
   - Aceite: testes web do FIN-031 passando; conferência visual em 390 px.

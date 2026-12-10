@@ -6,101 +6,113 @@
 </head>
 <body>
 <th:block layout:fragment="titulo-pagina">Nova despesa</th:block>
-<div layout:fragment="conteudo" class="flex max-w-2xl flex-col gap-4">
+<div layout:fragment="conteudo" class="flex max-w-3xl flex-col gap-4">
 
   <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
 
+  <!-- FIN-095: quatro seções como no Stitch. Valores em reais aceitam "1.234,56" (@ValorMonetario). -->
   <form method="post" enctype="multipart/form-data" th:action="@{/despesas}" th:object="${form}"
-        class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+        class="flex flex-col gap-4">
 
-    <div th:if="${#fields.hasGlobalErrors()}" class="border-l-[3px] border-alerta bg-alerta-fundo px-4 py-3 text-sm text-alerta">
+    <div th:if="${#fields.hasGlobalErrors()}" role="alert"
+         class="rounded-painel border border-alerta bg-alerta-fundo px-4 py-3 text-sm text-alerta">
       <p th:each="erro : ${#fields.globalErrors()}" th:text="${erro}">Erro</p>
     </div>
 
-    <div class="flex flex-col gap-2">
-      <label for="buscaFornecedor" class="text-xs text-texto-secundario">Buscar fornecedor</label>
-      <input id="buscaFornecedor" name="buscaFornecedor" type="search" placeholder="Digite parte do nome…"
-             hx-get="/despesas/nova/fornecedores" hx-trigger="keyup changed delay:200ms" hx-target="#fornecedorId"
-             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
-    </div>
+    <!-- 1. Fornecedor e contrato -->
+    <section class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+      <h2 class="text-base font-semibold text-texto">Dados do fornecedor e contrato</h2>
 
-    <div>
-      <label for="fornecedorId" class="mb-1 block text-xs text-texto-secundario">Fornecedor</label>
-      <select id="fornecedorId" name="fornecedorId"
-              hx-get="/despesas/nova/dados-fornecedor" hx-trigger="change" hx-target="#bloco-categoria-contrato" hx-swap="outerHTML"
-              class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto"
-              th:classappend="${#fields.hasErrors('fornecedorId')} ? 'border-alerta'">
-        <th:block th:fragment="opcoesFornecedor">
-          <option value="">Escolha o fornecedor</option>
-          <option th:each="f : ${fornecedores}" th:value="${f.id}"
-                  th:selected="${form != null ? form.fornecedorId == f.id : selecionadoId == f.id}"
-                  th:text="${f.nome}">Fornecedor</option>
-        </th:block>
-      </select>
-      <p th:if="${#fields.hasErrors('fornecedorId')}" class="mt-1 text-sm text-alerta" th:errors="*{fornecedorId}">Erro</p>
-    </div>
-
-    <div id="bloco-categoria-contrato" th:fragment="blocoCategoriaContrato" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div>
-        <label for="categoriaId" class="mb-1 block text-xs text-texto-secundario">Categoria</label>
-        <select id="categoriaId" name="categoriaId"
+        <label for="buscaFornecedor" class="mb-1 block text-xs text-texto-secundario">Buscar fornecedor</label>
+        <input id="buscaFornecedor" name="buscaFornecedor" type="search" placeholder="Digite parte do nome…"
+               hx-get="/despesas/nova/fornecedores" hx-trigger="keyup changed delay:200ms" hx-target="#fornecedorId"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+      </div>
+
+      <div>
+        <label for="fornecedorId" class="mb-1 block text-xs text-texto-secundario">Fornecedor</label>
+        <select id="fornecedorId" name="fornecedorId"
+                hx-get="/despesas/nova/dados-fornecedor" hx-trigger="change" hx-target="#bloco-categoria-contrato" hx-swap="outerHTML"
                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto"
-                th:classappend="${form != null and #fields.hasErrors('categoriaId')} ? 'border-alerta'">
-          <option value="">Escolha a categoria</option>
-          <option th:each="c : ${categorias}" th:value="${c.id}"
-                  th:selected="${form != null ? form.categoriaId == c.id : categoriaSelecionadaId == c.id}"
-                  th:text="${c.nome}">Categoria</option>
+                th:classappend="${#fields.hasErrors('fornecedorId')} ? 'border-alerta'">
+          <th:block th:fragment="opcoesFornecedor">
+            <option value="">Escolha o fornecedor</option>
+            <option th:each="f : ${fornecedores}" th:value="${f.id}"
+                    th:selected="${form != null ? form.fornecedorId == f.id : selecionadoId == f.id}"
+                    th:text="${f.nome}">Fornecedor</option>
+          </th:block>
         </select>
-        <p th:if="${form != null and #fields.hasErrors('categoriaId')}" class="mt-1 text-sm text-alerta" th:errors="*{categoriaId}">Erro</p>
+        <p th:if="${#fields.hasErrors('fornecedorId')}" class="mt-1 text-sm text-alerta" th:errors="*{fornecedorId}">Erro</p>
+      </div>
+
+      <div id="bloco-categoria-contrato" th:fragment="blocoCategoriaContrato" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label for="contratoId" class="mb-1 block text-xs text-texto-secundario">Contrato (opcional)</label>
+          <select id="contratoId" name="contratoId"
+                  hx-get="/despesas/nova/dados-contrato" hx-trigger="change" hx-target="#bloco-parcelas" hx-swap="outerHTML"
+                  class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+            <option value="">Sem contrato</option>
+            <option th:each="ct : ${contratos}" th:value="${ct.id}"
+                    th:selected="${form != null ? form.contratoId == ct.id : contratoSelecionadoId == ct.id}"
+                    th:text="${ct.objeto}">Contrato</option>
+          </select>
+        </div>
+        <div>
+          <label for="categoriaId" class="mb-1 block text-xs text-texto-secundario">Categoria</label>
+          <select id="categoriaId" name="categoriaId"
+                  class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto"
+                  th:classappend="${form != null and #fields.hasErrors('categoriaId')} ? 'border-alerta'">
+            <option value="">Escolha a categoria</option>
+            <option th:each="c : ${categorias}" th:value="${c.id}"
+                    th:selected="${form != null ? form.categoriaId == c.id : categoriaSelecionadaId == c.id}"
+                    th:text="${c.nome}">Categoria</option>
+          </select>
+          <p th:if="${form != null and #fields.hasErrors('categoriaId')}" class="mt-1 text-sm text-alerta" th:errors="*{categoriaId}">Erro</p>
+        </div>
       </div>
 
       <div>
-        <label for="contratoId" class="mb-1 block text-xs text-texto-secundario">Contrato (opcional)</label>
-        <select id="contratoId" name="contratoId"
-                hx-get="/despesas/nova/dados-contrato" hx-trigger="change" hx-target="#bloco-parcelas-valor" hx-swap="outerHTML"
-                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
-          <option value="">Sem contrato</option>
-          <option th:each="ct : ${contratos}" th:value="${ct.id}"
-                  th:selected="${form != null ? form.contratoId == ct.id : contratoSelecionadoId == ct.id}"
-                  th:text="${ct.objeto}">Contrato</option>
-        </select>
-      </div>
-    </div>
-
-    <div>
-      <label for="descricao" class="mb-1 block text-xs text-texto-secundario">Descrição</label>
-      <input id="descricao" type="text" th:field="*{descricao}"
-             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto"
-             th:classappend="${#fields.hasErrors('descricao')} ? 'border-alerta'">
-      <p th:if="${#fields.hasErrors('descricao')}" class="mt-1 text-sm text-alerta" th:errors="*{descricao}">Erro</p>
-    </div>
-
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <div>
-        <label for="competencia" class="mb-1 block text-xs text-texto-secundario">Competência</label>
-        <input id="competencia" type="month" th:field="*{competencia}"
-               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums"
-               th:classappend="${#fields.hasErrors('competencia')} ? 'border-alerta'">
-        <p th:if="${#fields.hasErrors('competencia')}" class="mt-1 text-sm text-alerta" th:errors="*{competencia}">Erro</p>
-      </div>
-      <div>
-        <label for="nfNumero" class="mb-1 block text-xs text-texto-secundario">Número da NF</label>
-        <input id="nfNumero" type="text" th:field="*{nfNumero}"
+        <label for="descricao" class="mb-1 block text-xs text-texto-secundario">Descrição</label>
+        <input id="descricao" type="text" th:field="*{descricao}"
+               placeholder="Ex.: Monitoramento eletrônico referente a outubro/2026"
                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto"
-               th:classappend="${#fields.hasErrors('nfNumero')} ? 'border-alerta'">
-        <p th:if="${#fields.hasErrors('nfNumero')}" class="mt-1 text-sm text-alerta" th:errors="*{nfNumero}">Erro</p>
+               th:classappend="${#fields.hasErrors('descricao')} ? 'border-alerta'">
+        <p th:if="${#fields.hasErrors('descricao')}" class="mt-1 text-sm text-alerta" th:errors="*{descricao}">Erro</p>
       </div>
-      <div>
-        <label for="nfData" class="mb-1 block text-xs text-texto-secundario">Data da NF</label>
-        <input id="nfData" type="date" th:field="*{nfData}"
-               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums"
-               th:classappend="${#fields.hasErrors('nfData')} ? 'border-alerta'">
-        <p th:if="${#fields.hasErrors('nfData')}" class="mt-1 text-sm text-alerta" th:errors="*{nfData}">Erro</p>
-      </div>
-    </div>
+    </section>
 
-    <div id="bloco-parcelas-valor" th:fragment="blocoParcelasValor" class="flex flex-col gap-4">
-      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <!-- 2. Documento fiscal e vencimento -->
+    <section class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+      <h2 class="text-base font-semibold text-texto">Documento fiscal e vencimento</h2>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div>
+          <label for="competencia" class="mb-1 block text-xs text-texto-secundario">Competência</label>
+          <input id="competencia" type="month" th:field="*{competencia}"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums"
+                 th:classappend="${#fields.hasErrors('competencia')} ? 'border-alerta'">
+          <p th:if="${#fields.hasErrors('competencia')}" class="mt-1 text-sm text-alerta" th:errors="*{competencia}">Erro</p>
+        </div>
+        <div>
+          <label for="nfNumero" class="mb-1 block text-xs text-texto-secundario">Nº da NF</label>
+          <input id="nfNumero" type="text" th:field="*{nfNumero}"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums"
+                 th:classappend="${#fields.hasErrors('nfNumero')} ? 'border-alerta'"
+                 th:attr="aria-invalid=${#fields.hasErrors('nfNumero')} ? 'true' : null">
+          <p th:if="${#fields.hasErrors('nfNumero')}" class="mt-1 text-sm text-alerta" th:errors="*{nfNumero}">Erro</p>
+        </div>
+        <div>
+          <label for="nfData" class="mb-1 block text-xs text-texto-secundario">Data da NF</label>
+          <input id="nfData" type="date" th:field="*{nfData}"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums"
+                 th:classappend="${#fields.hasErrors('nfData')} ? 'border-alerta'">
+          <p th:if="${#fields.hasErrors('nfData')}" class="mt-1 text-sm text-alerta" th:errors="*{nfData}">Erro</p>
+        </div>
+      </div>
+
+      <!-- Trocado pelo HTMX ao escolher o contrato (com o bloco de valores, por hx-swap-oob). -->
+      <div id="bloco-parcelas" th:fragment="blocoParcelas" class="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div>
           <label for="parcela" class="mb-1 block text-xs text-texto-secundario">Parcela</label>
           <input id="parcela" name="parcela" type="number" min="1"
@@ -134,88 +146,109 @@
           <p th:if="${form != null and #fields.hasErrors('dataPagamento')}" class="mt-1 text-sm text-alerta" th:errors="*{dataPagamento}">Erro</p>
         </div>
       </div>
+    </section>
 
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <!-- 3. Origem do recurso e valores -->
+    <section class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+      <h2 class="text-base font-semibold text-texto">Origem do recurso e valores</h2>
+
+      <fieldset>
+        <legend class="mb-1 text-xs text-texto-secundario">Origem do recurso</legend>
+        <div class="flex flex-wrap gap-2">
+          <label th:each="o : ${origensRecurso}" class="cursor-pointer">
+            <input type="radio" th:field="*{origemRecurso}" th:value="${o}" class="peer sr-only">
+            <span class="inline-flex min-h-11 items-center rounded-campo border border-borda bg-superficie px-4 text-sm text-texto peer-checked:border-destaque peer-checked:bg-destaque-fundo peer-checked:font-semibold peer-checked:text-destaque peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-destaque"
+                  th:text="${o.rotulo}">Previsão orçamentária</span>
+          </label>
+        </div>
+        <p th:if="${#fields.hasErrors('origemRecurso')}" class="mt-1 text-sm text-alerta" th:errors="*{origemRecurso}">Erro</p>
+      </fieldset>
+
+      <!-- Sem formulário (resposta do contrato via HTMX) este bloco vem com hx-swap-oob. -->
+      <div id="bloco-valores" th:fragment="blocoValores"
+           th:attr="hx-swap-oob=${form == null} ? 'true' : null"
+           class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label for="valorLiquido" class="mb-1 block text-xs text-texto-secundario">Valor líquido (R$)</label>
-          <input id="valorLiquido" name="valorLiquido" type="text" inputmode="decimal" oninput="atualizarTotalDespesa()"
-                 th:value="${sugestaoContrato != null and sugestaoContrato.valorReferencia != null ? sugestaoContrato.valorReferencia : (form != null ? form.valorLiquido : '')}"
-                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums"
-                 th:classappend="${form != null and #fields.hasErrors('valorLiquido')} ? 'border-alerta'">
+          <input th:if="${form != null}" id="valorLiquido" type="text" inputmode="decimal" placeholder="0,00"
+                 th:field="*{valorLiquido}" oninput="atualizarTotalDespesa()"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-right text-base text-texto tabular-nums"
+                 th:classappend="${#fields.hasErrors('valorLiquido')} ? 'border-alerta'">
+          <input th:if="${form == null}" id="valorLiquido" name="valorLiquido" type="text" inputmode="decimal" placeholder="0,00"
+                 th:value="${sugestaoContrato != null ? @fmt.numeroDecimal(sugestaoContrato.valorReferencia) : ''}"
+                 oninput="atualizarTotalDespesa()"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-right text-base text-texto tabular-nums">
           <p th:if="${form != null and #fields.hasErrors('valorLiquido')}" class="mt-1 text-sm text-alerta" th:errors="*{valorLiquido}">Erro</p>
         </div>
         <div>
           <label for="issRetido" class="mb-1 block text-xs text-texto-secundario">ISS retido (R$)</label>
-          <input id="issRetido" name="issRetido" type="text" inputmode="decimal" oninput="atualizarTotalDespesa()"
-                 th:value="${form != null ? form.issRetido : '0.00'}"
-                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums"
-                 th:classappend="${form != null and #fields.hasErrors('issRetido')} ? 'border-alerta'">
+          <input th:if="${form != null}" id="issRetido" type="text" inputmode="decimal" placeholder="0,00"
+                 th:field="*{issRetido}" oninput="atualizarTotalDespesa()"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-right text-base text-texto tabular-nums"
+                 th:classappend="${#fields.hasErrors('issRetido')} ? 'border-alerta'">
+          <input th:if="${form == null}" id="issRetido" name="issRetido" type="text" inputmode="decimal" value="0,00"
+                 oninput="atualizarTotalDespesa()"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-right text-base text-texto tabular-nums">
           <p th:if="${form != null and #fields.hasErrors('issRetido')}" class="mt-1 text-sm text-alerta" th:errors="*{issRetido}">Erro</p>
         </div>
         <div>
-          <label for="federalRetido" class="mb-1 block text-xs text-texto-secundario">Imposto federal retido (R$)</label>
-          <input id="federalRetido" name="federalRetido" type="text" inputmode="decimal" oninput="atualizarTotalDespesa()"
-                 th:value="${form != null ? form.federalRetido : '0.00'}"
-                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums"
-                 th:classappend="${form != null and #fields.hasErrors('federalRetido')} ? 'border-alerta'">
+          <label for="federalRetido" class="mb-1 block text-xs text-texto-secundario">Tributos federais retidos (R$)</label>
+          <input th:if="${form != null}" id="federalRetido" type="text" inputmode="decimal" placeholder="0,00"
+                 th:field="*{federalRetido}" oninput="atualizarTotalDespesa()"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-right text-base text-texto tabular-nums"
+                 th:classappend="${#fields.hasErrors('federalRetido')} ? 'border-alerta'">
+          <input th:if="${form == null}" id="federalRetido" name="federalRetido" type="text" inputmode="decimal" value="0,00"
+                 oninput="atualizarTotalDespesa()"
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-right text-base text-texto tabular-nums">
           <p th:if="${form != null and #fields.hasErrors('federalRetido')}" class="mt-1 text-sm text-alerta" th:errors="*{federalRetido}">Erro</p>
+        </div>
+        <div class="flex flex-col justify-end">
+          <p class="text-xs text-texto-secundario">Valor total (calculado automaticamente)</p>
+          <p id="valor-total-exibido" class="flex min-h-11 items-center justify-end whitespace-nowrap text-lg font-semibold tabular-nums text-texto"
+             th:text="${@fmt.dinheiro(sugestaoContrato != null and sugestaoContrato.valorReferencia != null ? sugestaoContrato.valorReferencia : (form != null and form.valorTotalCalculado != null ? form.valorTotalCalculado : 0))}">R$ 0,00</p>
         </div>
       </div>
 
-      <div class="rounded-campo border border-borda bg-fundo px-3 py-2">
-        <p class="text-xs text-texto-secundario">Valor total (calculado automaticamente)</p>
-        <p id="valor-total-exibido" class="mt-0.5 text-lg font-semibold tabular-nums text-texto"
-           th:text="${@fmt.dinheiro(sugestaoContrato != null and sugestaoContrato.valorReferencia != null ? sugestaoContrato.valorReferencia : (form != null ? form.valorTotalCalculado : 0))}">R$ 0,00</p>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div>
+          <label for="formaPagamento" class="mb-1 block text-xs text-texto-secundario">Forma de pagamento</label>
+          <select id="formaPagamento" th:field="*{formaPagamento}"
+                  class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+            <option th:each="fp : ${formasPagamento}" th:value="${fp}" th:text="${fp.rotulo}">Boleto</option>
+          </select>
+        </div>
+        <div>
+          <label for="tipoGasto" class="mb-1 block text-xs text-texto-secundario">Tipo de gasto</label>
+          <select id="tipoGasto" th:field="*{tipoGasto}"
+                  class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+            <option th:each="tg : ${tiposGasto}" th:value="${tg}" th:text="${tg.rotulo}">Eventual</option>
+          </select>
+        </div>
+        <div>
+          <label for="contaId" class="mb-1 block text-xs text-texto-secundario">Conta (opcional)</label>
+          <select id="contaId" th:field="*{contaId}"
+                  class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+            <option value="">Definir no pagamento</option>
+            <option th:each="ct : ${contas}" th:value="${ct.id}" th:text="${ct.nome}">Sicoob</option>
+          </select>
+        </div>
       </div>
-    </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <div>
-        <label for="formaPagamento" class="mb-1 block text-xs text-texto-secundario">Forma de pagamento</label>
-        <select id="formaPagamento" th:field="*{formaPagamento}"
-                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
-          <option th:each="fp : ${formasPagamento}" th:value="${fp}" th:text="${fp.rotulo}">Boleto</option>
-        </select>
+        <label for="justificativaValor" class="mb-1 block text-xs text-texto-secundario">Justificativa de diferença do contrato (se houver)</label>
+        <textarea id="justificativaValor" rows="2" th:field="*{justificativaValor}"
+                  class="w-full rounded-campo border border-borda bg-superficie p-3 text-base text-texto"
+                  th:classappend="${#fields.hasErrors('justificativaValor')} ? 'border-alerta'"></textarea>
+        <p th:if="${#fields.hasErrors('justificativaValor')}" class="mt-1 text-sm text-alerta" th:errors="*{justificativaValor}">Erro</p>
       </div>
-      <div>
-        <label for="origemRecurso" class="mb-1 block text-xs text-texto-secundario">Origem do recurso</label>
-        <select id="origemRecurso" th:field="*{origemRecurso}"
-                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto"
-                th:classappend="${#fields.hasErrors('origemRecurso')} ? 'border-alerta'">
-          <option th:each="o : ${origensRecurso}" th:value="${o}" th:text="${o.rotulo}">Previsão</option>
-        </select>
-        <p th:if="${#fields.hasErrors('origemRecurso')}" class="mt-1 text-sm text-alerta" th:errors="*{origemRecurso}">Erro</p>
-      </div>
-    </div>
+    </section>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <!-- 4. Anexos: arquivo ou foto da câmera -->
+    <section class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
       <div>
-        <label for="tipoGasto" class="mb-1 block text-xs text-texto-secundario">Tipo de gasto</label>
-        <select id="tipoGasto" th:field="*{tipoGasto}"
-                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
-          <option th:each="tg : ${tiposGasto}" th:value="${tg}" th:text="${tg.rotulo}">Eventual</option>
-        </select>
+        <h2 class="text-base font-semibold text-texto">Anexos</h2>
+        <p class="mt-0.5 text-xs text-texto-secundario">PDF, JPG, PNG ou HEIC até 10 MB. No celular, dá para tirar a foto na hora.</p>
       </div>
-      <div>
-        <label for="contaId" class="mb-1 block text-xs text-texto-secundario">Conta (opcional)</label>
-        <select id="contaId" th:field="*{contaId}"
-                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
-          <option value="">Definir no pagamento</option>
-          <option th:each="ct : ${contas}" th:value="${ct.id}" th:text="${ct.nome}">Sicoob</option>
-        </select>
-      </div>
-    </div>
-
-    <div>
-      <label for="justificativaValor" class="mb-1 block text-xs text-texto-secundario">Justificativa de diferença do contrato (se houver)</label>
-      <textarea id="justificativaValor" rows="2" th:field="*{justificativaValor}"
-                class="w-full rounded-campo border border-borda bg-superficie p-3 text-base text-texto"
-                th:classappend="${#fields.hasErrors('justificativaValor')} ? 'border-alerta'"></textarea>
-      <p th:if="${#fields.hasErrors('justificativaValor')}" class="mt-1 text-sm text-alerta" th:errors="*{justificativaValor}">Erro</p>
-    </div>
-
-    <fieldset class="flex flex-col gap-3 rounded-campo border border-borda p-3">
-      <legend class="px-1 text-xs text-texto-secundario">Comprovantes (PDF, JPG, PNG ou HEIC até 10 MB)</legend>
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div>
           <label for="tipoComprovante" class="mb-1 block text-xs text-texto-secundario">Tipo</label>
@@ -227,11 +260,11 @@
         <div class="sm:col-span-2">
           <label for="arquivo" class="mb-1 block text-xs text-texto-secundario">Arquivo ou foto da câmera</label>
           <input id="arquivo" name="arquivo" type="file" accept="application/pdf,image/*" capture="environment"
-                 class="min-h-11 w-full text-sm text-texto">
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 py-2 text-sm text-texto"
+                 th:classappend="${#fields.hasErrors('arquivo')} ? 'border-alerta'">
           <p th:if="${#fields.hasErrors('arquivo')}" class="mt-1 text-sm text-alerta" th:errors="*{arquivo}">Erro</p>
         </div>
       </div>
-
       <div class="grid grid-cols-1 gap-3 border-t border-borda pt-3 sm:grid-cols-3">
         <div>
           <label for="tipoComprovanteExtra" class="mb-1 block text-xs text-texto-secundario">Comprovante adicional</label>
@@ -243,30 +276,40 @@
         <div class="sm:col-span-2">
           <label for="arquivoExtra" class="mb-1 block text-xs text-texto-secundario">Segundo arquivo (ex.: ata, boleto)</label>
           <input id="arquivoExtra" name="arquivoExtra" type="file" accept="application/pdf,image/*" capture="environment"
-                 class="min-h-11 w-full text-sm text-texto">
+                 class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 py-2 text-sm text-texto">
         </div>
       </div>
-    </fieldset>
+      <p th:if="${#fields.hasErrors() and not #fields.hasErrors('arquivo')}" class="text-xs text-texto-secundario">
+        Por segurança, o navegador não guarda os arquivos escolhidos quando a tela volta com erro. Escolha-os de novo.
+      </p>
+    </section>
 
-    <div class="flex flex-wrap gap-3">
-      <button type="submit" name="acao" value="enviar"
-              class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
-        Enviar para aprovação
-      </button>
+    <div class="flex flex-wrap items-center justify-end gap-3">
       <button type="submit" name="acao" value="rascunho"
               class="inline-flex min-h-11 items-center justify-center rounded-campo border border-borda bg-superficie px-4 text-sm text-texto">
         Salvar rascunho
+      </button>
+      <button type="submit" name="acao" value="enviar"
+              class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-6 text-sm font-semibold text-white">
+        Enviar para aprovação
       </button>
     </div>
   </form>
 
   <script>
+    // Mesma regra de ValoresMonetarios.ler: com vírgula, ela é o decimal; sem vírgula, ponto em
+    // grupos de três é milhar ("1.500") e ponto com um ou dois dígitos é decimal ("150.00").
     function lerValor(id) {
       var el = document.getElementById(id);
       if (!el || !el.value) return 0;
-      var n = parseFloat(el.value.replace(/\./g, '').replace(',', '.'));
-      if (isNaN(n)) n = parseFloat(el.value.replace(',', '.'));
-      return isNaN(n) ? 0 : n;
+      var t = el.value.replace(/R\$|\s| /g, '');
+      if (t.indexOf(',') >= 0) {
+        t = t.replace(/\./g, '').replace(',', '.');
+      } else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) {
+        t = t.replace(/\./g, '');
+      }
+      var n = Number(t);
+      return isFinite(n) ? n : 0;
     }
     function atualizarTotalDespesa() {
       var total = lerValor('valorLiquido') + lerValor('issRetido') + lerValor('federalRetido');

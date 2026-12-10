@@ -276,7 +276,7 @@ class ConciliacaoWebTest extends IntegracaoTest {
                 .param("descricao", "PIX SEM LANCAMENTO"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("PIX SEM LANCAMENTO")))
-        .andExpect(content().string(containsString("350.00")));
+        .andExpect(content().string(containsString("350,00")));
   }
 
   private LancamentoExtrato buscarPorFitid(String fitid) {

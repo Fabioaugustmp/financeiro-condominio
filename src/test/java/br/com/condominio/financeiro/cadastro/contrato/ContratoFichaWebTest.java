@@ -84,6 +84,20 @@ class ContratoFichaWebTest extends IntegracaoTest {
         .contains("D0533")
         .contains("New Line Segurança");
 
+    // FIN-095: ao editar, as datas voltam no formato do <input type="date"> (antes saía "10/5/26"
+    // e o campo aparecia vazio).
+    if (monitoramento.getInicio() != null) {
+      usuarioAtual.definir(
+          Usuario.novo("fin-ficha@condominio.com", "Financeiro", Perfil.FINANCEIRO));
+      var edicao =
+          mvc.perform(get("/cadastros/contratos/{id}/editar", monitoramento.getId()))
+              .andExpect(status().isOk())
+              .andReturn();
+      assertThat(edicao.getResponse().getContentAsString())
+          .contains("value=\"" + monitoramento.getInicio() + "\"");
+      usuarioAtual.definir(Usuario.novo("rev-ficha@condominio.com", "Revisor", Perfil.REVISOR));
+    }
+
     // Contrato da Guardia mostra último reajuste observado (66.675,00 -> 73.211,08).
     Contrato guardia =
         contratos.findAllByOrderByObjetoAsc().stream()

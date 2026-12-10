@@ -313,7 +313,7 @@ class DespesaController {
   String dadosContrato(@RequestParam(required = false) Long contratoId, Model modelo) {
     FormularioDespesaAux.SugestaoContrato sugestao = servico.sugestaoContrato(contratoId);
     modelo.addAttribute("sugestaoContrato", sugestao);
-    return "despesas/nova :: blocoParcelasValor";
+    return "despesas/nova-contrato";
   }
 
   @PostMapping
