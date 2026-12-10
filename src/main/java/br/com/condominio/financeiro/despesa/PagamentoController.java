@@ -2,7 +2,12 @@ package br.com.condominio.financeiro.despesa;
 
 import br.com.condominio.financeiro.armazenamento.ArquivoEnviado;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
+import br.com.condominio.financeiro.comum.lista.Htmx;
+import br.com.condominio.financeiro.comum.lista.PaginaLista;
+import br.com.condominio.financeiro.comum.lista.ParametrosLista;
 import br.com.condominio.financeiro.despesa.regras.ValidacaoDespesaException;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -30,13 +35,58 @@ class PagamentoController {
     this.clock = clock;
   }
 
+  /** Fila "A pagar" com busca, filtros, ordenação e paginação no banco (FIN-043, FIN-102). */
   @GetMapping
-  String lista(Model modelo) {
-    modelo.addAttribute("despesas", servico.listarAPagar());
+  String lista(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) String categoriaId,
+      @RequestParam(required = false) String vencidas,
+      @RequestParam(required = false) String ordem,
+      @RequestParam(required = false) String pagina,
+      @RequestParam(required = false) String tamanho,
+      HttpServletRequest requisicao,
+      Model modelo) {
+    FiltroAPagar filtro =
+        new FiltroAPagar(ParametrosLista.longo(categoriaId), ParametrosLista.ligado(vencidas), q);
+    ConsultaLista consulta = ConsultaLista.de(q, pagina, tamanho, ordem, FiltroAPagar.ORDENACAO);
+    FormularioDespesaAux.Opcoes opcoes = servico.opcoesFiltro();
+    PaginaLista<Despesa> lista =
+        PaginaLista.de(
+                servico.pesquisarAPagar(filtro, consulta),
+                consulta,
+                "/a-pagar",
+                "resultados-a-pagar")
+            .filtro(
+                "categoriaId",
+                filtro.categoriaId(),
+                "Categoria",
+                opcoes.categorias().stream()
+                    .filter(c -> c.getId().equals(filtro.categoriaId()))
+                    .map(c -> c.getNome())
+                    .findFirst()
+                    .orElse("—"))
+            .filtro("vencidas", filtro.apenasVencidas(), "Vencidas");
+    modelo.addAttribute("filtro", filtro);
+    modelo.addAttribute("lista", lista);
     modelo.addAttribute("contas", servico.listarContasParaPagamento());
     modelo.addAttribute("hoje", LocalDate.now(clock));
+    if (Htmx.parcial(requisicao)) {
+      return "despesas/a-pagar :: resultados";
+    }
+    modelo.addAttribute("categorias", opcoes.categorias());
     modelo.addAttribute("menuAtivo", "a-pagar");
     return "despesas/a-pagar";
+  }
+
+  /** Volta para a mesma página e filtros da fila depois de pagar; só aceita a própria rota. */
+  private static String voltarPara(String voltar) {
+    if (voltar != null
+        && voltar.startsWith("/a-pagar")
+        && !voltar.contains("//")
+        && voltar.chars().noneMatch(Character::isISOControl)) {
+      return "redirect:" + voltar;
+    }
+    return "redirect:/a-pagar";
   }
 
   @PostMapping("/{id}/pagar")
@@ -46,6 +96,7 @@ class PagamentoController {
           LocalDate dataPagamento,
       @RequestParam(required = false) Long contaId,
       @RequestParam(name = "comprovante", required = false) MultipartFile comprovante,
+      @RequestParam(required = false) String voltar,
       RedirectAttributes redirecionamento)
       throws IOException {
     ArquivoEnviado arquivo = null;
@@ -62,6 +113,6 @@ class PagamentoController {
       String msg = e.getViolacoes().isEmpty() ? e.getMessage() : e.getViolacoes().get(0).mensagem();
       redirecionamento.addFlashAttribute("erro", msg);
     }
-    return "redirect:/a-pagar";
+    return voltarPara(voltar);
   }
 }

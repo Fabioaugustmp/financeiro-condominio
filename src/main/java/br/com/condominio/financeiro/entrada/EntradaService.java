@@ -8,6 +8,8 @@ import br.com.condominio.financeiro.cadastro.conta.Conta;
 import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.comum.lista.BuscaTexto;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
 import br.com.condominio.financeiro.despesa.Comprovante;
 import br.com.condominio.financeiro.despesa.ComprovanteRepository;
 import br.com.condominio.financeiro.despesa.TipoComprovante;
@@ -19,11 +21,15 @@ import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
 import br.com.condominio.financeiro.usuario.UsuarioRepository;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -67,6 +73,53 @@ public class EntradaService {
 
   public static String formatarCodigo(long numero) {
     return String.format("E%04d", numero);
+  }
+
+  /**
+   * Lista paginada no banco, com busca, filtros e ordenação, e os totais do resultado inteiro
+   * calculados no banco: receitas, dívidas (adiantamento da garantidora) e geral (FIN-102).
+   */
+  @Transactional(readOnly = true)
+  public ListaEntradas pesquisar(FiltroEntradas filtro, ConsultaLista consulta) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    Specification<Entrada> spec =
+        (root, query, cb) -> {
+          List<Predicate> predicados = new ArrayList<>();
+          if (filtro.competencia() != null) {
+            predicados.add(cb.equal(root.get("competencia"), filtro.competencia()));
+          }
+          if (filtro.contaId() != null) {
+            predicados.add(cb.equal(root.get("conta").get("id"), filtro.contaId()));
+          }
+          if (filtro.origem() != null) {
+            predicados.add(cb.equal(root.get("origem"), filtro.origem()));
+          }
+          Predicate busca =
+              BuscaTexto.contem(
+                  cb,
+                  filtro.busca(),
+                  root.<String>get("codigo"),
+                  root.<String>get("pagante"),
+                  root.<String>get("descricao"));
+          if (busca != null) {
+            predicados.add(busca);
+          }
+          return cb.and(predicados.toArray(new Predicate[0]));
+        };
+    Page<Entrada> pagina = consulta.executar(p -> entradas.findAll(spec, p));
+    BigDecimal receitas = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
+    BigDecimal dividas = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
+    BigDecimal geral = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_EVEN);
+    for (Map.Entry<OrigemEntrada, BigDecimal> soma : entradas.somarPorOrigem(spec).entrySet()) {
+      BigDecimal v = soma.getValue().setScale(2, RoundingMode.HALF_EVEN);
+      geral = geral.add(v);
+      if (soma.getKey().isDivida()) {
+        dividas = dividas.add(v);
+      } else if (soma.getKey() != OrigemEntrada.TRANSFERENCIA_INTERNA) {
+        receitas = receitas.add(v);
+      }
+    }
+    return new ListaEntradas(pagina, receitas, dividas, geral);
   }
 
   @Transactional(readOnly = true)

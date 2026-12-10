@@ -10,62 +10,100 @@
 
   <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
 
-  <div class="flex flex-wrap items-end justify-between gap-3">
-    <form method="get" th:action="@{/cadastros/fornecedores}" class="flex flex-wrap items-end gap-2" role="search">
-      <div>
-        <label for="busca" class="mb-1 block text-xs text-texto-secundario">Buscar</label>
-        <input id="busca" name="busca" type="search" th:value="${busca}"
-               class="min-h-11 w-full min-w-48 rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
-      </div>
-      <label class="flex min-h-11 items-center gap-2 text-sm text-texto">
-        <input type="checkbox" name="semDocumento" value="true" th:checked="${semDocumento}" class="size-5 accent-destaque">
-        Sem CNPJ ou CPF
-      </label>
-      <button type="submit"
-              class="min-h-11 rounded-campo border border-borda px-4 text-sm text-texto">Filtrar</button>
-    </form>
+  <div class="flex justify-end">
     <a th:if="${podePropor or podeEditar}" th:href="@{/cadastros/fornecedores/novo}"
        class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white"
        th:text="${podeEditar} ? 'Novo fornecedor' : 'Propor fornecedor'">Novo fornecedor</a>
   </div>
 
-  <p th:if="${#lists.isEmpty(fornecedores)}"
-     class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
-    Nenhum fornecedor encontrado.
-  </p>
+  <form th:replace="~{fragmentos/lista :: formulario(${lista}, 'Nome, grafia antiga, CPF ou CNPJ', ~{cadastros/fornecedores/lista :: filtrosFornecedores})}"></form>
 
-  <div th:unless="${#lists.isEmpty(fornecedores)}" class="overflow-x-auto rounded-painel border border-borda bg-superficie">
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="border-b border-borda text-xs text-texto-secundario">
-          <th scope="col" class="h-10 px-3 text-left font-normal">Nome</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">CPF ou CNPJ</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Tipo</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Situação</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr th:each="f : ${fornecedores}" class="h-10 border-b border-borda last:border-b-0">
-          <td class="px-3" th:text="${f.nome}">Nome</td>
-          <td class="px-3 tabular-nums">
-            <span th:if="${f.documento == null}" class="text-atencao">Pendente</span>
+  <div th:fragment="resultados"
+       th:replace="~{fragmentos/lista :: resultados(${lista}, ~{cadastros/fornecedores/lista :: tabelaFornecedores}, 'fornecedor', 'fornecedores', 'Nenhum fornecedor cadastrado ainda.')}"></div>
+
+  <!-- Definições usadas pelos fragmentos acima; não aparecem sozinhas. -->
+  <th:block th:if="${false}">
+
+    <th:block th:fragment="filtrosFornecedores">
+      <div>
+        <label for="tipo" class="mb-1 block text-xs text-texto-secundario">Tipo</label>
+        <select id="tipo" name="tipo"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todos</option>
+          <option th:each="t : ${tipos}" th:value="${t}" th:selected="${filtro.tipo == t}" th:text="${t.rotulo}">Pessoa jurídica</option>
+        </select>
+      </div>
+      <div>
+        <label for="situacao" class="mb-1 block text-xs text-texto-secundario">Situação</label>
+        <select id="situacao" name="situacao"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todas</option>
+          <option th:each="s : ${situacoes}" th:value="${s}" th:selected="${filtro.situacao == s}" th:text="${s.rotulo}">Ativo</option>
+        </select>
+      </div>
+      <label class="flex min-h-11 items-center gap-2 self-end text-sm text-texto">
+        <input type="checkbox" name="semDocumento" value="true" th:checked="${filtro.semDocumento}" class="size-5 accent-destaque">
+        Sem CNPJ ou CPF
+      </label>
+    </th:block>
+
+    <th:block th:fragment="tabelaFornecedores">
+      <div class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'nome', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'documento', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'tipo', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'situacao', 'left')}"></th>
+              <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="f : ${lista.itens}" class="h-10 border-b border-borda last:border-b-0">
+              <td class="px-3" th:text="${f.nome}">Nome</td>
+              <td class="px-3 tabular-nums">
+                <span th:if="${f.documento == null}" class="text-atencao">Pendente</span>
+                <span th:unless="${f.documento == null}" th:text="${#strings.length(f.documento) == 11} ? ${@fmt.cpfMascarado(f.documento)} : ${@fmt.documento(f.documento)}">Documento</span>
+              </td>
+              <td class="px-3" th:text="${f.tipo.rotulo}">Tipo</td>
+              <td class="px-3" th:text="${f.situacao.rotulo}">Situação</td>
+              <td class="px-3 text-right">
+                <div class="inline-flex items-center justify-end gap-3">
+                  <a th:href="@{/cadastros/fornecedores/{id}/historico(id=${f.id})}"
+                     class="inline-flex min-h-11 items-center text-sm text-destaque">Histórico<span class="sr-only"> de <th:block th:text="${f.nome}"></th:block></span></a>
+                  <a th:if="${podeEditar}" th:href="@{/cadastros/fornecedores/{id}/editar(id=${f.id})}"
+                     class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${f.nome}"></th:block></span></a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="flex flex-col divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+        <li th:each="f : ${lista.itens}" class="flex flex-col gap-1 p-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-semibold text-texto" th:text="${f.nome}">Nome</span>
+            <span class="shrink-0 text-xs text-texto-secundario" th:text="${f.situacao.rotulo}">Ativo</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-2 text-xs text-texto-secundario tabular-nums">
+            <span th:if="${f.documento == null}" class="text-atencao">CPF/CNPJ pendente</span>
             <span th:unless="${f.documento == null}" th:text="${#strings.length(f.documento) == 11} ? ${@fmt.cpfMascarado(f.documento)} : ${@fmt.documento(f.documento)}">Documento</span>
-          </td>
-          <td class="px-3" th:text="${f.tipo.rotulo}">Tipo</td>
-          <td class="px-3" th:text="${f.situacao.rotulo}">Situação</td>
-          <td class="px-3 text-right">
-            <div class="inline-flex items-center justify-end gap-3">
-              <a th:href="@{/cadastros/fornecedores/{id}/historico(id=${f.id})}"
-                 class="inline-flex min-h-11 items-center text-sm text-destaque">Histórico<span class="sr-only"> de <th:block th:text="${f.nome}"></th:block></span></a>
-              <a th:if="${podeEditar}" th:href="@{/cadastros/fornecedores/{id}/editar(id=${f.id})}"
-                 class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${f.nome}"></th:block></span></a>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+            <span aria-hidden="true">·</span>
+            <span th:text="${f.tipo.rotulo}">Tipo</span>
+          </div>
+          <div class="flex gap-4">
+            <a th:href="@{/cadastros/fornecedores/{id}/historico(id=${f.id})}"
+               class="inline-flex min-h-11 items-center text-sm text-destaque">Histórico<span class="sr-only"> de <th:block th:text="${f.nome}"></th:block></span></a>
+            <a th:if="${podeEditar}" th:href="@{/cadastros/fornecedores/{id}/editar(id=${f.id})}"
+               class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${f.nome}"></th:block></span></a>
+          </div>
+        </li>
+      </ul>
+    </th:block>
+
+  </th:block>
 
 </div>
 </body>

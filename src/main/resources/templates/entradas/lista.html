@@ -10,86 +10,124 @@
 
   <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
 
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <form method="get" th:action="@{/entradas}" class="flex items-end gap-2">
-      <div>
-        <label for="mes" class="mb-1 block text-xs text-texto-secundario">Mês (competência)</label>
-        <input id="mes" name="mes" type="month" th:value="${mes}"
-               class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
-      </div>
-      <button type="submit"
-              class="min-h-11 rounded-campo border border-borda bg-superficie px-4 text-sm font-semibold text-texto">Filtrar</button>
-      <a th:if="${mes != ''}" th:href="@{/entradas}"
-         class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm text-texto-secundario">Limpar</a>
-    </form>
-
+  <div class="flex justify-end">
     <a th:if="${podeLancar}" th:href="@{/entradas/nova}"
        class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Nova entrada</a>
   </div>
 
-  <!-- Resumo separando receitas reais de adiantamentos (dívida) -->
-  <section class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-    <div class="rounded-painel border border-borda bg-superficie p-4">
-      <p class="text-xs text-texto-secundario">Receitas do período</p>
-      <p class="mt-1 text-xl font-semibold tabular-nums text-ok"
-         th:text="${@fmt.dinheiro(resumo.totalReceitas)}">R$ 0,00</p>
-    </div>
-    <div class="rounded-painel border p-4"
-         th:classappend="${resumo.totalDividas.signum() > 0} ? 'border-atencao bg-atencao-fundo' : 'border-borda bg-superficie'">
-      <p class="text-xs text-texto-secundario">Dívida — Adiantamento da garantidora</p>
-      <p class="mt-1 text-xl font-semibold tabular-nums text-atencao"
-         th:text="${@fmt.dinheiro(resumo.totalDividas)}">R$ 0,00</p>
-      <p class="mt-0.5 text-xs text-texto-secundario">Não entra como receita</p>
-    </div>
-    <div class="rounded-painel border border-borda bg-superficie p-4">
-      <p class="text-xs text-texto-secundario">Total de entradas</p>
-      <p class="mt-1 text-xl font-semibold tabular-nums text-texto"
-         th:text="${@fmt.dinheiro(resumo.totalGeral)}">R$ 0,00</p>
-    </div>
-  </section>
+  <form th:replace="~{fragmentos/lista :: formulario(${lista}, 'Código, pagante ou descrição', ~{entradas/lista :: filtrosEntradas})}"></form>
 
-  <p th:if="${#lists.isEmpty(resumo.entradas)}"
-     class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
-    Nenhuma entrada lançada para o filtro selecionado.
-  </p>
+  <div th:fragment="resultados"
+       th:replace="~{fragmentos/lista :: resultadosComTopo(${lista}, ~{entradas/lista :: totaisEntradas}, ~{entradas/lista :: tabelaEntradas}, 'entrada', 'entradas', 'Nenhuma entrada lançada ainda.')}"></div>
 
-  <div th:unless="${#lists.isEmpty(resumo.entradas)}"
-       class="overflow-x-auto rounded-painel border border-borda bg-superficie">
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="border-b border-borda text-xs text-texto-secundario">
-          <th scope="col" class="h-10 px-3 text-left font-normal">Código</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Data</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Pagante</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Origem</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Conta</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Competência</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal">Valor</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr th:each="e : ${resumo.entradas}" class="border-b border-borda last:border-b-0"
+  <!-- Definições usadas pelos fragmentos acima; não aparecem sozinhas. -->
+  <th:block th:if="${false}">
+
+    <th:block th:fragment="filtrosEntradas">
+      <div>
+        <label for="mes" class="mb-1 block text-xs text-texto-secundario">Mês (competência)</label>
+        <input id="mes" name="mes" type="month" th:value="${filtro.competencia != null} ? ${#temporals.format(filtro.competencia, 'yyyy-MM')} : ''"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
+      </div>
+      <div>
+        <label for="contaId" class="mb-1 block text-xs text-texto-secundario">Conta</label>
+        <select id="contaId" name="contaId"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todas</option>
+          <option th:each="c : ${contas}" th:value="${c.id}" th:selected="${filtro.contaId == c.id}" th:text="${c.nome}">Conta</option>
+        </select>
+      </div>
+      <div>
+        <label for="origem" class="mb-1 block text-xs text-texto-secundario">Origem</label>
+        <select id="origem" name="origem"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todas</option>
+          <option th:each="o : ${origens}" th:value="${o}" th:selected="${filtro.origem == o}" th:text="${o.rotulo}">Origem</option>
+        </select>
+      </div>
+    </th:block>
+
+    <!-- Totais de todo o resultado filtrado (não só da página), separando receitas de dívida. -->
+    <section th:fragment="totaisEntradas" class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="rounded-painel border border-borda bg-superficie p-4">
+        <p class="text-xs text-texto-secundario">Receitas do período</p>
+        <p class="mt-1 text-xl font-semibold tabular-nums text-ok"
+           th:text="${@fmt.dinheiro(resumo.totalReceitas)}">R$ 0,00</p>
+      </div>
+      <div class="rounded-painel border p-4"
+           th:classappend="${resumo.totalDividas.signum() > 0} ? 'border-atencao bg-atencao-fundo' : 'border-borda bg-superficie'">
+        <p class="text-xs text-texto-secundario">Dívida — Adiantamento da garantidora</p>
+        <p class="mt-1 text-xl font-semibold tabular-nums text-atencao"
+           th:text="${@fmt.dinheiro(resumo.totalDividas)}">R$ 0,00</p>
+        <p class="mt-0.5 text-xs text-texto-secundario">Não entra como receita</p>
+      </div>
+      <div class="rounded-painel border border-borda bg-superficie p-4">
+        <p class="text-xs text-texto-secundario">Total de entradas</p>
+        <p class="mt-1 text-xl font-semibold tabular-nums text-texto"
+           th:text="${@fmt.dinheiro(resumo.totalGeral)}">R$ 0,00</p>
+      </div>
+    </section>
+
+    <th:block th:fragment="tabelaEntradas">
+      <div class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'codigo', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'data', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'pagante', 'left')}"></th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Origem</th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Conta</th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'competencia', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'valor', 'right')}"></th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="e : ${lista.itens}" class="border-b border-borda last:border-b-0"
+                th:classappend="${e.isDivida()} ? 'bg-atencao-fundo'">
+              <td class="h-10 px-3 font-semibold tabular-nums" th:text="${e.codigo}">E0001</td>
+              <td class="px-3 tabular-nums" th:text="${@fmt.data(e.data)}">15/10/2026</td>
+              <td class="px-3 py-2">
+                <span class="font-semibold text-texto" th:text="${e.pagante}">Pagante</span>
+                <p class="text-xs text-texto-secundario" th:text="${e.descricao}">Descrição</p>
+              </td>
+              <td class="px-3">
+                <span th:text="${e.origem.rotulo}">Repasse</span>
+                <span th:if="${e.isDivida()}"
+                      class="ml-1 inline-flex rounded-campo border border-atencao bg-superficie px-1.5 py-0.5 text-xs font-semibold text-atencao">Dívida</span>
+              </td>
+              <td class="px-3 text-xs text-texto-secundario" th:text="${e.conta.nome}">Conta</td>
+              <td class="px-3 tabular-nums" th:text="${@fmt.competencia(e.competencia)}">10/2026</td>
+              <td class="px-3 text-right font-semibold tabular-nums" th:text="${@fmt.dinheiro(e.valor)}">R$ 0,00</td>
+              <td class="px-3" th:text="${e.status.rotulo}">Lançada</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="flex flex-col divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+        <li th:each="e : ${lista.itens}" class="flex flex-col gap-1 p-3"
             th:classappend="${e.isDivida()} ? 'bg-atencao-fundo'">
-          <td class="h-10 px-3 font-semibold tabular-nums" th:text="${e.codigo}">E0001</td>
-          <td class="px-3 tabular-nums" th:text="${@fmt.data(e.data)}">15/10/2026</td>
-          <td class="px-3 py-2">
+          <div class="flex items-baseline justify-between gap-2">
             <span class="font-semibold text-texto" th:text="${e.pagante}">Pagante</span>
-            <p class="text-xs text-texto-secundario" th:text="${e.descricao}">Descrição</p>
-          </td>
-          <td class="px-3">
+            <span class="shrink-0 font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(e.valor)}">R$ 0,00</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-2 text-xs text-texto-secundario">
+            <span class="tabular-nums" th:text="${e.codigo}">E0001</span>
+            <span aria-hidden="true">·</span>
+            <span class="tabular-nums" th:text="${@fmt.data(e.data)}">15/10/2026</span>
+            <span aria-hidden="true">·</span>
             <span th:text="${e.origem.rotulo}">Repasse</span>
-            <span th:if="${e.isDivida()}"
-                  class="ml-1 inline-flex rounded-campo border border-atencao bg-superficie px-1.5 py-0.5 text-xs font-semibold text-atencao">Dívida</span>
-          </td>
-          <td class="px-3 text-xs text-texto-secundario" th:text="${e.conta.nome}">Conta</td>
-          <td class="px-3 tabular-nums" th:text="${@fmt.competencia(e.competencia)}">10/2026</td>
-          <td class="px-3 text-right font-semibold tabular-nums" th:text="${@fmt.dinheiro(e.valor)}">R$ 0,00</td>
-          <td class="px-3" th:text="${e.status.rotulo}">Lançada</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+            <span th:if="${e.isDivida()}" class="font-semibold text-atencao">Dívida</span>
+            <span aria-hidden="true">·</span>
+            <span th:text="${e.status.rotulo}">Lançada</span>
+          </div>
+        </li>
+      </ul>
+    </th:block>
+
+  </th:block>
 
 </div>
 </body>

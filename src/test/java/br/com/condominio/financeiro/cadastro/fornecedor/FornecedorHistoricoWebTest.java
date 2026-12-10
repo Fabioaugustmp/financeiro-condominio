@@ -65,7 +65,11 @@ class FornecedorHistoricoWebTest extends IntegracaoTest {
 
     // REVISOR (somente leitura) vê o link na lista e acessa a tela de histórico.
     usuarioAtual.definir(Usuario.novo("rev-hist@condominio.com", "Revisor", Perfil.REVISOR));
-    var lista = mvc.perform(get("/cadastros/fornecedores")).andExpect(status().isOk()).andReturn();
+    // Busca pelo documento: o fornecedor pode não estar na primeira página da lista (FIN-101).
+    var lista =
+        mvc.perform(get("/cadastros/fornecedores").param("q", "97458533000153"))
+            .andExpect(status().isOk())
+            .andReturn();
     assertThat(lista.getResponse().getContentAsString())
         .contains("/cadastros/fornecedores/" + criado.getId() + "/historico");
 

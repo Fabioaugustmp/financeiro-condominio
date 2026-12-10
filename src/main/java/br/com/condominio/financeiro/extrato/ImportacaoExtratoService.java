@@ -3,17 +3,23 @@ package br.com.condominio.financeiro.extrato;
 import br.com.condominio.financeiro.cadastro.conta.Conta;
 import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.lista.BuscaTexto;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
 import br.com.condominio.financeiro.usuario.UsuarioRepository;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.persistence.criteria.Predicate;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,6 +61,25 @@ public class ImportacaoExtratoService {
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
     this.clock = clock;
+  }
+
+  @Transactional(readOnly = true)
+  public Page<ImportacaoExtrato> pesquisarImportacoes(
+      FiltroImportacoes filtro, ConsultaLista consulta) {
+    verificador.exigirAcao(Acao.IMPORTAR_EXTRATO);
+    Specification<ImportacaoExtrato> spec =
+        (root, query, cb) -> {
+          List<Predicate> predicados = new ArrayList<>();
+          if (filtro.contaId() != null) {
+            predicados.add(cb.equal(root.get("conta").get("id"), filtro.contaId()));
+          }
+          Predicate busca = BuscaTexto.contem(cb, filtro.busca(), root.<String>get("arquivoNome"));
+          if (busca != null) {
+            predicados.add(busca);
+          }
+          return cb.and(predicados.toArray(new Predicate[0]));
+        };
+    return consulta.executar(p -> importacoes.findAll(spec, p));
   }
 
   @Transactional(readOnly = true)

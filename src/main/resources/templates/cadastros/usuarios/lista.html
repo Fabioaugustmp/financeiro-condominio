@@ -15,33 +15,80 @@
        class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Novo usuário</a>
   </div>
 
-  <div class="overflow-x-auto rounded-painel border border-borda bg-superficie">
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="border-b border-borda text-xs text-texto-secundario">
-          <th scope="col" class="h-10 px-3 text-left font-normal">Nome</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">E-mail</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Perfil</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Acesso</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Situação</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr th:each="u : ${usuarios}" class="h-10 border-b border-borda last:border-b-0">
-          <td class="px-3" th:text="${u.nome}">Nome</td>
-          <td class="px-3" th:text="${u.email}">email</td>
-          <td class="px-3" th:text="${u.perfil.rotulo}">Perfil</td>
-          <td class="px-3 text-xs text-texto-secundario" th:text="${u.temSenha()} ? 'Senha configurada' : 'Sem senha (Google)'">Senha</td>
-          <td class="px-3" th:text="${u.ativo} ? 'Ativo' : 'Inativo'">Ativo</td>
-          <td class="px-3 text-right">
-            <a th:href="@{/cadastros/usuarios/{id}/editar(id=${u.id})}"
-               class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${u.nome}"></th:block></span></a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <form th:replace="~{fragmentos/lista :: formulario(${lista}, 'Nome ou e-mail', ~{cadastros/usuarios/lista :: filtrosUsuarios})}"></form>
+
+  <div th:fragment="resultados"
+       th:replace="~{fragmentos/lista :: resultados(${lista}, ~{cadastros/usuarios/lista :: tabelaUsuarios}, 'usuário', 'usuários', 'Nenhum usuário cadastrado.')}"></div>
+
+  <!-- Definições usadas pelos fragmentos acima; não aparecem sozinhas. -->
+  <th:block th:if="${false}">
+
+    <th:block th:fragment="filtrosUsuarios">
+      <div>
+        <label for="perfil" class="mb-1 block text-xs text-texto-secundario">Perfil</label>
+        <select id="perfil" name="perfil"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todos</option>
+          <option th:each="p : ${perfis}" th:value="${p}" th:selected="${filtro.perfil == p}" th:text="${p.rotulo}">Financeiro</option>
+        </select>
+      </div>
+      <div>
+        <label for="situacao" class="mb-1 block text-xs text-texto-secundario">Situação</label>
+        <select id="situacao" name="situacao"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todos</option>
+          <option value="ativos" th:selected="${filtro.situacaoValida() == 'ativos'}">Ativos</option>
+          <option value="inativos" th:selected="${filtro.situacaoValida() == 'inativos'}">Inativos</option>
+        </select>
+      </div>
+    </th:block>
+
+    <th:block th:fragment="tabelaUsuarios">
+      <div class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'nome', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'email', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'perfil', 'left')}"></th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Acesso</th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'situacao', 'left')}"></th>
+              <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="u : ${lista.itens}" class="h-10 border-b border-borda last:border-b-0">
+              <td class="px-3" th:text="${u.nome}">Nome</td>
+              <td class="px-3" th:text="${u.email}">email</td>
+              <td class="px-3" th:text="${u.perfil.rotulo}">Perfil</td>
+              <td class="px-3 text-xs text-texto-secundario" th:text="${u.temSenha()} ? 'Senha configurada' : 'Sem senha (Google)'">Senha</td>
+              <td class="px-3" th:text="${u.ativo} ? 'Ativo' : 'Inativo'">Ativo</td>
+              <td class="px-3 text-right">
+                <a th:href="@{/cadastros/usuarios/{id}/editar(id=${u.id})}"
+                   class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${u.nome}"></th:block></span></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="flex flex-col divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+        <li th:each="u : ${lista.itens}" class="flex items-center justify-between gap-2 p-3">
+          <div class="flex min-w-0 flex-col gap-1">
+            <span class="font-semibold text-texto" th:text="${u.nome}">Nome</span>
+            <span class="truncate text-xs text-texto-secundario" th:text="${u.email}">email</span>
+            <span class="text-xs text-texto-secundario">
+              <th:block th:text="${u.perfil.rotulo}">Perfil</th:block> ·
+              <th:block th:text="${u.ativo} ? 'Ativo' : 'Inativo'">Ativo</th:block>
+            </span>
+          </div>
+          <a th:href="@{/cadastros/usuarios/{id}/editar(id=${u.id})}"
+             class="inline-flex min-h-11 shrink-0 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${u.nome}"></th:block></span></a>
+        </li>
+      </ul>
+    </th:block>
+
+  </th:block>
 
 </div>
 </body>

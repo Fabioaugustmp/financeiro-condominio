@@ -8,6 +8,8 @@ import br.com.condominio.financeiro.cadastro.conta.Conta;
 import br.com.condominio.financeiro.cadastro.conta.ContaRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.comum.lista.BuscaTexto;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
 import br.com.condominio.financeiro.despesa.Comprovante;
 import br.com.condominio.financeiro.despesa.ComprovanteRepository;
 import br.com.condominio.financeiro.despesa.TipoComprovante;
@@ -19,8 +21,12 @@ import br.com.condominio.financeiro.usuario.Usuario;
 import br.com.condominio.financeiro.usuario.UsuarioAtual;
 import br.com.condominio.financeiro.usuario.UsuarioRepository;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -64,6 +70,33 @@ public class TransferenciaInternaService {
 
   public static String formatarCodigo(long numero) {
     return String.format("T%04d", numero);
+  }
+
+  /** Lista paginada no banco com busca, filtros e ordenação (FIN-102). */
+  @Transactional(readOnly = true)
+  public Page<TransferenciaInterna> pesquisar(FiltroTransferencias filtro, ConsultaLista consulta) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    Specification<TransferenciaInterna> spec =
+        (root, query, cb) -> {
+          List<Predicate> predicados = new ArrayList<>();
+          if (filtro.competencia() != null) {
+            predicados.add(cb.equal(root.get("competencia"), filtro.competencia()));
+          }
+          if (filtro.contaId() != null) {
+            predicados.add(
+                cb.or(
+                    cb.equal(root.get("contaOrigem").get("id"), filtro.contaId()),
+                    cb.equal(root.get("contaDestino").get("id"), filtro.contaId())));
+          }
+          Predicate busca =
+              BuscaTexto.contem(
+                  cb, filtro.busca(), root.<String>get("codigo"), root.<String>get("motivo"));
+          if (busca != null) {
+            predicados.add(busca);
+          }
+          return cb.and(predicados.toArray(new Predicate[0]));
+        };
+    return consulta.executar(p -> transferencias.findAll(spec, p));
   }
 
   @Transactional(readOnly = true)

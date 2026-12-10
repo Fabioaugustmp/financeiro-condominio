@@ -1,7 +1,14 @@
 package br.com.condominio.financeiro.extrato;
 
+import br.com.condominio.financeiro.cadastro.conta.Conta;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
+import br.com.condominio.financeiro.comum.lista.Htmx;
+import br.com.condominio.financeiro.comum.lista.PaginaLista;
+import br.com.condominio.financeiro.comum.lista.ParametrosLista;
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,10 +29,41 @@ class ExtratoController {
     this.importacaoService = importacaoService;
   }
 
+  /** Upload e histórico de importações com busca, filtro, ordenação e paginação (FIN-102). */
   @GetMapping
-  String index(Model modelo) {
-    modelo.addAttribute("contas", importacaoService.listarContas());
-    modelo.addAttribute("importacoes", importacaoService.listarImportacoes());
+  String index(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) String contaId,
+      @RequestParam(required = false) String ordem,
+      @RequestParam(required = false) String pagina,
+      @RequestParam(required = false) String tamanho,
+      HttpServletRequest requisicao,
+      Model modelo) {
+    FiltroImportacoes filtro = new FiltroImportacoes(ParametrosLista.longo(contaId), q);
+    ConsultaLista consulta =
+        ConsultaLista.de(q, pagina, tamanho, ordem, FiltroImportacoes.ORDENACAO);
+    List<Conta> contas = importacaoService.listarContas();
+    PaginaLista<ImportacaoExtrato> lista =
+        PaginaLista.de(
+                importacaoService.pesquisarImportacoes(filtro, consulta),
+                consulta,
+                "/extrato",
+                "resultados-importacoes")
+            .filtro(
+                "contaId",
+                filtro.contaId(),
+                "Conta",
+                contas.stream()
+                    .filter(c -> c.getId().equals(filtro.contaId()))
+                    .map(Conta::getNome)
+                    .findFirst()
+                    .orElse("—"));
+    modelo.addAttribute("filtro", filtro);
+    modelo.addAttribute("lista", lista);
+    modelo.addAttribute("contas", contas);
+    if (Htmx.parcial(requisicao)) {
+      return "extrato/index :: resultados";
+    }
     modelo.addAttribute("menuAtivo", "extrato");
     return "extrato/index";
   }
