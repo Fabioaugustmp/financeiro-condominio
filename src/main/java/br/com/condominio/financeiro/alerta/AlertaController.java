@@ -1,8 +1,12 @@
 package br.com.condominio.financeiro.alerta;
 
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
+import br.com.condominio.financeiro.comum.lista.Htmx;
+import br.com.condominio.financeiro.comum.lista.PaginaLista;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,13 +29,45 @@ class AlertaController {
     this.verificador = verificador;
   }
 
+  /**
+   * Lista de alertas com busca, filtros, ordenação e paginação no banco (FIN-034, FIN-100). O
+   * endereço antigo {@code ?pendentes=true} continua valendo e vira {@code situacao=pendentes}.
+   */
   @GetMapping
   String lista(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) String situacao,
       @RequestParam(name = "pendentes", defaultValue = "false") boolean apenasPendentes,
+      @RequestParam(required = false) String regra,
+      @RequestParam(required = false) String ordem,
+      @RequestParam(required = false) String pagina,
+      @RequestParam(required = false) String tamanho,
+      HttpServletRequest requisicao,
       Model modelo) {
-    modelo.addAttribute("alertas", servico.listar(apenasPendentes));
-    modelo.addAttribute("apenasPendentes", apenasPendentes);
+    String situacaoPedida =
+        apenasPendentes && (situacao == null || situacao.isBlank())
+            ? FiltroAlertas.PENDENTES
+            : situacao;
+    FiltroAlertas filtro = new FiltroAlertas(situacaoPedida, regra, q);
+    ConsultaLista consulta = ConsultaLista.de(q, pagina, tamanho, ordem, FiltroAlertas.ORDENACAO);
+    PaginaLista<Alerta> lista =
+        PaginaLista.de(
+                servico.pesquisar(filtro, consulta), consulta, "/alertas", "resultados-alertas")
+            .filtro(
+                "situacao",
+                filtro.situacaoValida(),
+                "Situação",
+                FiltroAlertas.PENDENTES.equals(filtro.situacaoValida())
+                    ? "Pendentes de resposta"
+                    : "Respondidos")
+            .filtro("regra", filtro.regraValida(), "Regra", filtro.regraValida());
+    modelo.addAttribute("filtro", filtro);
+    modelo.addAttribute("lista", lista);
     modelo.addAttribute("podeResponder", verificador.pode(Acao.RESPONDER_ALERTA));
+    if (Htmx.parcial(requisicao)) {
+      return "alertas/lista :: resultados";
+    }
+    modelo.addAttribute("regras", servico.regrasExistentes());
     modelo.addAttribute("menuAtivo", "alertas");
     return "alertas/lista";
   }

@@ -1,0 +1,121 @@
+<!doctype html>
+<!--
+  Referência do padrão de lista (FIN-100). ATENÇÃO: não é exportação do Stitch. Duas gerações no
+  Stitch (projeto "Condo Financial Management System") expiraram sem criar a tela; esta página foi
+  escrita à mão a partir dos fragmentos reais (templates/fragmentos/lista.html) e do DESIGN.md, que
+  continua valendo acima de qualquer HTML. Substituir pela tela do Stitch quando ela existir.
+
+  Estrutura (de cima para baixo): formulário de busca e filtros; resumo "Mostrando 26–50 de 312";
+  "Por página: 25 50 100"; filtros ativos removíveis; tabela com cabeçalhos ordenáveis (aria-sort);
+  paginação "Anterior 1 2 3 … 13 Próxima". Celular (390 px): tabela vira cartões, ordenação em
+  botões, paginação "2 de 13", alvos de 44 px. Estado vazio com "Limpar filtros".
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Padrão de lista — referência</title>
+<style>
+  :root { --fundo:#f6f7f9; --superficie:#fff; --borda:#d9dde3; --texto:#1b1f24; --sec:#5b6470; --destaque:#1351b4; --destaque-fundo:#e8effa; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--fundo); color:var(--texto); }
+  main { max-width:1200px; margin:0 auto; padding:24px 16px; display:flex; flex-direction:column; gap:16px; }
+  h1 { font-size:24px; margin:0; }
+  .num { font-variant-numeric:tabular-nums; }
+  .painel { background:var(--superficie); border:1px solid var(--borda); border-radius:8px; }
+  .filtros { padding:16px; display:grid; grid-template-columns:2fr repeat(3, 1fr) auto; gap:12px; align-items:end; }
+  label { display:block; font-size:12px; color:var(--sec); margin-bottom:4px; }
+  input, select, button, .botao { min-height:44px; width:100%; border:1px solid var(--borda); border-radius:6px; padding:0 12px; font-size:16px; background:var(--superficie); color:var(--texto); }
+  button { background:var(--destaque); border-color:var(--destaque); color:#fff; font-weight:600; font-size:14px; }
+  .resumo { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:14px; }
+  .tamanhos { font-size:12px; color:var(--sec); display:flex; gap:12px; align-items:center; }
+  a { color:var(--destaque); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:14px; }
+  .chip { display:inline-flex; align-items:center; gap:4px; min-height:32px; padding:0 12px; border:1px solid var(--borda); border-radius:6px; background:var(--superficie); color:var(--texto); text-decoration:none; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { height:40px; padding:0 12px; text-align:left; font-weight:400; font-size:12px; color:var(--sec); border-bottom:1px solid var(--borda); }
+  th a { color:inherit; text-decoration:none; }
+  th[aria-sort="descending"] a { color:var(--texto); font-weight:600; }
+  td { height:40px; padding:0 12px; border-bottom:1px solid var(--borda); }
+  .dir { text-align:right; }
+  .badge { font-size:12px; border:1px solid var(--borda); border-radius:6px; padding:2px 6px; }
+  nav { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  nav ol { display:flex; gap:4px; list-style:none; margin:0; padding:0; }
+  nav ol a, nav ol span { display:inline-flex; min-width:40px; min-height:40px; align-items:center; justify-content:center; border-radius:6px; text-decoration:none; }
+  nav ol [aria-current] { background:var(--destaque); color:#fff; font-weight:600; }
+  .cartoes, .so-celular { display:none; }
+  .vazio { padding:16px; font-size:14px; color:var(--sec); }
+  @media (max-width: 767px) {
+    .filtros { grid-template-columns:1fr; }
+    .tabela, nav ol { display:none; }
+    .cartoes, .so-celular { display:block; }
+    .cartoes li { padding:12px; border-bottom:1px solid var(--borda); list-style:none; }
+    .ordenar { display:flex; gap:8px; overflow-x:auto; }
+    .ordenar a { min-height:44px; display:inline-flex; align-items:center; padding:0 12px; border:1px solid var(--borda); border-radius:6px; white-space:nowrap; text-decoration:none; color:var(--texto); }
+    .ordenar a[aria-current] { border-color:var(--destaque); background:var(--destaque-fundo); color:var(--destaque); font-weight:600; }
+    .chip { min-height:44px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="resumo"><h1>Despesas</h1><a class="botao" style="width:auto;display:inline-flex;align-items:center;text-decoration:none" href="#">Exportar CSV</a></div>
+
+  <form class="painel filtros" role="search">
+    <div><label for="q">Buscar</label><input id="q" name="q" type="search" placeholder="Código, fornecedor, descrição ou NF" value="super mario"></div>
+    <div><label for="mes">Mês (competência)</label><input id="mes" name="mes" type="month"></div>
+    <div><label for="status">Status</label><select id="status" name="status"><option>Todos</option><option selected>Aprovada</option></select></div>
+    <div><label for="categoria">Categoria</label><select id="categoria" name="categoriaId"><option>Todas</option></select></div>
+    <div><button type="submit">Filtrar</button></div>
+  </form>
+
+  <div class="resumo">
+    <p class="num" role="status" style="margin:0">Mostrando <strong>26–50</strong> de <strong>312</strong> despesas</p>
+    <div class="tamanhos">Por página: <strong aria-current="true">25</strong> <a href="#">50</a> <a href="#">100</a></div>
+  </div>
+
+  <div class="chips">
+    <span style="font-size:12px;color:var(--sec)">Filtros:</span>
+    <a class="chip" href="#" aria-label="Tirar filtro Busca: super mario">Busca: super mario <span aria-hidden="true">×</span></a>
+    <a class="chip" href="#" aria-label="Tirar filtro Status: Aprovada">Status: Aprovada <span aria-hidden="true">×</span></a>
+    <a href="#">Limpar filtros</a>
+  </div>
+
+  <div class="so-celular ordenar"><span style="font-size:12px;color:var(--sec);align-self:center">Ordenar:</span>
+    <a href="#" aria-current="true">Competência ↓</a><a href="#">Vencimento</a><a href="#">Valor</a><a href="#">Fornecedor</a></div>
+
+  <div class="painel tabela">
+    <table>
+      <thead><tr>
+        <th aria-sort="none"><a href="#">Código</a></th>
+        <th aria-sort="descending"><a href="#">Competência ▼</a></th>
+        <th aria-sort="none"><a href="#">Vencimento</a></th>
+        <th aria-sort="none"><a href="#">Fornecedor</a></th>
+        <th aria-sort="none"><a href="#">Categoria</a></th>
+        <th>Status</th>
+        <th aria-sort="none" class="dir"><a href="#">Valor</a></th>
+      </tr></thead>
+      <tbody class="num">
+        <tr><td>D0426</td><td>10/2026</td><td>15/10/2026</td><td>Super Mário Materiais</td><td>Manutenção</td><td><span class="badge">Aprovada</span></td><td class="dir">R$ 1.234,56</td></tr>
+        <tr><td>D0425</td><td>10/2026</td><td>20/10/2026</td><td>Super Mário Materiais</td><td>Manutenção</td><td><span class="badge">Aprovada</span></td><td class="dir">R$ 312,00</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ul class="painel cartoes" style="margin:0;padding:0">
+    <li><div class="resumo"><strong>Super Mário Materiais</strong><strong class="num">R$ 1.234,56</strong></div>
+      <div class="num" style="font-size:12px;color:var(--sec)">D0426 · 10/2026 · vence 15/10/2026 · Aprovada</div></li>
+  </ul>
+
+  <nav aria-label="Paginação">
+    <a class="botao" style="width:auto;display:inline-flex;align-items:center;text-decoration:none" href="#" rel="prev">Anterior</a>
+    <ol class="num"><li><a href="#">1</a></li><li><span aria-current="page">2</span></li><li><a href="#">3</a></li><li><a href="#">4</a></li><li><span aria-hidden="true">…</span></li><li><a href="#">13</a></li></ol>
+    <span class="so-celular num" style="font-size:12px;color:var(--sec)">2 de 13</span>
+    <a class="botao" style="width:auto;display:inline-flex;align-items:center;text-decoration:none" href="#" rel="next">Próxima</a>
+  </nav>
+
+  <h2 style="font-size:16px;margin:16px 0 0">Estado vazio</h2>
+  <div class="painel vazio">Nenhum resultado com esses filtros. <a href="#">Limpar filtros</a></div>
+</main>
+</body>
+</html>

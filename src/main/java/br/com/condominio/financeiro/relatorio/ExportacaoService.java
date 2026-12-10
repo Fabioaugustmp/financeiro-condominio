@@ -1,6 +1,7 @@
 package br.com.condominio.financeiro.relatorio;
 
 import br.com.condominio.financeiro.comum.Formatadores;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
 import br.com.condominio.financeiro.despesa.DespesaService;
@@ -67,9 +68,9 @@ public class ExportacaoService {
 
   /** Gera CSV UTF-8 (com BOM para Excel) das despesas correspondentes ao filtro atual. */
   @Transactional(readOnly = true)
-  public byte[] exportarDespesasCsv(FiltroDespesas filtro) {
+  public byte[] exportarDespesasCsv(FiltroDespesas filtro, ConsultaLista consulta) {
     verificador.exigirAcao(Acao.VER_RELATORIOS);
-    List<Despesa> lista = despesaService.listarTodasFiltradas(filtro);
+    List<Despesa> lista = despesaService.listarTodasFiltradas(filtro, consulta);
 
     StringBuilder sb = new StringBuilder(UTF8_BOM);
     sb.append(

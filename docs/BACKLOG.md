@@ -539,6 +539,19 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Ficha do fornecedor conforme `telas/fornecedor.html`. Revisão de todas as telas em 390 px e 1280 px com prints de antes e depois.
   - Aceite: nenhuma tela com estilo solto fora dos fragmentos; prints anexados ao relatório da fase.
 
+- [x] **FIN-100 Busca, filtros, ordenação e paginação nas listas** · M · depende de: FIN-091
+  - Padrão único de lista conforme `telas/lista-padrao.html`: busca por texto sem diferença de acento nem maiúscula, filtros com "Filtros ativos" removíveis um a um, ordenação por coluna só pela lista branca (parâmetro inválido cai no padrão), paginação no banco (`Pageable`, 25 por página, opções 25/50/100), estado na URL (`q`, filtros, `ordem`, `pagina`, `tamanho`), HTMX troca só a tabela e tudo funciona sem JavaScript. Fragmentos em `fragmentos/lista.html` e objeto auxiliar `comum.lista`. No celular, cartões, paginação compacta e alvos de 44 px.
+  - Nesta task: infraestrutura comum, Despesas e Alertas.
+  - Aceite: listas paginadas no banco, estado na URL, fragmentos compartilhados; teste web de cada lista com página 2, ordenação por coluna, um filtro, busca e `ordem` inválida sem erro 500; conferência visual em 390 px e 1280 px.
+
+- [ ] **FIN-101 Padrão de lista nos cadastros** · P · depende de: FIN-100
+  - Fornecedores, Contratos, Categorias, Contas e Usuários com o padrão do FIN-100.
+  - Aceite: o mesmo do FIN-100 para cada cadastro.
+
+- [ ] **FIN-102 Padrão de lista em Entradas, Transferências, Extrato e A pagar** · M · depende de: FIN-100
+  - Entradas (totais do topo valem para todo o resultado filtrado, calculados no banco), Transferências, histórico de importações do Extrato e fila A pagar (depois de pagar, volta para a mesma página e filtros). A conciliação fica no FIN-096.
+  - Aceite: o mesmo do FIN-100 para cada tela.
+
 **Pronto da fase 9:** todas as telas do Stitch convertidas, menu agrupado em uso por todos os perfis e nenhuma regressão nos testes.
 
 ---

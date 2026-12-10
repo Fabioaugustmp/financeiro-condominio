@@ -11,6 +11,7 @@ import br.com.condominio.financeiro.cadastro.categoria.Categoria;
 import br.com.condominio.financeiro.cadastro.fornecedor.Fornecedor;
 import br.com.condominio.financeiro.comum.AcessoNegadoException;
 import br.com.condominio.financeiro.comum.Formatadores;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
 import br.com.condominio.financeiro.despesa.DespesaService;
@@ -102,11 +103,11 @@ class ExportacaoServiceTest {
     when(d.getFederalRetido()).thenReturn(new BigDecimal("11457.52"));
     when(d.getValorTotal()).thenReturn(new BigDecimal("73211.08"));
 
-    FiltroDespesas filtro =
-        new FiltroDespesas("2026-09", null, null, null, null, false, "data_desc");
-    when(despesaService.listarTodasFiltradas(filtro)).thenReturn(List.of(d));
+    FiltroDespesas filtro = new FiltroDespesas("2026-09", null, null, null, null, false, null);
+    ConsultaLista consulta = ConsultaLista.padrao(FiltroDespesas.ORDENACAO);
+    when(despesaService.listarTodasFiltradas(filtro, consulta)).thenReturn(List.of(d));
 
-    byte[] bytes = service.exportarDespesasCsv(filtro);
+    byte[] bytes = service.exportarDespesasCsv(filtro, consulta);
     String texto = new String(bytes, StandardCharsets.UTF_8);
 
     assertThat(texto).startsWith("\uFEFFCódigo,Competência");
@@ -189,8 +190,9 @@ class ExportacaoServiceTest {
   @Test
   void bloqueiaExportacaoParaLancador() {
     usuarioAtual.definir(Usuario.novo("lanc@cond.com", "Lançador", Perfil.LANCADOR));
-    FiltroDespesas filtro = new FiltroDespesas(null, null, null, null, null, false, "data_desc");
-    assertThatThrownBy(() -> service.exportarDespesasCsv(filtro))
+    FiltroDespesas filtro = new FiltroDespesas(null, null, null, null, null, false, null);
+    assertThatThrownBy(() ->
+            service.exportarDespesasCsv(filtro, ConsultaLista.padrao(FiltroDespesas.ORDENACAO)))
         .isInstanceOf(AcessoNegadoException.class);
     assertThatThrownBy(() -> service.gerarPdfPrestacaoContas(YearMonth.of(2026, 10)))
         .isInstanceOf(AcessoNegadoException.class);

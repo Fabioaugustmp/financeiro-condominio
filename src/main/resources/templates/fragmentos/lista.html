@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Padrão de lista (FIN-100): busca, filtros, ordenação por coluna e paginação no banco.
+  Referência visual: docs/design/telas/lista-padrao.html.
+
+  Todos os fragmentos recebem "lista", um comum.lista.PaginaLista montado pelo controller.
+  O estado fica na URL (q, filtros, ordem, pagina, tamanho). Sem JavaScript, links e formulários
+  GET comuns funcionam; com HTMX, só o contêiner de resultados (id = lista.alvo) é trocado e a URL
+  é atualizada (hx-push-url).
+
+  Para o resultado em HTMX, o controller devolve "tela :: resultados".
+-->
+
+<!--
+  Formulário GET de busca e filtros. "campos" são os filtros específicos da tela.
+  Uso: <form th:replace="~{fragmentos/lista :: formulario(${lista}, 'Fornecedor, código ou NF', ~{::#filtros-x})}">
+-->
+<form th:fragment="formulario(lista, dicaBusca, campos)"
+      th:id="${'filtros-' + lista.alvo}" method="get" th:action="@{${lista.caminho}}" role="search"
+      th:hx-get="@{${lista.caminho}}" th:hx-target="${'#' + lista.alvo}" hx-swap="outerHTML"
+      hx-push-url="true" hx-trigger="submit, input delay:500ms" hx-sync="this:replace"
+      class="grid grid-cols-1 gap-3 rounded-painel border border-borda bg-superficie p-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="sm:col-span-2">
+    <label th:for="${'q-' + lista.alvo}" class="mb-1 block text-xs text-texto-secundario">Buscar</label>
+    <input th:id="${'q-' + lista.alvo}" name="q" type="search" th:value="${lista.consulta.busca}"
+           th:placeholder="${dicaBusca}" maxlength="100" autocomplete="off"
+           class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+  </div>
+  <th:block th:replace="${campos}"></th:block>
+  <div class="flex items-end gap-2">
+    <button type="submit"
+            class="min-h-11 rounded-campo border border-borda bg-superficie px-4 text-sm font-semibold text-texto">Filtrar</button>
+  </div>
+</form>
+
+<!--
+  Contêiner trocado pelo HTMX: resumo, filtros ativos, conteúdo (tabela e lista no celular),
+  estado oculto do formulário e paginação.
+  conteudo: bloco com a tabela (md:block) e a lista em cartões (md:hidden).
+  singular/plural: "despesa"/"despesas". vazioSemFiltro: texto da tela vazia sem filtro.
+-->
+<div th:fragment="resultados(lista, conteudo, singular, plural, vazioSemFiltro)"
+     th:replace="~{fragmentos/lista :: resultadosComTopo(${lista}, ~{}, ${conteudo}, ${singular}, ${plural}, ${vazioSemFiltro})}"></div>
+
+<!--
+  Igual a "resultados", com um bloco "topo" que também muda com os filtros (por exemplo, os totais
+  da lista de entradas).
+-->
+<div th:fragment="resultadosComTopo(lista, topo, conteudo, singular, plural, vazioSemFiltro)"
+     th:id="${lista.alvo}" class="flex flex-col gap-3"
+     hx-target="this" hx-swap="outerHTML" hx-push-url="true">
+
+  <th:block th:replace="${topo}"></th:block>
+
+  <!-- Estado que não está nos campos do formulário: entra no próximo "Filtrar" (atributo form). -->
+  <input th:each="p : ${lista.estado}" type="hidden" th:name="${p.key}" th:value="${p.value}"
+         th:form="${'filtros-' + lista.alvo}">
+
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <p class="text-sm text-texto tabular-nums" role="status">
+      <th:block th:if="${lista.vazia}">Nenhum resultado</th:block>
+      <th:block th:unless="${lista.vazia}">
+        <th:block th:if="${lista.total == 1}">1 <th:block th:text="${singular}">registro</th:block></th:block>
+        <th:block th:if="${lista.total > 1 and lista.totalPaginas == 1}"><th:block th:text="${lista.total}">12</th:block> <th:block th:text="${plural}">registros</th:block></th:block>
+        <th:block th:if="${lista.totalPaginas > 1}">Mostrando <span class="font-semibold" th:text="${lista.inicio + '–' + lista.fim}">26–50</span>
+          de <span class="font-semibold" th:text="${lista.total}">312</span> <th:block th:text="${plural}">registros</th:block></th:block>
+      </th:block>
+    </p>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-secundario" th:if="${lista.total > lista.tamanhos[0]}">
+      <span>Por página:</span>
+      <th:block th:each="t : ${lista.tamanhos}">
+        <span th:if="${t == lista.consulta.tamanho}" class="inline-flex min-h-11 items-center font-semibold text-texto tabular-nums"
+              aria-current="true" th:text="${t}">25</span>
+        <a th:unless="${t == lista.consulta.tamanho}" th:href="@{${lista.urlTamanho(t)}}" th:hx-get="@{${lista.urlTamanho(t)}}"
+           class="inline-flex min-h-11 items-center px-1 text-destaque tabular-nums hover:underline"
+           th:text="${t}" th:aria-label="${t + ' por página'}">50</a>
+      </th:block>
+    </div>
+  </div>
+
+  <!-- Filtros ativos: cada um com link para tirar. Navegação comum, para o formulário acompanhar. -->
+  <div th:if="${lista.filtrada}" class="flex flex-wrap items-center gap-2">
+    <span class="text-xs text-texto-secundario">Filtros:</span>
+    <a th:each="f : ${lista.filtrosAtivos}" th:href="@{${f.urlRemover}}"
+       class="inline-flex min-h-11 items-center gap-1 rounded-campo border border-borda bg-superficie px-3 text-sm text-texto hover:border-destaque md:min-h-8"
+       th:aria-label="${'Tirar filtro ' + f.rotulo + (f.valor != null ? ': ' + f.valor : '')}">
+      <span th:text="${f.valor != null} ? ${f.rotulo + ': ' + f.valor} : ${f.rotulo}">Status: Aprovada</span>
+      <span aria-hidden="true" class="text-texto-secundario">×</span>
+    </a>
+    <a th:href="@{${lista.urlLimpar}}" class="inline-flex min-h-11 items-center px-1 text-sm text-destaque hover:underline md:min-h-8">Limpar filtros</a>
+  </div>
+
+  <!-- Ordenação no celular, onde a tabela vira lista e não há cabeçalho. -->
+  <th:block th:if="${!lista.vazia and lista.total > 1}"><div th:replace="~{fragmentos/lista :: ordenar-celular(${lista})}"></div></th:block>
+
+  <!-- Tela vazia: diz o que aparece ali, ou como sair do filtro. -->
+  <div th:if="${lista.vazia}" class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+    <p th:unless="${lista.filtrada}" th:text="${vazioSemFiltro}">Nada lançado ainda.</p>
+    <p th:if="${lista.filtrada}">
+      Nenhum resultado com esses filtros.
+      <a th:href="@{${lista.urlLimpar}}" class="text-destaque underline">Limpar filtros</a>
+    </p>
+  </div>
+
+  <th:block th:unless="${lista.vazia}"><th:block th:replace="${conteudo}"></th:block></th:block>
+
+  <nav th:replace="~{fragmentos/lista :: paginacao(${lista})}"></nav>
+</div>
+
+<!--
+  Cabeçalho de coluna ordenável. alinhamento: 'left' ou 'right'.
+  Uso: <th th:replace="~{fragmentos/lista :: th(${lista}, 'valor', 'right')}"></th>
+-->
+<th th:fragment="th(lista, chave, alinhamento)" scope="col" class="h-10 px-3 font-normal"
+    th:classappend="${alinhamento == 'right'} ? 'text-right' : 'text-left'"
+    th:aria-sort="${lista.ariaSort(chave)}">
+  <a th:href="@{${lista.urlOrdem(chave)}}" th:hx-get="@{${lista.urlOrdem(chave)}}"
+     class="inline-flex min-h-10 items-center gap-1 hover:text-destaque"
+     th:classappend="${lista.ordenadaPor(chave)} ? 'font-semibold text-texto' : ''"
+     th:title="${'Ordenar por ' + #strings.toLowerCase(lista.rotulo(chave))}">
+    <span th:text="${lista.rotulo(chave)}">Coluna</span>
+    <svg th:if="${lista.ariaSort(chave) == 'ascending'}" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" class="shrink-0"><path d="M5 2 9 8H1z" fill="currentColor"/></svg>
+    <svg th:if="${lista.ariaSort(chave) == 'descending'}" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" class="shrink-0"><path d="M5 8 1 2h8z" fill="currentColor"/></svg>
+    <svg th:if="${lista.ariaSort(chave) == 'none'}" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" class="shrink-0 opacity-40"><path d="M5 0 8 4H2zM5 10 2 6h6z" fill="currentColor"/></svg>
+  </a>
+</th>
+
+<!-- Ordenação em links, para o celular, onde a tabela vira lista e não há cabeçalho. -->
+<div th:fragment="ordenar-celular(lista)" class="md:hidden"><div th:replace="~{fragmentos/lista :: ordenar(${lista})}"></div></div>
+
+<!-- Ordenação em links, para listas em cartões também no computador (por exemplo, A pagar). -->
+<div th:fragment="ordenar(lista)" class="flex items-center gap-2 overflow-x-auto">
+  <span class="shrink-0 text-xs text-texto-secundario">Ordenar:</span>
+  <a th:each="c : ${lista.colunas}" th:href="@{${lista.urlOrdem(c.chave)}}" th:hx-get="@{${lista.urlOrdem(c.chave)}}"
+     class="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-campo border px-3 text-sm"
+     th:classappend="${lista.ordenadaPor(c.chave)} ? 'border-destaque bg-destaque-fundo font-semibold text-destaque' : 'border-borda bg-superficie text-texto'"
+     th:aria-current="${lista.ordenadaPor(c.chave)} ? 'true' : null">
+    <span th:text="${c.rotulo}">Valor</span>
+    <span th:if="${lista.ariaSort(c.chave) == 'ascending'}" aria-hidden="true">↑</span>
+    <span th:if="${lista.ariaSort(c.chave) == 'descending'}" aria-hidden="true">↓</span>
+    <span th:if="${lista.ordenadaPor(c.chave)}" class="sr-only" th:text="${lista.ariaSort(c.chave) == 'ascending'} ? '(crescente)' : '(decrescente)'"></span>
+  </a>
+</div>
+
+<!--
+  Paginação: "Anterior", números com reticências, "Próxima". No celular, só Anterior, "2 de 13" e
+  Próxima, com alvos de 44 px.
+-->
+<nav th:fragment="paginacao(lista)" th:if="${lista.totalPaginas > 1}" aria-label="Paginação"
+     th:hx-swap="${'outerHTML show:#' + lista.alvo + ':top'}"
+     class="flex items-center justify-between gap-2 rounded-painel border border-borda bg-superficie px-2 py-1 text-sm">
+  <a th:if="${lista.temAnterior}" th:href="@{${lista.urlPagina(lista.numero - 1)}}" th:hx-get="@{${lista.urlPagina(lista.numero - 1)}}"
+     rel="prev" class="inline-flex min-h-11 items-center rounded-campo px-3 text-destaque hover:bg-destaque-fundo">Anterior</a>
+  <span th:unless="${lista.temAnterior}" class="inline-flex min-h-11 items-center px-3 text-texto-secundario" aria-disabled="true">Anterior</span>
+
+  <span class="text-xs text-texto-secundario tabular-nums md:hidden">
+    <th:block th:text="${lista.numero}">2</th:block> de <th:block th:text="${lista.totalPaginas}">13</th:block>
+  </span>
+
+  <ol class="hidden items-center gap-1 tabular-nums md:flex">
+    <li th:each="p : ${lista.paginas}">
+      <span th:if="${p.reticencias()}" class="inline-flex min-h-9 min-w-9 items-center justify-center text-texto-secundario" aria-hidden="true">…</span>
+      <span th:if="${p.atual}" aria-current="page"
+            class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-campo bg-destaque-fundo px-2 font-semibold text-destaque"
+            th:text="${p.numero}">2</span>
+      <a th:if="${!p.reticencias() and !p.atual}" th:href="@{${lista.urlPagina(p.numero)}}" th:hx-get="@{${lista.urlPagina(p.numero)}}"
+         class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-campo px-2 text-texto hover:bg-destaque-fundo hover:text-destaque"
+         th:aria-label="${'Página ' + p.numero}" th:text="${p.numero}">3</a>
+    </li>
+  </ol>
+
+  <a th:if="${lista.temProxima}" th:href="@{${lista.urlPagina(lista.numero + 1)}}" th:hx-get="@{${lista.urlPagina(lista.numero + 1)}}"
+     rel="next" class="inline-flex min-h-11 items-center rounded-campo px-3 text-destaque hover:bg-destaque-fundo">Próxima</a>
+  <span th:unless="${lista.temProxima}" class="inline-flex min-h-11 items-center px-3 text-texto-secundario" aria-disabled="true">Próxima</span>
+</nav>
+
+</body>
+</html>
