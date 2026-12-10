@@ -75,28 +75,10 @@
         <h2 id="titulo-resumo" class="text-lg font-semibold text-texto"
             th:text="${'Resumo de ' + @fmt.mesAno(painel.mes)}">Resumo do mês</h2>
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div class="rounded-painel border border-borda bg-superficie p-4">
-            <p class="text-xs text-texto-secundario">Entradas</p>
-            <p class="mt-1 text-xl font-semibold leading-tight tabular-nums text-ok sm:text-[28px]"
-               th:text="${@fmt.dinheiro(painel.totalEntradas)}">R$ 0,00</p>
-          </div>
-          <div class="rounded-painel border border-borda bg-superficie p-4">
-            <p class="text-xs text-texto-secundario">Saídas</p>
-            <p class="mt-1 text-xl font-semibold leading-tight tabular-nums text-texto sm:text-[28px]"
-               th:text="${@fmt.dinheiro(painel.totalSaidas)}">R$ 0,00</p>
-            <p class="mt-1 text-xs tabular-nums text-texto-secundario"
-               th:text="${painel.comparacaoMesAnterior}">Comparação</p>
-          </div>
-          <div class="rounded-painel border border-borda bg-superficie p-4">
-            <p class="text-xs text-texto-secundario">Saldo em conta</p>
-            <p class="mt-1 text-xl font-semibold leading-tight tabular-nums text-texto sm:text-[28px]"
-               th:text="${@fmt.dinheiro(painel.saldoTotalContas)}">R$ 0,00</p>
-          </div>
-          <div class="rounded-painel border border-borda bg-superficie p-4">
-            <p class="text-xs text-texto-secundario">Fundo de reserva</p>
-            <p class="mt-1 text-xl font-semibold leading-tight tabular-nums text-texto sm:text-[28px]"
-               th:text="${@fmt.dinheiro(painel.saldoFundoReserva)}">R$ 0,00</p>
-          </div>
+          <th:block th:with="rotuloCard='Entradas', valorCard=${@fmt.dinheiro(painel.totalEntradas)}, comparacaoCard=null, tomCard='ok'"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
+          <th:block th:with="rotuloCard='Saídas', valorCard=${@fmt.dinheiro(painel.totalSaidas)}, comparacaoCard=${painel.comparacaoMesAnterior}, tomCard='texto'"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
+          <th:block th:with="rotuloCard='Saldo em conta', valorCard=${@fmt.dinheiro(painel.saldoTotalContas)}, comparacaoCard=null, tomCard='texto'"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
+          <th:block th:with="rotuloCard='Fundo de reserva', valorCard=${@fmt.dinheiro(painel.saldoFundoReserva)}, comparacaoCard=null, tomCard='texto'"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
         </div>
 
         <p th:if="${painel.totalAdiantamentoGarantidora.signum() > 0}"

@@ -96,7 +96,29 @@ class FornecedorHistoricoWebTest extends IntegracaoTest {
     assertThat(paginaEdicao.getResponse().getContentAsString())
         .contains("Histórico de alterações")
         .contains("fin-hist@condominio.com")
-        .contains("lanc-hist@condominio.com");
+        .contains("lanc-hist@condominio.com")
+        // FIN-099: ficha com a situação e sem aviso de documento, que já foi informado.
+        .contains("2 registros")
+        .contains(">Ativo<")
+        .doesNotContain("CNPJ ou CPF não informado");
+  }
+
+  @Test
+  void fichaDeFornecedorSemDocumentoMostraPendencia() throws Exception {
+    usuarioAtual.definir(Usuario.novo("fin-pend@condominio.com", "Financeiro", Perfil.FINANCEIRO));
+    Fornecedor semDocumento =
+        servico.criar(
+            new FornecedorDados(
+                "Fornecedor Sem Documento FIN-099", null, TipoFornecedor.PJ, null, null, null));
+
+    var pagina =
+        mvc.perform(get("/cadastros/fornecedores/{id}/editar", semDocumento.getId()))
+            .andExpect(status().isOk())
+            .andReturn();
+    assertThat(pagina.getResponse().getContentAsString())
+        .contains("Fornecedor Sem Documento FIN-099")
+        .contains("CNPJ ou CPF não informado")
+        .contains("Pendente: informe o CNPJ ou CPF");
   }
 
   @Test

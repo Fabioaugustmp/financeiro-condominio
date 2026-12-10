@@ -535,7 +535,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Conforme `telas/painel-publico.html` e o padrão gov.br do DESIGN.md. Nunca mostra nome de morador, unidade, CPF, dados bancários nem achados.
   - Aceite: testes do painel público passando, incluindo os de dados pessoais; conferência visual.
 
-- [ ] **FIN-099 Ficha do fornecedor e revisão final** · P · depende de: FIN-092 a FIN-098
+- [x] **FIN-099 Ficha do fornecedor e revisão final** · P · depende de: FIN-092 a FIN-098
   - Ficha do fornecedor conforme `telas/fornecedor.html`. Revisão de todas as telas em 390 px e 1280 px com prints de antes e depois.
   - Aceite: nenhuma tela com estilo solto fora dos fragmentos; prints anexados ao relatório da fase.
 
