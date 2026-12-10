@@ -531,7 +531,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Conforme `telas/fechamento.html` e `telas/espelho.html`: checklist do fechamento com o estado de cada item e link para resolver; situação do espelho com contadores e erros.
   - Aceite: testes web passando; conferência visual.
 
-- [ ] **FIN-098 Painel dos moradores conforme o Stitch** · M · depende de: FIN-091
+- [x] **FIN-098 Painel dos moradores conforme o Stitch** · M · depende de: FIN-091
   - Conforme `telas/painel-publico.html` e o padrão gov.br do DESIGN.md. Nunca mostra nome de morador, unidade, CPF, dados bancários nem achados.
   - Aceite: testes do painel público passando, incluindo os de dados pessoais; conferência visual.
 
