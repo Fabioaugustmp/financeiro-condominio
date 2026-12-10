@@ -544,7 +544,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Nesta task: infraestrutura comum, Despesas e Alertas.
   - Aceite: listas paginadas no banco, estado na URL, fragmentos compartilhados; teste web de cada lista com página 2, ordenação por coluna, um filtro, busca e `ordem` inválida sem erro 500; conferência visual em 390 px e 1280 px.
 
-- [ ] **FIN-101 Padrão de lista nos cadastros** · P · depende de: FIN-100
+- [x] **FIN-101 Padrão de lista nos cadastros** · P · depende de: FIN-100
   - Fornecedores, Contratos, Categorias, Contas e Usuários com o padrão do FIN-100.
   - Aceite: o mesmo do FIN-100 para cada cadastro.
 

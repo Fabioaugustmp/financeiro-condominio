@@ -15,42 +15,77 @@
        class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Novo contrato</a>
   </div>
 
-  <p th:if="${#lists.isEmpty(contratos)}" class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
-    Nenhum contrato cadastrado.
-  </p>
+  <form th:replace="~{fragmentos/lista :: formulario(${lista}, 'Objeto ou fornecedor', ~{cadastros/contratos/lista :: filtrosContratos})}"></form>
 
-  <div th:unless="${#lists.isEmpty(contratos)}" class="overflow-x-auto rounded-painel border border-borda bg-superficie">
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="border-b border-borda text-xs text-texto-secundario">
-          <th scope="col" class="h-10 px-3 text-left font-normal">Objeto</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Fornecedor</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal">Valor mensal</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Situação</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr th:each="c : ${contratos}" class="h-10 border-b border-borda last:border-b-0">
-          <td class="px-3">
-            <a th:href="@{/cadastros/contratos/{id}(id=${c.id})}"
-               class="text-destaque hover:underline" th:text="${c.objeto}">Objeto</a>
-          </td>
-          <td class="px-3" th:text="${c.fornecedor.nome}">Fornecedor</td>
-          <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(c.valorMensalReferencia)}">R$ 0,00</td>
-          <td class="px-3" th:text="${c.situacao.rotulo}">Vigente</td>
-          <td class="px-3 text-right">
-            <div class="inline-flex items-center justify-end gap-3">
-              <a th:href="@{/cadastros/contratos/{id}(id=${c.id})}"
-                 class="inline-flex min-h-11 items-center text-sm text-destaque">Ficha<span class="sr-only"> de <th:block th:text="${c.objeto}"></th:block></span></a>
-              <a th:if="${podeEditar}" th:href="@{/cadastros/contratos/{id}/editar(id=${c.id})}"
-                 class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${c.objeto}"></th:block></span></a>
+  <div th:fragment="resultados"
+       th:replace="~{fragmentos/lista :: resultados(${lista}, ~{cadastros/contratos/lista :: tabelaContratos}, 'contrato', 'contratos', 'Nenhum contrato cadastrado.')}"></div>
+
+  <!-- Definições usadas pelos fragmentos acima; não aparecem sozinhas. -->
+  <th:block th:if="${false}">
+
+    <th:block th:fragment="filtrosContratos">
+      <div>
+        <label for="situacao" class="mb-1 block text-xs text-texto-secundario">Situação</label>
+        <select id="situacao" name="situacao"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todas</option>
+          <option th:each="s : ${situacoes}" th:value="${s}" th:selected="${filtro.situacao == s}" th:text="${s.rotulo}">Vigente</option>
+        </select>
+      </div>
+    </th:block>
+
+    <th:block th:fragment="tabelaContratos">
+      <div class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'objeto', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'fornecedor', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'valor', 'right')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'situacao', 'left')}"></th>
+              <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${lista.itens}" class="h-10 border-b border-borda last:border-b-0">
+              <td class="px-3">
+                <a th:href="@{/cadastros/contratos/{id}(id=${c.id})}"
+                   class="text-destaque hover:underline" th:text="${c.objeto}">Objeto</a>
+              </td>
+              <td class="px-3" th:text="${c.fornecedor.nome}">Fornecedor</td>
+              <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(c.valorMensalReferencia)}">R$ 0,00</td>
+              <td class="px-3" th:text="${c.situacao.rotulo}">Vigente</td>
+              <td class="px-3 text-right">
+                <div class="inline-flex items-center justify-end gap-3">
+                  <a th:href="@{/cadastros/contratos/{id}(id=${c.id})}"
+                     class="inline-flex min-h-11 items-center text-sm text-destaque">Ficha<span class="sr-only"> de <th:block th:text="${c.objeto}"></th:block></span></a>
+                  <a th:if="${podeEditar}" th:href="@{/cadastros/contratos/{id}/editar(id=${c.id})}"
+                     class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${c.objeto}"></th:block></span></a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="flex flex-col divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+        <li th:each="c : ${lista.itens}">
+          <a th:href="@{/cadastros/contratos/{id}(id=${c.id})}" class="flex min-h-11 flex-col gap-1 p-3">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-semibold text-texto" th:text="${c.objeto}">Objeto</span>
+              <span class="shrink-0 font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(c.valorMensalReferencia)}">R$ 0,00</span>
             </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+            <div class="flex flex-wrap items-center gap-x-2 text-xs text-texto-secundario">
+              <span th:text="${c.fornecedor.nome}">Fornecedor</span>
+              <span aria-hidden="true">·</span>
+              <span th:text="${c.situacao.rotulo}">Vigente</span>
+            </div>
+          </a>
+        </li>
+      </ul>
+    </th:block>
+
+  </th:block>
 
 </div>
 </body>

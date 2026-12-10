@@ -15,33 +15,66 @@
        class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Nova conta</a>
   </div>
 
-  <p th:if="${#lists.isEmpty(contas)}" class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
-    Nenhuma conta cadastrada.
-  </p>
+  <form th:replace="~{fragmentos/lista :: formulario(${lista}, 'Nome, banco ou número', ~{cadastros/contas/lista :: filtrosContas})}"></form>
 
-  <div th:unless="${#lists.isEmpty(contas)}" class="overflow-x-auto rounded-painel border border-borda bg-superficie">
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="border-b border-borda text-xs text-texto-secundario">
-          <th scope="col" class="h-10 px-3 text-left font-normal">Nome</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Tipo</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal">Saldo inicial</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr th:each="c : ${contas}" class="h-10 border-b border-borda last:border-b-0">
-          <td class="px-3" th:text="${c.nome}">Nome</td>
-          <td class="px-3" th:text="${c.tipo.rotulo}">Tipo</td>
-          <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(c.saldoInicial)}">R$ 0,00</td>
-          <td class="px-3 text-right">
-            <a th:if="${podeEditar}" th:href="@{/cadastros/contas/{id}/editar(id=${c.id})}"
-               class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${c.nome}"></th:block></span></a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <div th:fragment="resultados"
+       th:replace="~{fragmentos/lista :: resultados(${lista}, ~{cadastros/contas/lista :: tabelaContas}, 'conta', 'contas', 'Nenhuma conta cadastrada.')}"></div>
+
+  <!-- Definições usadas pelos fragmentos acima; não aparecem sozinhas. -->
+  <th:block th:if="${false}">
+
+    <th:block th:fragment="filtrosContas">
+      <div>
+        <label for="tipo" class="mb-1 block text-xs text-texto-secundario">Tipo</label>
+        <select id="tipo" name="tipo"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todos</option>
+          <option th:each="t : ${tipos}" th:value="${t}" th:selected="${filtro.tipo == t}" th:text="${t.rotulo}">Conta corrente</option>
+        </select>
+      </div>
+    </th:block>
+
+    <th:block th:fragment="tabelaContas">
+      <div class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'nome', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'tipo', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'saldo', 'right')}"></th>
+              <th scope="col" class="h-10 px-3 text-right font-normal"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${lista.itens}" class="h-10 border-b border-borda last:border-b-0">
+              <td class="px-3" th:text="${c.nome}">Nome</td>
+              <td class="px-3" th:text="${c.tipo.rotulo}">Tipo</td>
+              <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(c.saldoInicial)}">R$ 0,00</td>
+              <td class="px-3 text-right">
+                <a th:if="${podeEditar}" th:href="@{/cadastros/contas/{id}/editar(id=${c.id})}"
+                   class="inline-flex min-h-11 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${c.nome}"></th:block></span></a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="flex flex-col divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+        <li th:each="c : ${lista.itens}" class="flex items-center justify-between gap-2 p-3">
+          <div class="flex flex-col gap-1">
+            <span class="font-semibold text-texto" th:text="${c.nome}">Nome</span>
+            <span class="text-xs text-texto-secundario">
+              <th:block th:text="${c.tipo.rotulo}">Tipo</th:block> · saldo inicial
+              <span class="tabular-nums" th:text="${@fmt.dinheiro(c.saldoInicial)}">R$ 0,00</span>
+            </span>
+          </div>
+          <a th:if="${podeEditar}" th:href="@{/cadastros/contas/{id}/editar(id=${c.id})}"
+             class="inline-flex min-h-11 shrink-0 items-center text-sm text-destaque">Editar<span class="sr-only"> <th:block th:text="${c.nome}"></th:block></span></a>
+        </li>
+      </ul>
+    </th:block>
+
+  </th:block>
 
 </div>
 </body>

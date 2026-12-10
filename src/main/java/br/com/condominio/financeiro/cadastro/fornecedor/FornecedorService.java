@@ -7,9 +7,15 @@ import br.com.condominio.financeiro.comum.Documentos;
 import br.com.condominio.financeiro.comum.HistoricoEnvers;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
 import br.com.condominio.financeiro.comum.RevisaoEntidade;
+import br.com.condominio.financeiro.comum.lista.BuscaTexto;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +40,41 @@ public class FornecedorService {
     this.categorias = categorias;
     this.verificador = verificador;
     this.historicoEnvers = historicoEnvers;
+  }
+
+  /** Lista paginada no banco com busca, filtros e ordenação (FIN-101). */
+  @Transactional(readOnly = true)
+  public Page<Fornecedor> pesquisar(FiltroFornecedores filtro, ConsultaLista consulta) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    Specification<Fornecedor> spec =
+        (root, query, cb) -> {
+          List<Predicate> predicados = new ArrayList<>();
+          if (filtro.semDocumento()) {
+            predicados.add(cb.isNull(root.get("documento")));
+          }
+          if (filtro.tipo() != null) {
+            predicados.add(cb.equal(root.get("tipo"), filtro.tipo()));
+          }
+          if (filtro.situacao() != null) {
+            predicados.add(cb.equal(root.get("situacao"), filtro.situacao()));
+          }
+          Predicate busca =
+              BuscaTexto.contem(
+                  cb,
+                  filtro.busca(),
+                  root.<String>get("nome"),
+                  root.<String>get("grafiasAntigas"),
+                  root.<String>get("documento"));
+          if (busca != null) {
+            String digitos = Documentos.normalizar(filtro.busca());
+            predicados.add(
+                digitos.length() >= 3
+                    ? cb.or(busca, cb.like(root.get("documento"), "%" + digitos + "%"))
+                    : busca);
+          }
+          return cb.and(predicados.toArray(new Predicate[0]));
+        };
+    return consulta.executar(p -> fornecedores.findAll(spec, p));
   }
 
   @Transactional(readOnly = true)

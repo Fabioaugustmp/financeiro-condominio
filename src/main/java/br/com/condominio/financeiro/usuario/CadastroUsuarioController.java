@@ -1,6 +1,11 @@
 package br.com.condominio.financeiro.usuario;
 
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
+import br.com.condominio.financeiro.comum.lista.Htmx;
+import br.com.condominio.financeiro.comum.lista.PaginaLista;
+import br.com.condominio.financeiro.comum.lista.ParametrosLista;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,9 +28,43 @@ class CadastroUsuarioController {
     this.servico = servico;
   }
 
+  /** Lista com busca, filtros, ordenação e paginação no banco (FIN-101). */
   @GetMapping
-  String lista(Model modelo) {
-    modelo.addAttribute("usuarios", servico.listar());
+  String lista(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) String perfil,
+      @RequestParam(required = false) String situacao,
+      @RequestParam(required = false) String ordem,
+      @RequestParam(required = false) String pagina,
+      @RequestParam(required = false) String tamanho,
+      HttpServletRequest requisicao,
+      Model modelo) {
+    FiltroUsuarios filtro =
+        new FiltroUsuarios(ParametrosLista.enumeracao(Perfil.class, perfil), situacao, q);
+    ConsultaLista consulta = ConsultaLista.de(q, pagina, tamanho, ordem, FiltroUsuarios.ORDENACAO);
+    String situacaoValida = filtro.situacaoValida();
+    PaginaLista<Usuario> lista =
+        PaginaLista.de(
+                servico.pesquisar(filtro, consulta),
+                consulta,
+                "/cadastros/usuarios",
+                "resultados-usuarios")
+            .filtro(
+                "perfil",
+                filtro.perfil(),
+                "Perfil",
+                filtro.perfil() == null ? null : filtro.perfil().getRotulo())
+            .filtro(
+                "situacao",
+                situacaoValida,
+                "Situação",
+                FiltroUsuarios.ATIVOS.equals(situacaoValida) ? "Ativos" : "Inativos");
+    modelo.addAttribute("filtro", filtro);
+    modelo.addAttribute("lista", lista);
+    if (Htmx.parcial(requisicao)) {
+      return "cadastros/usuarios/lista :: resultados";
+    }
+    modelo.addAttribute("perfis", Perfil.values());
     modelo.addAttribute("menuAtivo", "usuarios");
     return "cadastros/usuarios/lista";
   }
