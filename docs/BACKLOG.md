@@ -527,7 +527,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Conforme `telas/conciliacao.html`: movimentos do extrato e lançamentos lado a lado, sugestões de par, pendências destacadas.
   - Aceite: testes web da conciliação passando; conferência visual.
 
-- [ ] **FIN-097 Fechamento e Espelho conforme o Stitch** · M · depende de: FIN-091
+- [x] **FIN-097 Fechamento e Espelho conforme o Stitch** · M · depende de: FIN-091
   - Conforme `telas/fechamento.html` e `telas/espelho.html`: checklist do fechamento com o estado de cada item e link para resolver; situação do espelho com contadores e erros.
   - Aceite: testes web passando; conferência visual.
 
