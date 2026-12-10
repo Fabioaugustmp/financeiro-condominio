@@ -9,7 +9,7 @@
 <div layout:fragment="conteudo" class="flex flex-col gap-4" th:with="d=${ficha.despesa}">
 
   <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
-  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block></th:block>
 
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap items-center gap-2">
@@ -244,7 +244,7 @@
     </div>
 
     <th:block th:if="${painelAprovacao.mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${painelAprovacao.mensagem}, 'ok')}"></th:block></th:block>
-    <th:block th:if="${painelAprovacao.erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${painelAprovacao.erro}, 'alerta')}"></th:block></th:block>
+    <th:block th:if="${painelAprovacao.erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${painelAprovacao.erro}, 'erro')}"></th:block></th:block>
 
     <div th:if="${painelAprovacao.podeAprovar}"
          class="flex flex-wrap items-start gap-3 rounded-painel border border-borda bg-superficie p-4">

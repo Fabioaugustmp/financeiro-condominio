@@ -133,7 +133,12 @@ class FilaAprovacaoWebTest extends IntegracaoTest {
     assertThat(filaFinTodas.getResponse().getContentAsString())
         .contains(pequena.getCodigo())
         .contains(grandeAlerta.getCodigo())
-        .contains("0 de 2");
+        .contains("0 de 2")
+        // FIN-093: tabela com valor líquido e link para a ficha, onde se aprova ou recusa.
+        .contains("Valor líquido")
+        .contains("/despesas/" + grandeAlerta.getId())
+        .contains("bg-alerta-fundo")
+        .doesNotContain("/a-aprovar/" + grandeAlerta.getId() + "/aprovar");
 
     var filaFinAlerta =
         mvc.perform(get("/a-aprovar").param("filtro", "alerta").header("HX-Request", "true"))

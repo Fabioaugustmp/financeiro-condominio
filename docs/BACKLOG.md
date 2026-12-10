@@ -510,7 +510,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
   - Conforme `telas/inicio-desktop.html` e `telas/inicio-mobile.html`: faixa de pendência com link para resolver, até quatro números de painel, gasto por categoria com barra horizontal e linha "Outras somam", tabela de parcelas vencendo em 30 dias.
   - Aceite: teste web com e sem pendências; tela vazia diz o que vai aparecer ali.
 
-- [ ] **FIN-093 A aprovar conforme o Stitch** · M · depende de: FIN-091
+- [x] **FIN-093 A aprovar conforme o Stitch** · M · depende de: FIN-091
   - Conforme `telas/a-aprovar.html`: filtros Todas, Com alerta e Acima do limite; coluna de aprovações ("1 de 2"); linha com alerta em `alerta-fundo` com o texto curto embaixo do fornecedor; lista no celular.
   - Aceite: teste web de cada filtro; conferência visual.
 
@@ -520,6 +520,7 @@ Converte as telas de `docs/design/telas/` (Stitch) em templates e fragmentos Thy
 
 - [ ] **FIN-095 Nova despesa conforme o Stitch** · M · depende de: FIN-091
   - Conforme `telas/nova-despesa.html` (a variante é só referência), mobile-first, mantendo a busca HTMX, o upload por câmera e os erros por campo do FIN-031.
+  - Corrigir (achados na conferência do FIN-093): valor em formato brasileiro ("150,00") é recusado com mensagem técnica em inglês; após erro, a tela perde a data da NF e o valor; o total calculado na tela lê "150.00" como R$ 15.000,00.
   - Aceite: testes web do FIN-031 passando; conferência visual em 390 px.
 
 - [ ] **FIN-096 Conciliação conforme o Stitch** · M · depende de: FIN-091
