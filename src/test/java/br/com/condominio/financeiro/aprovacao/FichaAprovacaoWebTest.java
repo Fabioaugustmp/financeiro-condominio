@@ -147,7 +147,22 @@ class FichaAprovacaoWebTest extends IntegracaoTest {
         .doesNotContain("<html")
         .contains("1 de 2")
         .contains("Financeiro")
-        .doesNotContain("Aprovar despesa");
+        .doesNotContain("Aprovar despesa")
+        // FIN-094: a 2ª aprovação aparece como aguardando e a situação do cabeçalho é trocada
+        // fora do bloco (hx-swap-oob).
+        .contains("2ª aprovação")
+        .contains("id=\"situacao-despesa\" hx-swap-oob=\"true\"")
+        .contains("Aguardando 1 de 2");
+
+    // Ficha com aprovação parcial: cabeçalho "Aguardando 1 de 2" e botão para o SÍNDICO.
+    usuarioAtual.definir(sindico);
+    var fichaParcial =
+        mvc.perform(get("/despesas/{id}", despesa.getId())).andExpect(status().isOk()).andReturn();
+    assertThat(fichaParcial.getResponse().getContentAsString())
+        .contains("Aguardando 1 de 2")
+        .contains("2ª aprovação")
+        .contains("Aprovar despesa")
+        .doesNotContain("hx-swap-oob");
 
     // SÍNDICO aprova via HTMX -> "2 de 2", status Aprovada e ambos na linha do tempo.
     usuarioAtual.definir(sindico);

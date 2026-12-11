@@ -3,13 +3,23 @@
 <body>
 
 <!--
-  Número de painel: rótulo em 12 px, número em 28 px, comparação em 12 px embaixo.
+  Número de painel: rótulo em 12 px, número em 28 px (menor no celular, onde ficam dois por linha),
+  comparação em 12 px embaixo. Mostrar só quando existir comparação.
   Uso: th:replace="~{fragmentos/painel :: numero('Pago no mês', 'R$ 193.074,81', 'R$ 4.120,00 acima do mês anterior')}"
 -->
-<div th:fragment="numero(rotulo, valor, comparacao)" class="rounded-painel border border-borda bg-superficie p-4">
+<th:block th:fragment="numero(rotulo, valor, comparacao)"><div
+    th:replace="~{fragmentos/painel :: numeroTom(${rotulo}, ${valor}, ${comparacao}, 'texto')}"></div></th:block>
+
+<!--
+  Mesmo número com cor de situação (FIN-099). tom: texto, ok, atencao ou alerta.
+  Uso: th:replace="~{fragmentos/painel :: numeroTom('Com erro', '3', null, 'alerta')}"
+-->
+<div th:fragment="numeroTom(rotulo, valor, comparacao, tom)" class="rounded-painel border border-borda bg-superficie p-4">
   <p class="text-xs text-texto-secundario" th:text="${rotulo}">Rótulo</p>
-  <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto" th:text="${valor}">Valor</p>
-  <p class="mt-1 text-xs text-texto-secundario" th:if="${comparacao != null}" th:text="${comparacao}">Comparação</p>
+  <p class="mt-1 whitespace-nowrap text-xl font-semibold leading-tight tabular-nums md:text-2xl 2xl:text-[28px]"
+     th:classappend="${tom == 'alerta'} ? 'text-alerta' : (${tom == 'atencao'} ? 'text-atencao' : (${tom == 'ok'} ? 'text-ok' : 'text-texto'))"
+     th:text="${valor}">Valor</p>
+  <p class="mt-1 text-xs tabular-nums text-texto-secundario" th:if="${comparacao != null}" th:text="${comparacao}">Comparação</p>
 </div>
 
 </body>

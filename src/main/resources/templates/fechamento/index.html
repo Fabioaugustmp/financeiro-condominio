@@ -2,71 +2,93 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}">
 <head>
-  <title layout:fragment="titulo" th:text="${'Fechamento · ' + @fmt.competencia(mes.atDay(1))}">Fechamento</title>
+  <title layout:fragment="titulo" th:text="${'Fechamento de ' + @fmt.mesAno(mes)}">Fechamento</title>
 </head>
 <body>
-<th:block layout:fragment="titulo-pagina" th:text="${'Fechamento · ' + @fmt.competencia(mes.atDay(1))}">Fechamento</th:block>
+<th:block layout:fragment="titulo-pagina" th:text="${'Fechamento de ' + @fmt.mesAno(mes)}">Fechamento</th:block>
 <div layout:fragment="conteudo" class="flex flex-col gap-5">
 
   <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
-  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block></th:block>
 
-  <section class="rounded-painel border border-borda bg-superficie p-4">
-    <form method="get" th:action="@{/fechamento}" class="flex flex-wrap items-end gap-3">
-      <div>
-        <label for="mes-fechamento" class="mb-1 block text-xs text-texto-secundario">Mês de referência</label>
-        <input id="mes-fechamento" name="mes" type="month" th:value="${mesIso}" required
-               class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-base tabular-nums text-texto">
-      </div>
-      <button type="submit"
-              class="min-h-11 rounded-campo border border-borda px-4 text-sm text-texto">
-        Consultar mês
-      </button>
-    </form>
-  </section>
+  <!-- Mês de referência (FIN-097) -->
+  <form method="get" th:action="@{/fechamento}" class="flex flex-wrap items-end gap-2">
+    <div>
+      <label for="mes-fechamento" class="mb-1 block text-xs text-texto-secundario">Mês de referência</label>
+      <input id="mes-fechamento" name="mes" type="month" th:value="${mesIso}" required
+             onchange="this.form.requestSubmit()"
+             class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-base tabular-nums text-texto">
+    </div>
+    <noscript>
+      <button type="submit" class="min-h-11 rounded-campo border border-borda px-4 text-sm text-texto">Consultar mês</button>
+    </noscript>
+  </form>
 
-  <!-- Checklist de pré-condições -->
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-semibold text-texto">Checklist do mês</h2>
-    <ul class="divide-y divide-borda rounded-painel border border-borda bg-superficie">
-      <li th:each="item : ${checklist.itens}" class="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-        <div class="flex flex-col gap-1">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center rounded-campo border px-2 py-0.5 text-xs font-semibold"
-                  th:classappend="${item.estado.name() == 'OK'} ? 'border-ok bg-ok-fundo text-ok' : (${item.estado.name() == 'ERRO'} ? 'border-alerta bg-alerta-fundo text-alerta' : 'border-atencao bg-atencao-fundo text-atencao')"
-                  th:text="${item.estado.rotulo}">OK</span>
+  <!-- Checklist com a ação de fechar logo abaixo -->
+  <section class="flex flex-col overflow-hidden rounded-painel border border-borda bg-superficie">
+    <h2 class="border-b border-borda px-4 py-3 text-base font-semibold text-texto">Checklist do mês</h2>
+    <ul class="flex flex-col divide-y divide-borda">
+      <li th:each="item : ${checklist.itens}" class="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div class="flex items-start justify-between gap-2 sm:justify-start">
             <span class="font-semibold text-texto" th:text="${item.titulo}">Pré-condição</span>
+            <span class="shrink-0"><th:block th:replace="~{fragmentos/status :: badge(${item.estado.rotulo}, ${item.estado.name() == 'OK' ? 'ok' : (item.estado.name() == 'ERRO' ? 'alerta' : 'pendencia')})}"></th:block></span>
           </div>
-          <p class="text-xs text-texto-secundario" th:text="${item.detalhe}">Detalhe</p>
+          <span class="text-xs text-texto-secundario" th:text="${item.detalhe}">Detalhe</span>
         </div>
         <a th:if="${item.linkAcao != null}" th:href="@{${item.linkAcao}}"
-           class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm font-semibold text-destaque">
-          <span th:text="${item.rotuloAcao}">Ver</span>
-        </a>
+           class="inline-flex min-h-11 shrink-0 items-center self-start rounded-campo border border-borda bg-superficie px-3 text-sm font-semibold text-destaque sm:self-auto"
+           th:text="${item.rotuloAcao}">Ver</a>
       </li>
     </ul>
+
+    <!-- Ação de fechamento (FINANCEIRO) -->
+    <div th:if="${fechamento == null}" class="border-t border-borda bg-fundo px-4 py-4">
+      <form th:if="${podeFechar}" method="post" th:action="@{/fechamento/fechar}" class="flex flex-col gap-3">
+        <input type="hidden" name="mes" th:value="${mesIso}">
+        <div>
+          <label for="obs-fechamento" class="mb-1 block text-xs text-texto-secundario">Observações (opcional)</label>
+          <textarea id="obs-fechamento" name="observacoes" rows="2"
+                    placeholder="Notas sobre o fechamento deste mês"
+                    class="w-full rounded-campo border border-borda bg-superficie p-2 text-base text-texto"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="submit" th:disabled="${!checklist.prontoParaFechar()}"
+                  class="min-h-11 rounded-campo border border-destaque bg-destaque px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+            Fechar o mês
+          </button>
+          <p th:if="${!checklist.prontoParaFechar()}" class="text-sm text-alerta">
+            Resolva as pendências e os erros acima para liberar o fechamento.
+          </p>
+        </div>
+      </form>
+      <p th:unless="${podeFechar}" class="text-sm text-texto-secundario">
+        Aguardando o responsável financeiro fechar este mês.
+      </p>
+    </div>
   </section>
 
   <!-- Saldos por conta -->
-  <section th:if="${not #lists.isEmpty(checklist.saldos)}" class="flex flex-col gap-2">
-    <h2 class="text-base font-semibold text-texto">Conferência de saldos por conta</h2>
-    <div class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+  <section th:if="${not #lists.isEmpty(checklist.saldos)}"
+           class="flex flex-col overflow-hidden rounded-painel border border-borda bg-superficie">
+    <h2 class="border-b border-borda px-4 py-3 text-base font-semibold text-texto">Conferência de saldos por conta</h2>
+    <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-borda text-xs text-texto-secundario">
-            <th scope="col" class="h-10 px-3 text-left font-normal">Conta</th>
+            <th scope="col" class="h-10 px-4 text-left font-normal">Conta</th>
             <th scope="col" class="h-10 px-3 text-right font-normal">Saldo calculado</th>
             <th scope="col" class="h-10 px-3 text-right font-normal">Saldo do extrato</th>
-            <th scope="col" class="h-10 px-3 text-right font-normal">Diferença</th>
+            <th scope="col" class="h-10 px-4 text-right font-normal">Diferença</th>
           </tr>
         </thead>
         <tbody>
-          <tr th:each="s : ${checklist.saldos}" class="h-10 border-b border-borda last:border-b-0">
-            <td class="px-3 font-semibold text-texto" th:text="${s.contaNome}">Conta</td>
-            <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(s.saldoCalculado)}">R$ 0,00</td>
-            <td class="px-3 text-right tabular-nums"
+          <tr th:each="s : ${checklist.saldos}" class="h-11 border-b border-borda last:border-b-0">
+            <td class="px-4 font-semibold text-texto" th:text="${s.contaNome}">Conta</td>
+            <td class="whitespace-nowrap px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(s.saldoCalculado)}">R$ 0,00</td>
+            <td class="whitespace-nowrap px-3 text-right tabular-nums"
                 th:text="${s.saldoExtrato != null} ? ${@fmt.dinheiro(s.saldoExtrato)} : '—'">R$ 0,00</td>
-            <td class="px-3 text-right font-semibold tabular-nums"
+            <td class="whitespace-nowrap px-4 text-right font-semibold tabular-nums"
                 th:classappend="${s.confere()} ? 'text-ok' : 'text-alerta'"
                 th:text="${s.diferenca != null} ? ${@fmt.dinheiro(s.diferenca)} : 'Sem extrato'">R$ 0,00</td>
           </tr>
@@ -75,57 +97,33 @@
     </div>
   </section>
 
-  <!-- Ação de fechamento (FINANCEIRO) -->
-  <section th:if="${fechamento == null}" class="rounded-painel border border-borda bg-superficie p-4">
-    <h2 class="text-base font-semibold text-texto">Fechamento pelo financeiro</h2>
-    <div th:if="${podeFechar}" class="mt-3">
-      <form method="post" th:action="@{/fechamento/fechar}" class="flex flex-col gap-3">
-        <input type="hidden" name="mes" th:value="${mesIso}">
-        <div>
-          <label for="obs-fechamento" class="mb-1 block text-xs text-texto-secundario">Observações (opcional)</label>
-          <textarea id="obs-fechamento" name="observacoes" rows="2"
-                    placeholder="Notas sobre o fechamento deste mês"
-                    class="w-full rounded-campo border border-borda bg-superficie p-2 text-sm text-texto"></textarea>
-        </div>
-        <div>
-          <button type="submit" th:disabled="${!checklist.prontoParaFechar()}"
-                  class="min-h-11 rounded-campo border border-destaque bg-destaque px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
-            Fechar o mês
-          </button>
-          <p th:if="${!checklist.prontoParaFechar()}" class="mt-2 text-xs text-alerta">
-            Resolva todas as pré-condições pendentes ou com erro antes de fechar o mês.
-          </p>
-        </div>
-      </form>
+  <!-- Assinatura do revisor: sempre visível, com a situação -->
+  <section class="flex flex-col gap-3 rounded-painel border border-borda bg-superficie p-4">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-semibold text-texto">Assinatura do revisor</h2>
+      <th:block th:replace="~{fragmentos/status :: badge(${fechamento == null ? 'Aguardando fechamento' : (fechamento.assinado ? 'Assinado' : 'Aguardando assinatura')}, ${fechamento == null ? 'neutro' : (fechamento.assinado ? 'ok' : 'pendencia')})}"></th:block>
     </div>
-    <p th:unless="${podeFechar}" class="mt-2 text-sm text-texto-secundario">
-      Aguardando o responsável financeiro fechar este mês.
-    </p>
-  </section>
+    <th:block th:if="${fechamento != null}">
+      <p class="text-sm tabular-nums text-texto">
+        Fechado por <strong th:text="${fechamento.fechadoPor.nome}">Financeiro</strong>
+        em <span th:text="${@fmt.dataHora(fechamento.fechadoEm)}">05/11/2026</span>.
+      </p>
+      <p th:if="${fechamento.observacoes != null}" class="text-xs text-texto-secundario"
+         th:text="${fechamento.observacoes}">Observações</p>
 
-  <!-- Assinatura do revisor -->
-  <section th:if="${fechamento != null}" class="rounded-painel border border-borda bg-superficie p-4">
-    <h2 class="text-base font-semibold text-texto">Assinatura do revisor</h2>
-    <p class="mt-1 text-sm text-texto tabular-nums">
-      Fechado por <strong th:text="${fechamento.fechadoPor.nome}">Financeiro</strong>
-      em <span th:text="${@fmt.dataHora(fechamento.fechadoEm)}">05/11/2026</span>.
-    </p>
-    <p th:if="${fechamento.observacoes != null}" class="mt-1 text-xs text-texto-secundario"
-       th:text="${fechamento.observacoes}">Observações</p>
+      <div th:if="${fechamento.assinado}" class="rounded-campo border border-ok bg-ok-fundo p-3 text-sm tabular-nums text-ok">
+        Assinado por <strong th:text="${fechamento.assinadoPor.nome}">Revisor</strong>
+        em <span th:text="${@fmt.dataHora(fechamento.assinadoEm)}">06/11/2026</span>, disponível no painel público.
+      </div>
 
-    <div th:if="${fechamento.assinado}" class="mt-3 rounded-campo border border-ok bg-ok-fundo p-3 text-sm text-ok tabular-nums">
-      Assinado por <strong th:text="${fechamento.assinadoPor.nome}">Revisor</strong>
-      em <span th:text="${@fmt.dataHora(fechamento.assinadoEm)}">06/11/2026</span> — disponível no painel público.
-    </div>
-
-    <div th:if="${!fechamento.assinado and podeAssinar}" class="mt-3">
-      <form method="post" th:action="@{/fechamento/assinar}" class="flex flex-col gap-3">
+      <form th:if="${!fechamento.assinado and podeAssinar}" method="post" th:action="@{/fechamento/assinar}"
+            class="flex flex-col gap-3">
         <input type="hidden" name="mes" th:value="${mesIso}">
         <div>
           <label for="obs-revisor" class="mb-1 block text-xs text-texto-secundario">Parecer do revisor (opcional)</label>
           <textarea id="obs-revisor" name="observacoes" rows="2"
                     placeholder="Comentário da conferência do conselho fiscal"
-                    class="w-full rounded-campo border border-borda bg-superficie p-2 text-sm text-texto"></textarea>
+                    class="w-full rounded-campo border border-borda bg-superficie p-2 text-base text-texto"></textarea>
         </div>
         <div>
           <button type="submit"
@@ -134,22 +132,22 @@
           </button>
         </div>
       </form>
-    </div>
-
-    <p th:if="${!fechamento.assinado and !podeAssinar}" class="mt-3 text-sm text-atencao">
-      Aguardando assinatura do revisor.
+      <p th:if="${!fechamento.assinado and !podeAssinar}" class="text-sm text-atencao">
+        Aguardando a assinatura do revisor.
+      </p>
+    </th:block>
+    <p th:if="${fechamento == null}" class="text-sm text-texto-secundario">
+      O revisor assina depois que o mês for fechado.
     </p>
   </section>
 
   <!-- Meses anteriores -->
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-semibold text-texto">Meses anteriores</h2>
-    <p th:if="${#lists.isEmpty(anteriores)}"
-       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+  <section class="flex flex-col overflow-hidden rounded-painel border border-borda bg-superficie">
+    <h2 class="border-b border-borda px-4 py-3 text-base font-semibold text-texto">Meses anteriores</h2>
+    <p th:if="${#lists.isEmpty(anteriores)}" class="p-4 text-sm text-texto-secundario">
       Nenhum mês fechado ainda.
     </p>
-    <div th:unless="${#lists.isEmpty(anteriores)}"
-         class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+    <div th:unless="${#lists.isEmpty(anteriores)}" class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-borda text-xs text-texto-secundario">

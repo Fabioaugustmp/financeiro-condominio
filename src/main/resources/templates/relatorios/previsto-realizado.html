@@ -10,7 +10,7 @@
 
   <th:block th:replace="~{relatorios/abas :: abas(${abaAtiva})}"></th:block>
 
-  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block></th:block>
 
   <!-- Filtro de período -->
   <section class="rounded-painel border border-borda bg-superficie p-4">
@@ -53,36 +53,11 @@
   <th:block th:if="${relatorio != null}">
     <!-- Números principais -->
     <section aria-label="Resumo do período" class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <div class="rounded-painel border border-borda bg-superficie p-4">
-        <p class="text-xs text-texto-secundario">Previsto no período</p>
-        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
-           th:text="${@fmt.dinheiro(relatorio.totalPrevisto)}">R$ 0,00</p>
-        <p class="mt-1 text-xs tabular-nums text-texto-secundario"
-           th:text="${@fmt.competencia(relatorio.inicio.atDay(1)) + ' a ' + @fmt.competencia(relatorio.fim.atDay(1))}">
-          11/2025 a 10/2026
-        </p>
-      </div>
+      <th:block th:with="rotuloCard='Previsto no período', valorCard=${@fmt.dinheiro(relatorio.totalPrevisto)}, comparacaoCard=${@fmt.competencia(relatorio.inicio.atDay(1)) + ' a ' + @fmt.competencia(relatorio.fim.atDay(1))}, tomCard='texto'"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
 
-      <div class="rounded-painel border border-borda bg-superficie p-4">
-        <p class="text-xs text-texto-secundario">Realizado no período</p>
-        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
-           th:text="${@fmt.dinheiro(relatorio.totalRealizado)}">R$ 0,00</p>
-        <p class="mt-1 text-xs tabular-nums text-texto-secundario"
-           th:text="${relatorio.totalPercentualRealizado != null ? @fmt.percentual(relatorio.totalPercentualRealizado) + ' do previsto' : 'Sem orçamento cadastrado no período'}">
-          —
-        </p>
-      </div>
+      <th:block th:with="rotuloCard='Realizado no período', valorCard=${@fmt.dinheiro(relatorio.totalRealizado)}, comparacaoCard=${relatorio.totalPercentualRealizado != null ? @fmt.percentual(relatorio.totalPercentualRealizado) + ' do previsto' : 'Sem orçamento cadastrado no período'}, tomCard='texto'"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
 
-      <div class="rounded-painel border border-borda bg-superficie p-4">
-        <p class="text-xs text-texto-secundario">Diferença (realizado - previsto)</p>
-        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums"
-           th:classappend="${relatorio.totalPrevisto.signum() > 0 and relatorio.totalDiferenca.signum() > 0} ? 'text-alerta' : 'text-texto'"
-           th:text="${@fmt.dinheiro(relatorio.totalDiferenca)}">R$ 0,00</p>
-        <p class="mt-1 text-xs text-texto-secundario"
-           th:text="${relatorio.totalPrevisto.signum() == 0 ? 'Cadastre o orçamento para comparar' : (relatorio.totalDiferenca.signum() > 0 ? 'Acima do orçamento previsto' : 'Dentro do orçamento previsto')}">
-          —
-        </p>
-      </div>
+      <th:block th:with="rotuloCard='Diferença (realizado - previsto)', valorCard=${@fmt.dinheiro(relatorio.totalDiferenca)}, comparacaoCard=${relatorio.totalPrevisto.signum() == 0 ? 'Cadastre o orçamento para comparar' : (relatorio.totalDiferenca.signum() > 0 ? 'Acima do orçamento previsto' : 'Dentro do orçamento previsto')}, tomCard=${relatorio.totalPrevisto.signum() > 0 and relatorio.totalDiferenca.signum() > 0 ? 'alerta' : 'texto'}"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
     </section>
 
     <!-- Tabela consolidada por categoria -->

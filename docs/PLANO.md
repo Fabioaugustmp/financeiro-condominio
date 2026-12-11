@@ -15,6 +15,7 @@ Login, SSO e as demais proteções de segurança foram deixados para a fase 7, p
 | 6. Painéis e relatórios | Início, relatórios, exportação, painel público, acessibilidade | FIN-062 a FIN-068 | 2 semanas |
 | 7. Segurança e acesso | Login Google, rotas protegidas, CSRF, URL assinada, revisão de segurança | FIN-074 a FIN-079 | 1 a 2 semanas |
 | 8. Implantação | S3, imagem, deploy, backup, manual, mês em paralelo | FIN-069 a FIN-073 | 2 semanas + 1 mês de operação |
+| 9. Visual | Telas do Stitch convertidas em Thymeleaf: menu agrupado, Início, A aprovar, ficha, nova despesa, conciliação, fechamento, espelho, painel público | FIN-091 a FIN-099 | 2 a 3 semanas |
 
 Os prazos supõem algumas horas de trabalho por dia, com o Claude Code programando e você revisando cada fase. Servem para ordem de grandeza, não como compromisso.
 

@@ -164,7 +164,13 @@ class FichaDespesaWebTest extends IntegracaoTest {
         .contains("nf-032.pdf")
         .contains("A05")
         .contains("Aprovações")
+        // FIN-094: alerta sem resposta na faixa do topo e detalhes em duas colunas. Sem alçada
+        // cadastrada neste teste, nenhuma aprovação é exigida.
+        .contains("role=\"alert\"")
+        .contains("Detalhes da despesa")
+        .contains("Valor líquido")
         .contains("Nenhuma aprovação registrada ainda.")
+        .doesNotContain("Marcada como transferência na migração")
         .contains("<details")
         .contains("Histórico de alterações")
         .contains("lanc-ficha032@condominio.com")

@@ -163,6 +163,17 @@ class PagamentoDespesaWebTest extends IntegracaoTest {
     Despesa paga = servico.buscar(venceAntes.getId());
     assertThat(paga.getStatus()).isEqualTo(StatusDespesa.PAGA);
     assertThat(paga.getDataPagamento()).isEqualTo(LocalDate.of(2026, 10, 12));
+
+    // FIN-094: ficha da despesa paga mostra a situação, a data, a conta e o recibo anexado.
+    var fichaPaga =
+        mvc.perform(get("/despesas/{id}", paga.getId())).andExpect(status().isOk()).andReturn();
+    assertThat(fichaPaga.getResponse().getContentAsString())
+        .contains(">Paga<")
+        .contains("12/10/2026")
+        .contains("Sicoob FIN043")
+        .contains("recibo-pix.pdf")
+        .doesNotContain("Aguardando 1 de")
+        .doesNotContain("Aprovar despesa");
     assertThat(paga.getConta().getId()).isEqualTo(conta.getId());
     assertThat(servico.listarComprovantes(paga.getId()))
         .anyMatch(c -> c.getTipo() == TipoComprovante.COMPROVANTE_PAGAMENTO);

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+  <title layout:fragment="titulo">Cadastros</title>
+</head>
+<body>
+<th:block layout:fragment="titulo-pagina">Cadastros</th:block>
+<div layout:fragment="conteudo" class="flex max-w-xl flex-col gap-6">
+
+  <section aria-labelledby="titulo-cadastros">
+    <h2 id="titulo-cadastros" class="mb-2 text-xs text-texto-secundario">Dados usados nos lançamentos</h2>
+    <th:block th:replace="~{fragmentos/navegacao :: lista-links(${cadastros})}"></th:block>
+  </section>
+
+  <section th:if="${not #lists.isEmpty(administracao)}" aria-labelledby="titulo-administracao">
+    <h2 id="titulo-administracao" class="mb-2 text-xs text-texto-secundario">Administração</h2>
+    <th:block th:replace="~{fragmentos/navegacao :: lista-links(${administracao})}"></th:block>
+  </section>
+
+</div>
+</body>
+</html>

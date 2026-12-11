@@ -10,59 +10,90 @@
 
   <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
 
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <form method="get" th:action="@{/transferencias}" class="flex items-end gap-2">
-      <div>
-        <label for="mes" class="mb-1 block text-xs text-texto-secundario">Mês (competência)</label>
-        <input id="mes" name="mes" type="month" th:value="${mes}"
-               class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
-      </div>
-      <button type="submit"
-              class="min-h-11 rounded-campo border border-borda bg-superficie px-4 text-sm font-semibold text-texto">Filtrar</button>
-      <a th:if="${mes != ''}" th:href="@{/transferencias}"
-         class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm text-texto-secundario">Limpar</a>
-    </form>
-
+  <div class="flex justify-end">
     <a th:if="${podeLancar}" th:href="@{/transferencias/nova}"
        class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Nova transferência</a>
   </div>
 
-  <p th:if="${#lists.isEmpty(transferencias)}"
-     class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
-    Nenhuma transferência interna registrada para o filtro selecionado.
-  </p>
+  <form th:replace="~{fragmentos/lista :: formulario(${lista}, 'Código ou motivo', ~{transferencias/lista :: filtrosTransferencias})}"></form>
 
-  <div th:unless="${#lists.isEmpty(transferencias)}"
-       class="overflow-x-auto rounded-painel border border-borda bg-superficie">
-    <table class="w-full text-sm">
-      <thead>
-        <tr class="border-b border-borda text-xs text-texto-secundario">
-          <th scope="col" class="h-10 px-3 text-left font-normal">Código</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Data</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Origem → Destino</th>
-          <th scope="col" class="h-10 px-3 text-left font-normal">Motivo</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal">Valor líquido</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal">Tarifa</th>
-          <th scope="col" class="h-10 px-3 text-right font-normal">Valor bruto</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr th:each="t : ${transferencias}" class="border-b border-borda last:border-b-0">
-          <td class="h-10 px-3 font-semibold tabular-nums" th:text="${t.codigo}">T0001</td>
-          <td class="px-3 tabular-nums" th:text="${@fmt.data(t.data)}">15/10/2026</td>
-          <td class="px-3 py-2">
-            <span class="font-semibold text-texto" th:text="${t.contaOrigem.nome}">Origem</span>
-            <span class="mx-1 text-texto-secundario">→</span>
-            <span class="font-semibold text-texto" th:text="${t.contaDestino.nome}">Destino</span>
-          </td>
-          <td class="px-3 text-texto-secundario" th:text="${t.motivo}">Motivo</td>
-          <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(t.valor)}">R$ 0,00</td>
-          <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(t.tarifa)}">R$ 0,00</td>
-          <td class="px-3 text-right font-semibold tabular-nums" th:text="${@fmt.dinheiro(t.valorBruto())}">R$ 0,00</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <div th:fragment="resultados"
+       th:replace="~{fragmentos/lista :: resultados(${lista}, ~{transferencias/lista :: tabelaTransferencias}, 'transferência', 'transferências', 'Nenhuma transferência interna registrada.')}"></div>
+
+  <!-- Definições usadas pelos fragmentos acima; não aparecem sozinhas. -->
+  <th:block th:if="${false}">
+
+    <th:block th:fragment="filtrosTransferencias">
+      <div>
+        <label for="mes" class="mb-1 block text-xs text-texto-secundario">Mês (competência)</label>
+        <input id="mes" name="mes" type="month" th:value="${filtro.competencia != null} ? ${#temporals.format(filtro.competencia, 'yyyy-MM')} : ''"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto tabular-nums">
+      </div>
+      <div>
+        <label for="contaId" class="mb-1 block text-xs text-texto-secundario">Conta (origem ou destino)</label>
+        <select id="contaId" name="contaId"
+                class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Todas</option>
+          <option th:each="c : ${contas}" th:value="${c.id}" th:selected="${filtro.contaId == c.id}" th:text="${c.nome}">Conta</option>
+        </select>
+      </div>
+    </th:block>
+
+    <th:block th:fragment="tabelaTransferencias">
+      <div class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-borda text-xs text-texto-secundario">
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'codigo', 'left')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'data', 'left')}"></th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Origem → Destino</th>
+              <th scope="col" class="h-10 px-3 text-left font-normal">Motivo</th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'valor', 'right')}"></th>
+              <th th:replace="~{fragmentos/lista :: th(${lista}, 'tarifa', 'right')}"></th>
+              <th scope="col" class="h-10 px-3 text-right font-normal">Valor bruto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="t : ${lista.itens}" class="border-b border-borda last:border-b-0">
+              <td class="h-10 px-3 font-semibold tabular-nums" th:text="${t.codigo}">T0001</td>
+              <td class="px-3 tabular-nums" th:text="${@fmt.data(t.data)}">15/10/2026</td>
+              <td class="px-3 py-2">
+                <span class="font-semibold text-texto" th:text="${t.contaOrigem.nome}">Origem</span>
+                <span class="mx-1 text-texto-secundario">→</span>
+                <span class="font-semibold text-texto" th:text="${t.contaDestino.nome}">Destino</span>
+              </td>
+              <td class="px-3 text-texto-secundario" th:text="${t.motivo}">Motivo</td>
+              <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(t.valor)}">R$ 0,00</td>
+              <td class="px-3 text-right tabular-nums" th:text="${@fmt.dinheiro(t.tarifa)}">R$ 0,00</td>
+              <td class="px-3 text-right font-semibold tabular-nums" th:text="${@fmt.dinheiro(t.valorBruto())}">R$ 0,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul class="flex flex-col divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
+        <li th:each="t : ${lista.itens}" class="flex flex-col gap-1 p-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="text-texto">
+              <span class="font-semibold" th:text="${t.contaOrigem.nome}">Origem</span>
+              <span class="text-texto-secundario">→</span>
+              <span class="font-semibold" th:text="${t.contaDestino.nome}">Destino</span>
+            </span>
+            <span class="shrink-0 font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(t.valorBruto())}">R$ 0,00</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-2 text-xs text-texto-secundario">
+            <span class="tabular-nums" th:text="${t.codigo}">T0001</span>
+            <span aria-hidden="true">·</span>
+            <span class="tabular-nums" th:text="${@fmt.data(t.data)}">15/10/2026</span>
+            <span aria-hidden="true">·</span>
+            <span>tarifa <span class="tabular-nums" th:text="${@fmt.dinheiro(t.tarifa)}">R$ 0,00</span></span>
+          </div>
+          <p class="text-xs text-texto-secundario" th:text="${t.motivo}">Motivo</p>
+        </li>
+      </ul>
+    </th:block>
+
+  </th:block>
 
 </div>
 </body>

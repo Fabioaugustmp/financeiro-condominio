@@ -2,81 +2,106 @@
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}">
 <head>
-  <title layout:fragment="titulo">Fornecedor</title>
+  <title layout:fragment="titulo" th:text="${fornecedor != null} ? ${fornecedor.nome} : 'Novo fornecedor'">Fornecedor</title>
 </head>
 <body>
-<th:block layout:fragment="titulo-pagina"><th:block th:text="${id == null} ? 'Novo fornecedor' : 'Editar fornecedor'">Fornecedor</th:block></th:block>
-<div layout:fragment="conteudo" class="flex flex-col gap-6">
+<th:block layout:fragment="titulo-pagina"><th:block th:text="${id == null} ? 'Novo fornecedor' : 'Fornecedor'">Fornecedor</th:block></th:block>
+<div layout:fragment="conteudo" class="flex max-w-3xl flex-col gap-4">
+
+  <a th:href="@{/cadastros/fornecedores}"
+     class="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-destaque underline">← Voltar para fornecedores</a>
+
+  <!-- Ficha do fornecedor (FIN-099): nome, situação e pendência do documento -->
+  <section th:if="${fornecedor != null}" class="flex flex-col gap-3">
+    <div class="flex flex-wrap items-center gap-3">
+      <h2 class="text-xl font-semibold text-texto" th:text="${fornecedor.nome}">Fornecedor</h2>
+      <th:block th:replace="~{fragmentos/status :: badge(${fornecedor.situacao.rotulo}, ${fornecedor.situacao.name() == 'ATIVO' ? 'ok' : (fornecedor.situacao.name() == 'PENDENTE' ? 'pendencia' : 'neutro')})}"></th:block>
+    </div>
+    <th:block th:if="${fornecedor.documento == null or #strings.isEmpty(fornecedor.documento)}">
+      <div th:replace="~{fragmentos/alertas :: faixa('CNPJ ou CPF não informado', 'Pendente: informe o CNPJ ou CPF para regularizar o cadastro. Não invente o número; deixe vazio se ainda não souber.')}"></div>
+    </th:block>
+  </section>
 
   <form method="post"
         th:action="${id == null} ? @{/cadastros/fornecedores} : @{/cadastros/fornecedores/{id}(id=${id})}"
-        th:object="${form}" class="flex max-w-xl flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
+        th:object="${form}" class="flex flex-col gap-4 rounded-painel border border-borda bg-superficie p-4">
 
-    <div>
-      <label for="nome" class="mb-1 block text-xs text-texto-secundario">Nome</label>
-      <input id="nome" type="text" th:field="*{nome}"
-             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto focus:outline-2 focus:outline-destaque"
-             th:classappend="${#fields.hasErrors('nome')} ? 'border-alerta'">
-      <p th:if="${#fields.hasErrors('nome')}" class="mt-1 text-sm text-alerta" th:errors="*{nome}">Erro</p>
+    <p class="text-xs text-texto-secundario" th:text="${id == null} ? 'Dados do novo fornecedor' : 'Cadastro'">Cadastro</p>
+
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="md:col-span-2">
+        <label for="nome" class="mb-1 block text-xs text-texto-secundario">Nome</label>
+        <input id="nome" type="text" th:field="*{nome}"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto focus:outline-2 focus:outline-destaque"
+               th:classappend="${#fields.hasErrors('nome')} ? 'border-alerta'">
+        <p th:if="${#fields.hasErrors('nome')}" class="mt-1 text-sm text-alerta" th:errors="*{nome}">Erro</p>
+      </div>
+
+      <div>
+        <label for="documento" class="mb-1 block text-xs text-texto-secundario">CNPJ ou CPF (opcional)</label>
+        <input id="documento" type="text" th:field="*{documento}" inputmode="numeric"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base tabular-nums text-texto focus:outline-2 focus:outline-destaque"
+               th:classappend="${#fields.hasErrors('documento')} ? 'border-alerta'">
+        <p th:if="${#fields.hasErrors('documento')}" class="mt-1 text-sm text-alerta" th:errors="*{documento}">Erro</p>
+      </div>
+
+      <div>
+        <label for="tipo" class="mb-1 block text-xs text-texto-secundario">Tipo</label>
+        <select id="tipo" th:field="*{tipo}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Escolha</option>
+          <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.rotulo}">Tipo</option>
+        </select>
+        <p th:if="${#fields.hasErrors('tipo')}" class="mt-1 text-sm text-alerta" th:errors="*{tipo}">Erro</p>
+      </div>
+
+      <div>
+        <label for="categoriaPadraoId" class="mb-1 block text-xs text-texto-secundario">Categoria padrão</label>
+        <select id="categoriaPadraoId" th:field="*{categoriaPadraoId}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Nenhuma</option>
+          <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}">Categoria</option>
+        </select>
+      </div>
+
+      <div th:if="${podeAtivar}">
+        <label for="situacao" class="mb-1 block text-xs text-texto-secundario">Situação</label>
+        <select id="situacao" th:field="*{situacao}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
+          <option value="">Escolha</option>
+          <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s.rotulo}">Situação</option>
+        </select>
+        <p th:if="${#fields.hasErrors('situacao')}" class="mt-1 text-sm text-alerta" th:errors="*{situacao}">Erro</p>
+      </div>
+
+      <div class="md:col-span-2">
+        <label for="chavePix" class="mb-1 block text-xs text-texto-secundario">Chave Pix</label>
+        <input id="chavePix" type="text" th:field="*{chavePix}"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto focus:outline-2 focus:outline-destaque">
+      </div>
     </div>
 
-    <div>
-      <label for="documento" class="mb-1 block text-xs text-texto-secundario">CPF ou CNPJ (opcional)</label>
-      <input id="documento" type="text" th:field="*{documento}" inputmode="numeric"
-             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto focus:outline-2 focus:outline-destaque"
-             th:classappend="${#fields.hasErrors('documento')} ? 'border-alerta'">
-      <p th:if="${#fields.hasErrors('documento')}" class="mt-1 text-sm text-alerta" th:errors="*{documento}">Erro</p>
-    </div>
-
-    <div>
-      <label for="tipo" class="mb-1 block text-xs text-texto-secundario">Tipo</label>
-      <select id="tipo" th:field="*{tipo}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
-        <option value="">Escolha</option>
-        <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.rotulo}">Tipo</option>
-      </select>
-      <p th:if="${#fields.hasErrors('tipo')}" class="mt-1 text-sm text-alerta" th:errors="*{tipo}">Erro</p>
-    </div>
-
-    <div>
-      <label for="categoriaPadraoId" class="mb-1 block text-xs text-texto-secundario">Categoria padrão</label>
-      <select id="categoriaPadraoId" th:field="*{categoriaPadraoId}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
-        <option value="">Nenhuma</option>
-        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nome}">Categoria</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="chavePix" class="mb-1 block text-xs text-texto-secundario">Chave Pix</label>
-      <input id="chavePix" type="text" th:field="*{chavePix}"
-             class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto focus:outline-2 focus:outline-destaque">
-    </div>
-
-    <div th:if="${podeAtivar}">
-      <label for="situacao" class="mb-1 block text-xs text-texto-secundario">Situação</label>
-      <select id="situacao" th:field="*{situacao}" class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
-        <option value="">Escolha</option>
-        <option th:each="s : ${situacoes}" th:value="${s}" th:text="${s.rotulo}">Situação</option>
-      </select>
-      <p th:if="${#fields.hasErrors('situacao')}" class="mt-1 text-sm text-alerta" th:errors="*{situacao}">Erro</p>
-    </div>
-
-    <div th:if="${fornecedor != null and fornecedor.grafiasAntigas != null}">
-      <p class="mb-1 text-xs text-texto-secundario">Grafias antigas (só leitura, vindas da planilha)</p>
+    <div th:if="${fornecedor != null and fornecedor.grafiasAntigas != null}"
+         class="rounded-campo border border-borda bg-fundo p-3">
+      <p class="mb-1 text-xs text-texto-secundario">Outros nomes usados na planilha (só leitura)</p>
       <p class="text-sm text-texto" th:text="${fornecedor.grafiasAntigas}">Grafias</p>
     </div>
 
-    <div class="flex flex-wrap gap-3">
-      <button type="submit"
-              class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">Salvar</button>
+    <div class="flex flex-wrap justify-end gap-3 border-t border-borda pt-4">
       <a th:href="@{/cadastros/fornecedores}"
          class="inline-flex min-h-11 items-center justify-center rounded-campo border border-borda px-4 text-sm text-texto">Cancelar</a>
+      <button type="submit"
+              class="inline-flex min-h-11 items-center justify-center rounded-campo border border-destaque bg-destaque px-5 text-sm font-semibold text-white">Salvar</button>
     </div>
   </form>
 
-  <section th:if="${id != null}" class="flex flex-col gap-2">
-    <h2 class="text-base font-semibold text-texto">Histórico de alterações</h2>
-    <div th:replace="~{cadastros/fornecedores/historico :: tabela(${historico})}"></div>
-  </section>
+  <details th:if="${id != null}" class="rounded-painel border border-borda bg-superficie">
+    <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 text-sm font-semibold text-texto">
+      <span>Histórico de alterações</span>
+      <span class="text-xs font-normal text-texto-secundario"
+            th:text="${#lists.size(historico) == 1 ? '1 registro' : #lists.size(historico) + ' registros'}">0 registros</span>
+    </summary>
+    <div class="border-t border-borda p-3">
+      <div th:replace="~{cadastros/fornecedores/historico :: tabela(${historico})}"></div>
+    </div>
+  </details>
 
 </div>
 </body>

@@ -378,6 +378,10 @@ class Fase6WebTest extends IntegracaoTest {
         .andExpect(content().string(containsString("R$ 180.000,00")))
         .andExpect(content().string(containsString("Mão de obra terceirizada")))
         .andExpect(content().string(containsString("+9,8%")))
+        // FIN-098: cabeçalho e blocos no padrão do Stitch.
+        .andExpect(content().string(containsString("Mês fechado e conferido em")))
+        .andExpect(content().string(containsString("Para onde vai o dinheiro")))
+        .andExpect(content().string(containsString("Ver evolução dos últimos 12 meses")))
         .andExpect(content().string(not(containsString("João Morador Ap 304"))))
         .andExpect(content().string(not(containsString("52998224725"))))
         .andExpect(content().string(not(containsString("529.982.247-25"))))

@@ -10,7 +10,7 @@
 
   <th:block th:replace="~{relatorios/abas :: abas(${abaAtiva})}"></th:block>
 
-  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block></th:block>
 
   <section class="rounded-painel border border-borda bg-superficie p-4">
     <form method="get" th:action="@{/relatorios/fundo-reserva}"
@@ -42,38 +42,13 @@
 
   <th:block th:if="${relatorio != null}">
     <section aria-label="Resumo do fundo de reserva" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="rounded-painel border border-borda bg-superficie p-4">
-        <p class="text-xs text-texto-secundario">Pago com fundo de reserva</p>
-        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
-           th:text="${@fmt.dinheiro(relatorio.totalPagoFundoReserva)}">R$ 0,00</p>
-        <p class="mt-1 text-xs tabular-nums text-texto-secundario"
-           th:text="${@fmt.competencia(relatorio.inicio.atDay(1)) + ' a ' + @fmt.competencia(relatorio.fim.atDay(1))}">
-          11/2025 a 10/2026
-        </p>
-      </div>
+      <th:block th:with="rotuloCard='Pago com fundo de reserva', valorCard=${@fmt.dinheiro(relatorio.totalPagoFundoReserva)}, comparacaoCard=${@fmt.competencia(relatorio.inicio.atDay(1)) + ' a ' + @fmt.competencia(relatorio.fim.atDay(1))}, tomCard='texto'"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
 
-      <div class="rounded-painel border border-borda bg-superficie p-4">
-        <p class="text-xs text-texto-secundario">Aplicações no período</p>
-        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
-           th:text="${@fmt.dinheiro(relatorio.totalAplicacoes)}">R$ 0,00</p>
-        <p class="mt-1 text-xs text-texto-secundario">Conta corrente → Fundo</p>
-      </div>
+      <th:block th:with="rotuloCard='Aplicações no período', valorCard=${@fmt.dinheiro(relatorio.totalAplicacoes)}, comparacaoCard='Conta corrente → Fundo', tomCard='texto'"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
 
-      <div class="rounded-painel border border-borda bg-superficie p-4">
-        <p class="text-xs text-texto-secundario">Resgates líquidos</p>
-        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-texto"
-           th:text="${@fmt.dinheiro(relatorio.totalResgates)}">R$ 0,00</p>
-        <p class="mt-1 text-xs tabular-nums text-texto-secundario"
-           th:text="${'Bruto: ' + @fmt.dinheiro(relatorio.totalBrutoResgates)}">Bruto: R$ 0,00</p>
-      </div>
+      <th:block th:with="rotuloCard='Resgates líquidos', valorCard=${@fmt.dinheiro(relatorio.totalResgates)}, comparacaoCard=${'Bruto: ' + @fmt.dinheiro(relatorio.totalBrutoResgates)}, tomCard='texto'"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
 
-      <div class="rounded-painel border border-borda bg-superficie p-4">
-        <p class="text-xs text-texto-secundario">Tarifas e IR de resgate</p>
-        <p class="mt-1 text-[28px] font-semibold leading-tight tabular-nums"
-           th:classappend="${relatorio.totalTarifasResgate.signum() > 0} ? 'text-atencao' : 'text-texto'"
-           th:text="${@fmt.dinheiro(relatorio.totalTarifasResgate)}">R$ 0,00</p>
-        <p class="mt-1 text-xs text-texto-secundario">Custo dos resgates no período</p>
-      </div>
+      <th:block th:with="rotuloCard='Tarifas e IR de resgate', valorCard=${@fmt.dinheiro(relatorio.totalTarifasResgate)}, comparacaoCard='Custo dos resgates no período', tomCard=${relatorio.totalTarifasResgate.signum() > 0 ? 'atencao' : 'texto'}"><div th:replace="~{fragmentos/painel :: numeroTom(${rotuloCard}, ${valorCard}, ${comparacaoCard}, ${tomCard})}"></div></th:block>
     </section>
 
     <!-- Mês a mês -->

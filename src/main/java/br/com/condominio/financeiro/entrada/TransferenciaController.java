@@ -1,14 +1,22 @@
 package br.com.condominio.financeiro.entrada;
 
+import br.com.condominio.financeiro.cadastro.conta.Conta;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.Formatadores;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
+import br.com.condominio.financeiro.comum.lista.Htmx;
+import br.com.condominio.financeiro.comum.lista.PaginaLista;
+import br.com.condominio.financeiro.comum.lista.ParametrosLista;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -27,20 +35,63 @@ class TransferenciaController {
   private final TransferenciaInternaService servico;
   private final VerificadorPerfil verificador;
   private final Clock clock;
+  private final Formatadores formatadores;
 
   TransferenciaController(
-      TransferenciaInternaService servico, VerificadorPerfil verificador, Clock clock) {
+      TransferenciaInternaService servico,
+      VerificadorPerfil verificador,
+      Clock clock,
+      Formatadores formatadores) {
     this.servico = servico;
     this.verificador = verificador;
     this.clock = clock;
+    this.formatadores = formatadores;
   }
 
+  /** Lista com busca, filtros, ordenação e paginação no banco (FIN-047, FIN-102). */
   @GetMapping
-  String lista(@RequestParam(required = false) String mes, Model modelo) {
-    LocalDate competencia = interpretarMes(mes);
-    modelo.addAttribute("transferencias", servico.listar(competencia));
-    modelo.addAttribute("mes", mes == null ? "" : mes.trim());
+  String lista(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) String mes,
+      @RequestParam(required = false) String contaId,
+      @RequestParam(required = false) String ordem,
+      @RequestParam(required = false) String pagina,
+      @RequestParam(required = false) String tamanho,
+      HttpServletRequest requisicao,
+      Model modelo) {
+    FiltroTransferencias filtro =
+        new FiltroTransferencias(
+            ParametrosLista.competencia(mes), ParametrosLista.longo(contaId), q);
+    ConsultaLista consulta =
+        ConsultaLista.de(q, pagina, tamanho, ordem, FiltroTransferencias.ORDENACAO);
+    List<Conta> contas = servico.listarContas();
+    PaginaLista<TransferenciaInterna> lista =
+        PaginaLista.de(
+                servico.pesquisar(filtro, consulta),
+                consulta,
+                "/transferencias",
+                "resultados-transferencias")
+            .filtro(
+                "mes",
+                filtro.competencia() == null ? null : YearMonth.from(filtro.competencia()),
+                "Mês",
+                formatadores.competencia(filtro.competencia()))
+            .filtro(
+                "contaId",
+                filtro.contaId(),
+                "Conta",
+                contas.stream()
+                    .filter(c -> c.getId().equals(filtro.contaId()))
+                    .map(Conta::getNome)
+                    .findFirst()
+                    .orElse("—"));
+    modelo.addAttribute("filtro", filtro);
+    modelo.addAttribute("lista", lista);
     modelo.addAttribute("podeLancar", verificador.pode(Acao.LANCAR_ENTRADA));
+    if (Htmx.parcial(requisicao)) {
+      return "transferencias/lista :: resultados";
+    }
+    modelo.addAttribute("contas", contas);
     modelo.addAttribute("menuAtivo", "transferencias");
     return "transferencias/lista";
   }
@@ -89,16 +140,5 @@ class TransferenciaController {
     modelo.addAttribute("contas", servico.listarContas());
     modelo.addAttribute("menuAtivo", "transferencias");
     return "transferencias/nova";
-  }
-
-  private static LocalDate interpretarMes(String mes) {
-    if (mes == null || mes.isBlank()) {
-      return null;
-    }
-    try {
-      return YearMonth.parse(mes.trim()).atDay(1);
-    } catch (DateTimeParseException e) {
-      return null;
-    }
   }
 }

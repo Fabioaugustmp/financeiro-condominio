@@ -307,7 +307,12 @@ public class TransparenciaService {
       reajuste = "Sem reajuste";
     }
     return new ContratoPublico(
-        r.fornecedorNome(), r.objeto(), r.valorReferencia(), reajuste, r.parcelasRestantes());
+        r.fornecedorNome(),
+        r.objeto(),
+        r.valorReferencia(),
+        reajuste,
+        r.parcelasRestantes(),
+        r.parcelasTotais());
   }
 
   private List<GastoCategoria> montarBarrasCategoria(

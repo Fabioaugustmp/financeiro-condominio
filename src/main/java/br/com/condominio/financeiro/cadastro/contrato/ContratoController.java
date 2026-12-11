@@ -3,8 +3,13 @@ package br.com.condominio.financeiro.cadastro.contrato;
 import br.com.condominio.financeiro.cadastro.categoria.CategoriaRepository;
 import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
+import br.com.condominio.financeiro.comum.lista.Htmx;
+import br.com.condominio.financeiro.comum.lista.PaginaLista;
+import br.com.condominio.financeiro.comum.lista.ParametrosLista;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import org.springframework.stereotype.Controller;
@@ -15,6 +20,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Telas do cadastro de contratos. Quem não é FINANCEIRO só vê a lista. */
@@ -38,10 +44,37 @@ class ContratoController {
     this.verificador = verificador;
   }
 
+  /** Lista com busca, filtro de situação, ordenação e paginação no banco (FIN-101). */
   @GetMapping
-  String lista(Model modelo) {
-    modelo.addAttribute("contratos", servico.listar());
+  String lista(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) String situacao,
+      @RequestParam(required = false) String ordem,
+      @RequestParam(required = false) String pagina,
+      @RequestParam(required = false) String tamanho,
+      HttpServletRequest requisicao,
+      Model modelo) {
+    FiltroContratos filtro =
+        new FiltroContratos(ParametrosLista.enumeracao(SituacaoContrato.class, situacao), q);
+    ConsultaLista consulta = ConsultaLista.de(q, pagina, tamanho, ordem, FiltroContratos.ORDENACAO);
+    PaginaLista<Contrato> lista =
+        PaginaLista.de(
+                servico.pesquisar(filtro, consulta),
+                consulta,
+                "/cadastros/contratos",
+                "resultados-contratos")
+            .filtro(
+                "situacao",
+                filtro.situacao(),
+                "Situação",
+                filtro.situacao() == null ? null : filtro.situacao().getRotulo());
+    modelo.addAttribute("filtro", filtro);
+    modelo.addAttribute("lista", lista);
     modelo.addAttribute("podeEditar", verificador.pode(Acao.EDITAR_CADASTROS));
+    if (Htmx.parcial(requisicao)) {
+      return "cadastros/contratos/lista :: resultados";
+    }
+    modelo.addAttribute("situacoes", SituacaoContrato.values());
     modelo.addAttribute("menuAtivo", "contratos");
     return "cadastros/contratos/lista";
   }

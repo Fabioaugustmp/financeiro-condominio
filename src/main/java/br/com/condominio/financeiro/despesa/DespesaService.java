@@ -19,6 +19,8 @@ import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.HistoricoEnvers;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.comum.lista.BuscaTexto;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
 import br.com.condominio.financeiro.despesa.regras.ContextoDespesa;
 import br.com.condominio.financeiro.despesa.regras.ValidadorDespesa;
 import br.com.condominio.financeiro.espelho.EspelhoOutboxService;
@@ -43,8 +45,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -136,14 +137,15 @@ public class DespesaService {
         .orElseThrow(() -> new RegistroNaoEncontradoException("Despesa não encontrada."));
   }
 
-  /** Lista paginada e filtrada de despesas para todos os perfis (FIN-031). */
+  /**
+   * Lista paginada no banco, filtrada e ordenada, para todos os perfis (FIN-031, FIN-100). A
+   * ordenação vem da lista branca {@link FiltroDespesas#ORDENACAO}.
+   */
   @Transactional(readOnly = true)
-  public Page<ItemListaDespesa> listar(FiltroDespesas filtro, int pagina, int tamanho) {
+  public Page<ItemListaDespesa> listar(FiltroDespesas filtro, ConsultaLista consulta) {
     verificador.exigirAcao(Acao.VISUALIZAR);
-    int paginaSegura = Math.max(0, pagina);
-    int tamanhoSeguro = Math.min(Math.max(1, tamanho), 100);
-    PageRequest paginacao = PageRequest.of(paginaSegura, tamanhoSeguro, ordenacao(filtro));
-    Page<Despesa> resultado = despesas.findAll(especificacao(filtro), paginacao);
+    Page<Despesa> resultado = consulta.executar(p -> despesas.findAll(especificacao(filtro), p));
+    Pageable paginacao = resultado.getPageable();
     List<Despesa> conteudo = resultado.getContent();
     if (conteudo.isEmpty()) {
       return new PageImpl<>(List.of(), paginacao, resultado.getTotalElements());
@@ -174,9 +176,9 @@ public class DespesaService {
    * (FIN-066).
    */
   @Transactional(readOnly = true)
-  public List<Despesa> listarTodasFiltradas(FiltroDespesas filtro) {
+  public List<Despesa> listarTodasFiltradas(FiltroDespesas filtro, ConsultaLista consulta) {
     verificador.exigirAcao(Acao.VER_RELATORIOS);
-    return despesas.findAll(especificacao(filtro), ordenacao(filtro));
+    return despesas.findAll(especificacao(filtro), consulta.sort());
   }
 
   @Transactional(readOnly = true)
@@ -214,24 +216,18 @@ public class DespesaService {
         sub.select(cb.literal(1L)).where(cb.equal(alertaRoot.get("despesa"), root));
         predicados.add(cb.exists(sub));
       }
+      Predicate busca =
+          BuscaTexto.contem(
+              cb,
+              filtro.busca(),
+              root.<String>get("codigo"),
+              root.<String>get("descricao"),
+              root.<String>get("nfNumero"),
+              root.get("fornecedor").<String>get("nome"));
+      if (busca != null) {
+        predicados.add(busca);
+      }
       return cb.and(predicados.toArray(new Predicate[0]));
-    };
-  }
-
-  private static Sort ordenacao(FiltroDespesas filtro) {
-    return switch (filtro.ordenarEfetivo()) {
-      case "data_asc" ->
-          Sort.by(
-              Sort.Order.asc("competencia"),
-              Sort.Order.asc("dataLancamento"),
-              Sort.Order.asc("id"));
-      case "valor_desc" -> Sort.by(Sort.Order.desc("valorTotal"), Sort.Order.desc("id"));
-      case "valor_asc" -> Sort.by(Sort.Order.asc("valorTotal"), Sort.Order.asc("id"));
-      default ->
-          Sort.by(
-              Sort.Order.desc("competencia"),
-              Sort.Order.desc("dataLancamento"),
-              Sort.Order.desc("id"));
     };
   }
 
@@ -545,6 +541,36 @@ public class DespesaService {
   }
 
   /** Lista despesas aprovadas aguardando pagamento, ordenadas por vencimento (FIN-043). */
+  @Transactional(readOnly = true)
+  public Page<Despesa> pesquisarAPagar(FiltroAPagar filtro, ConsultaLista consulta) {
+    verificador.exigirAcao(Acao.MARCAR_DESPESA_PAGA);
+    LocalDate hoje = LocalDate.now(clock);
+    Specification<Despesa> spec =
+        (root, query, cb) -> {
+          List<Predicate> predicados = new ArrayList<>();
+          predicados.add(cb.equal(root.get("status"), StatusDespesa.APROVADA));
+          if (filtro.categoriaId() != null) {
+            predicados.add(cb.equal(root.get("categoria").get("id"), filtro.categoriaId()));
+          }
+          if (filtro.apenasVencidas()) {
+            predicados.add(cb.lessThan(root.get("vencimento"), hoje));
+          }
+          Predicate busca =
+              BuscaTexto.contem(
+                  cb,
+                  filtro.busca(),
+                  root.<String>get("codigo"),
+                  root.<String>get("descricao"),
+                  root.<String>get("nfNumero"),
+                  root.get("fornecedor").<String>get("nome"));
+          if (busca != null) {
+            predicados.add(busca);
+          }
+          return cb.and(predicados.toArray(new Predicate[0]));
+        };
+    return consulta.executar(p -> despesas.findAll(spec, p));
+  }
+
   @Transactional(readOnly = true)
   public List<Despesa> listarAPagar() {
     verificador.exigirAcao(Acao.MARCAR_DESPESA_PAGA);

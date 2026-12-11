@@ -2,6 +2,7 @@ package br.com.condominio.financeiro.espelho;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -123,7 +124,13 @@ class EspelhoWebTest extends IntegracaoTest {
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("E8901")))
         .andExpect(content().string(containsString("Timeout na API do Google Sheets")))
-        .andExpect(content().string(containsString("Reenviar")));
+        .andExpect(content().string(containsString("Reenviar")))
+        // FIN-097: rótulos em português, sem os nomes internos dos enums.
+        .andExpect(content().string(containsString(">Erro<")))
+        .andExpect(content().string(containsString("Criar")))
+        .andExpect(content().string(containsString(EnviadorEspelho.MAX_TENTATIVAS + " tentativas")))
+        .andExpect(content().string(not(containsString(">ERRO<"))))
+        .andExpect(content().string(not(containsString(">CRIAR<"))));
 
     // Em modo SIMULACAO, clicar em Reenviar recoloca na fila e processa -> ENVIADO!
     props.setModo(ModoEspelho.SIMULACAO);

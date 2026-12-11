@@ -2,8 +2,14 @@ package br.com.condominio.financeiro.usuario;
 
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.comum.lista.BuscaTexto;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
+import jakarta.persistence.criteria.Predicate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +37,30 @@ public class CadastroUsuarioService {
     this.usuarioAtual = usuarioAtual;
     this.verificador = verificador;
     this.passwordEncoder = passwordEncoder;
+  }
+
+  @Transactional(readOnly = true)
+  public Page<Usuario> pesquisar(FiltroUsuarios filtro, ConsultaLista consulta) {
+    verificador.exigirAcao(Acao.EDITAR_CADASTROS);
+    Specification<Usuario> spec =
+        (root, query, cb) -> {
+          List<Predicate> predicados = new ArrayList<>();
+          if (filtro.perfil() != null) {
+            predicados.add(cb.equal(root.get("perfil"), filtro.perfil()));
+          }
+          String situacao = filtro.situacaoValida();
+          if (situacao != null) {
+            predicados.add(cb.equal(root.get("ativo"), FiltroUsuarios.ATIVOS.equals(situacao)));
+          }
+          Predicate busca =
+              BuscaTexto.contem(
+                  cb, filtro.busca(), root.<String>get("nome"), root.<String>get("email"));
+          if (busca != null) {
+            predicados.add(busca);
+          }
+          return cb.and(predicados.toArray(new Predicate[0]));
+        };
+    return consulta.executar(p -> usuarios.findAll(spec, p));
   }
 
   @Transactional(readOnly = true)

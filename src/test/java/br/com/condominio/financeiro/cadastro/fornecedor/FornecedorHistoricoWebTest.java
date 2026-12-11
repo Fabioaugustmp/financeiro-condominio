@@ -65,7 +65,11 @@ class FornecedorHistoricoWebTest extends IntegracaoTest {
 
     // REVISOR (somente leitura) vê o link na lista e acessa a tela de histórico.
     usuarioAtual.definir(Usuario.novo("rev-hist@condominio.com", "Revisor", Perfil.REVISOR));
-    var lista = mvc.perform(get("/cadastros/fornecedores")).andExpect(status().isOk()).andReturn();
+    // Busca pelo documento: o fornecedor pode não estar na primeira página da lista (FIN-101).
+    var lista =
+        mvc.perform(get("/cadastros/fornecedores").param("q", "97458533000153"))
+            .andExpect(status().isOk())
+            .andReturn();
     assertThat(lista.getResponse().getContentAsString())
         .contains("/cadastros/fornecedores/" + criado.getId() + "/historico");
 
@@ -92,7 +96,29 @@ class FornecedorHistoricoWebTest extends IntegracaoTest {
     assertThat(paginaEdicao.getResponse().getContentAsString())
         .contains("Histórico de alterações")
         .contains("fin-hist@condominio.com")
-        .contains("lanc-hist@condominio.com");
+        .contains("lanc-hist@condominio.com")
+        // FIN-099: ficha com a situação e sem aviso de documento, que já foi informado.
+        .contains("2 registros")
+        .contains(">Ativo<")
+        .doesNotContain("CNPJ ou CPF não informado");
+  }
+
+  @Test
+  void fichaDeFornecedorSemDocumentoMostraPendencia() throws Exception {
+    usuarioAtual.definir(Usuario.novo("fin-pend@condominio.com", "Financeiro", Perfil.FINANCEIRO));
+    Fornecedor semDocumento =
+        servico.criar(
+            new FornecedorDados(
+                "Fornecedor Sem Documento FIN-099", null, TipoFornecedor.PJ, null, null, null));
+
+    var pagina =
+        mvc.perform(get("/cadastros/fornecedores/{id}/editar", semDocumento.getId()))
+            .andExpect(status().isOk())
+            .andReturn();
+    assertThat(pagina.getResponse().getContentAsString())
+        .contains("Fornecedor Sem Documento FIN-099")
+        .contains("CNPJ ou CPF não informado")
+        .contains("Pendente: informe o CNPJ ou CPF");
   }
 
   @Test

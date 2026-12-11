@@ -10,15 +10,20 @@ import br.com.condominio.financeiro.cadastro.fornecedor.FornecedorRepository;
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
 import br.com.condominio.financeiro.comum.Formatadores;
 import br.com.condominio.financeiro.comum.RegistroNaoEncontradoException;
+import br.com.condominio.financeiro.comum.lista.BuscaTexto;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
 import br.com.condominio.financeiro.despesa.Despesa;
 import br.com.condominio.financeiro.despesa.DespesaRepository;
 import br.com.condominio.financeiro.despesa.StatusDespesa;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,6 +58,29 @@ public class ContratoService {
     this.armazenamento = armazenamento;
     this.verificador = verificador;
     this.fmt = fmt;
+  }
+
+  @Transactional(readOnly = true)
+  public Page<Contrato> pesquisar(FiltroContratos filtro, ConsultaLista consulta) {
+    verificador.exigirAcao(Acao.VISUALIZAR);
+    Specification<Contrato> spec =
+        (root, query, cb) -> {
+          List<Predicate> predicados = new ArrayList<>();
+          if (filtro.situacao() != null) {
+            predicados.add(cb.equal(root.get("situacao"), filtro.situacao()));
+          }
+          Predicate busca =
+              BuscaTexto.contem(
+                  cb,
+                  filtro.busca(),
+                  root.<String>get("objeto"),
+                  root.get("fornecedor").<String>get("nome"));
+          if (busca != null) {
+            predicados.add(busca);
+          }
+          return cb.and(predicados.toArray(new Predicate[0]));
+        };
+    return consulta.executar(p -> contratos.findAll(spec, p));
   }
 
   @Transactional(readOnly = true)

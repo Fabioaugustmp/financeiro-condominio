@@ -1,0 +1,6 @@
+<!-- Resposta HTMX ao escolher o contrato na Nova despesa (FIN-095): troca as parcelas no alvo e os
+     valores fora dele (o bloco de valores vem com hx-swap-oob quando não há formulário). -->
+<th:block xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{despesas/nova :: blocoParcelas}"></th:block>
+<th:block th:replace="~{despesas/nova :: blocoValores}"></th:block>
+</th:block>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Navegação (FIN-091). O menu vem pronto do MenuNavegacao (atributo "menu"), já filtrado pelo perfil.
+  menuAtivo é definido pelo controller de cada tela.
+-->
+
+<!-- Grupos do menu, usados no menu lateral e no painel "Mais" do celular. -->
+<th:block th:fragment="grupos(grupos, menuAtivo, alturaItem)">
+  <div th:each="grupo : ${grupos}" class="flex flex-col gap-0.5">
+    <p th:if="${grupo.rotulo != null}" th:id="${'grupo-' + grupoStat.index}"
+       class="px-3 pb-1 pt-3 text-xs text-texto-secundario" th:text="${grupo.rotulo}">Grupo</p>
+    <ul class="flex flex-col gap-0.5" th:aria-labelledby="${grupo.rotulo != null} ? ${'grupo-' + grupoStat.index} : null">
+      <li th:each="item : ${grupo.itens}" th:with="ativo=${item.ativo(menuAtivo)}">
+        <a th:href="@{${item.caminho}}"
+           class="flex items-center rounded-campo border-l-2 px-3 text-sm transition-colors duration-150"
+           th:classappend="${alturaItem} + ' ' + (${ativo} ? 'border-destaque bg-destaque-fundo font-semibold text-destaque' : 'border-transparent text-texto hover:bg-fundo')"
+           th:aria-current="${ativo} ? 'page' : null"
+           th:text="${item.rotulo}">Item</a>
+      </li>
+    </ul>
+  </div>
+</th:block>
+
+<!-- Menu lateral do computador. -->
+<nav th:fragment="lateral(menu, menuAtivo)" th:if="${not #lists.isEmpty(menu.grupos)}" aria-label="Principal"
+     class="hidden w-56 shrink-0 border-r border-borda bg-superficie md:block">
+  <div class="sticky top-0 flex flex-col gap-1 p-3">
+    <th:block th:replace="~{fragmentos/navegacao :: grupos(${menu.grupos}, ${menuAtivo}, 'min-h-9')}"></th:block>
+  </div>
+</nav>
+
+<!-- Barra do celular: até quatro atalhos do perfil e "Mais", que abre o menu completo. -->
+<nav th:fragment="celular(menu, menuAtivo)" th:if="${not #lists.isEmpty(menu.atalhos)}" aria-label="Navegação rápida"
+     class="fixed inset-x-0 bottom-0 border-t border-borda bg-superficie md:hidden">
+  <ul class="flex">
+    <li th:each="item : ${menu.atalhos}" class="min-w-0 flex-1" th:with="ativo=${item.ativo(menuAtivo)}">
+      <a th:href="@{${item.caminho}}"
+         class="flex min-h-12 items-center justify-center truncate border-t-2 px-1 text-sm"
+         th:classappend="${ativo} ? 'border-destaque font-semibold text-destaque' : 'border-transparent text-texto'"
+         th:aria-current="${ativo} ? 'page' : null"
+         th:title="${item.rotulo}"
+         th:text="${item.rotuloCurto}">Atalho</a>
+    </li>
+    <li class="min-w-0 flex-1">
+      <details class="group">
+        <summary class="flex min-h-12 cursor-pointer list-none items-center justify-center border-t-2 px-1 text-sm group-open:border-destaque group-open:font-semibold group-open:text-destaque [&::-webkit-details-marker]:hidden"
+                 th:classappend="${menu.atalhoAtivo(menuAtivo)} ? 'border-transparent text-texto' : 'border-destaque font-semibold text-destaque'">
+          Mais
+        </summary>
+        <div class="absolute inset-x-0 bottom-full max-h-[70vh] overflow-y-auto border-t border-borda bg-superficie p-3 shadow-sm">
+          <th:block th:replace="~{fragmentos/navegacao :: grupos(${menu.grupos}, ${menuAtivo}, 'min-h-11')}"></th:block>
+        </div>
+      </details>
+    </li>
+  </ul>
+</nav>
+
+<!-- Lista de links em linhas (página Cadastros). -->
+<ul th:fragment="lista-links(itens)"
+    class="divide-y divide-borda rounded-painel border border-borda bg-superficie">
+  <li th:each="item : ${itens}">
+    <a th:href="@{${item.caminho}}"
+       class="flex min-h-11 items-center justify-between px-4 text-sm text-texto hover:bg-fundo">
+      <span th:text="${item.rotulo}">Item</span>
+      <span aria-hidden="true" class="text-texto-secundario">›</span>
+    </a>
+  </li>
+</ul>
+
+</body>
+</html>

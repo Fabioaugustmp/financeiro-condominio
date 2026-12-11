@@ -9,14 +9,15 @@
 <div layout:fragment="conteudo" class="flex flex-col gap-5">
 
   <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
-  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block></th:block>
 
-  <section class="rounded-painel border border-borda bg-superficie p-4">
+  <!-- Cabeçalho: conta, importação e resumo (FIN-096) -->
+  <section class="flex flex-col gap-3">
     <div class="flex flex-wrap items-end justify-between gap-3">
       <form method="get" th:action="@{/conciliacao}" class="flex flex-wrap items-end gap-2">
         <div>
           <label for="filtro-conta" class="mb-1 block text-xs text-texto-secundario">Conta bancária</label>
-          <select id="filtro-conta" name="contaId"
+          <select id="filtro-conta" name="contaId" onchange="this.form.requestSubmit()"
                   class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-base text-texto">
             <option value="" th:selected="${painel.contaSelecionadaId == null}">Todas as contas</option>
             <option th:each="c : ${painel.contas}" th:value="${c.id}"
@@ -24,15 +25,14 @@
                     th:text="${c.nome}">Conta</option>
           </select>
         </div>
-        <button type="submit"
-                class="min-h-11 rounded-campo border border-borda px-4 text-sm text-texto">
-          Filtrar
-        </button>
+        <noscript>
+          <button type="submit" class="min-h-11 rounded-campo border border-borda px-4 text-sm text-texto">Filtrar</button>
+        </noscript>
       </form>
 
       <div class="flex flex-wrap items-center gap-2">
         <a th:href="@{/extrato}"
-           class="inline-flex min-h-11 items-center rounded-campo border border-borda px-4 text-sm text-texto">
+           class="inline-flex min-h-11 items-center rounded-campo border border-borda bg-superficie px-4 text-sm text-texto">
           Importar OFX
         </a>
         <form method="post" th:action="@{/conciliacao/automatica}">
@@ -45,238 +45,221 @@
       </div>
     </div>
 
-    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-borda pt-3 text-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2 rounded-painel border border-borda bg-superficie px-4 py-3 text-sm">
       <p class="tabular-nums text-texto">
         <span class="font-semibold text-ok" th:text="${#lists.size(painel.conciliados) + ' conciliados'}">0 conciliados</span>
-        ·
+        <span class="text-texto-secundario">·</span>
         <span class="font-semibold text-atencao" th:text="${#lists.size(painel.ambiguos) + ' ambíguos'}">0 ambíguos</span>
-        ·
+        <span class="text-texto-secundario">·</span>
         <span class="font-semibold text-alerta" th:text="${#lists.size(painel.semLancamento) + ' sem lançamento'}">0 sem lançamento</span>
         <span th:if="${not #lists.isEmpty(painel.pendentes)}"
               class="text-texto-secundario"
-              th:text="${' · ' + #lists.size(painel.pendentes) + ' pendentes'}"> · 0 pendentes</span>
+              th:text="${' · ' + #lists.size(painel.pendentes) + ' aguardando'}"> · 0 aguardando</span>
       </p>
       <p th:if="${painel.ultimaImportacao != null}" class="text-xs tabular-nums text-texto-secundario"
-         th:text="${'Última importação: ' + @fmt.dataHora(painel.ultimaImportacao.importadoEm) + ' · ' + painel.ultimaImportacao.totalLancamentos + ' lançamentos'}">
+         th:text="${'Última importação ' + @fmt.dataHora(painel.ultimaImportacao.importadoEm) + ' · ' + painel.ultimaImportacao.totalLancamentos + ' lançamentos'}">
         Última importação
       </p>
     </div>
   </section>
 
-  <!-- Seção Sem lançamento (vermelho) -->
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-semibold text-alerta"
-        th:text="${'Sem lançamento (' + #lists.size(painel.semLancamento) + ')'}">Sem lançamento (0)</h2>
-    <p th:if="${#lists.isEmpty(painel.semLancamento)}"
-       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+  <!-- Sem lançamento: tabela compacta; os formulários de vínculo abrem na própria linha -->
+  <section class="flex flex-col overflow-hidden rounded-painel border border-borda bg-superficie">
+    <div class="flex items-center justify-between gap-2 border-b border-borda px-4 py-3">
+      <h2 class="text-base font-semibold text-alerta">Sem lançamento</h2>
+      <th:block th:replace="~{fragmentos/status :: badge(${#lists.size(painel.semLancamento) == 1 ? '1 pendente' : #lists.size(painel.semLancamento) + ' pendentes'}, ${#lists.isEmpty(painel.semLancamento) ? 'neutro' : 'alerta'})}"></th:block>
+    </div>
+    <p th:if="${#lists.isEmpty(painel.semLancamento)}" class="p-4 text-sm text-texto-secundario">
       Nenhum lançamento do extrato está sem correspondente.
     </p>
-    <div th:unless="${#lists.isEmpty(painel.semLancamento)}"
-         class="flex flex-col gap-3">
-      <article th:each="l : ${painel.semLancamento}"
-               class="rounded-painel border border-borda border-l-4 border-l-alerta bg-superficie p-4">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <p class="text-sm font-semibold text-texto" th:text="${l.memo}">MEMO</p>
-            <p class="text-xs tabular-nums text-texto-secundario"
-               th:text="${@fmt.data(l.data) + ' · ' + l.conta.nome + ' · FITID ' + l.fitid}">Data</p>
-          </div>
-          <p class="text-base font-semibold tabular-nums"
-             th:classappend="${l.isSaida()} ? 'text-alerta' : 'text-ok'"
-             th:text="${@fmt.dinheiro(l.valor)}">-R$ 0,00</p>
-        </div>
-
-        <div class="mt-3 flex flex-col gap-2 border-t border-borda pt-3">
-          <!-- Vincular manualmente a despesa (para saídas) -->
-          <form th:if="${l.isSaida() and not #lists.isEmpty(painel.despesasDisponiveis)}"
-                method="post"
-                th:action="@{/conciliacao/{id}/vincular-despesa(id=${l.id})}"
-                class="grid grid-cols-1 gap-2 md:grid-cols-12">
-            <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
-            <div class="md:col-span-5">
-              <label th:for="${'desp-' + l.id}" class="sr-only">Despesa</label>
-              <select th:id="${'desp-' + l.id}" name="despesaId" required
-                      class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 text-sm text-texto">
-                <option value="">Escolher despesa...</option>
-                <option th:each="d : ${painel.despesasDisponiveis}" th:value="${d.id}"
-                        th:text="${d.codigo + ' · ' + d.fornecedor.nome + ' · ' + @fmt.dinheiro(d.valorLiquido) + (d.dataPagamento != null ? ' (' + @fmt.data(d.dataPagamento) + ')' : '')}">
-                  Despesa
-                </option>
-              </select>
-            </div>
-            <div class="md:col-span-5">
-              <label th:for="${'motivo-desp-' + l.id}" class="sr-only">Motivo</label>
-              <input th:id="${'motivo-desp-' + l.id}" name="motivo" type="text" required
-                     placeholder="Motivo do vínculo manual"
-                     class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
-            </div>
-            <div class="md:col-span-2">
-              <button type="submit"
-                      class="min-h-11 w-full rounded-campo border border-borda px-3 text-sm font-semibold text-destaque">
-                Vincular
-              </button>
-            </div>
-          </form>
-
-          <!-- Vincular manualmente a entrada (para créditos) -->
-          <form th:if="${l.isEntrada() and not #lists.isEmpty(painel.entradasDisponiveis)}"
-                method="post"
-                th:action="@{/conciliacao/{id}/vincular-entrada(id=${l.id})}"
-                class="grid grid-cols-1 gap-2 md:grid-cols-12">
-            <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
-            <div class="md:col-span-5">
-              <label th:for="${'ent-' + l.id}" class="sr-only">Entrada</label>
-              <select th:id="${'ent-' + l.id}" name="entradaId" required
-                      class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 text-sm text-texto">
-                <option value="">Escolher entrada...</option>
-                <option th:each="e : ${painel.entradasDisponiveis}" th:value="${e.id}"
-                        th:text="${e.codigo + ' · ' + e.pagante + ' · ' + @fmt.dinheiro(e.valor) + ' (' + @fmt.data(e.data) + ')'}">
-                  Entrada
-                </option>
-              </select>
-            </div>
-            <div class="md:col-span-5">
-              <label th:for="${'motivo-ent-' + l.id}" class="sr-only">Motivo</label>
-              <input th:id="${'motivo-ent-' + l.id}" name="motivo" type="text" required
-                     placeholder="Motivo do vínculo manual"
-                     class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
-            </div>
-            <div class="md:col-span-2">
-              <button type="submit"
-                      class="min-h-11 w-full rounded-campo border border-borda px-3 text-sm font-semibold text-destaque">
-                Vincular
-              </button>
-            </div>
-          </form>
-
-          <div class="flex flex-wrap items-center gap-3 pt-1">
-            <form th:if="${painel.lancamentosTarifaIds.contains(l.id)}"
-                  method="post"
-                  th:action="@{/conciliacao/{id}/gerar-tarifa(id=${l.id})}">
-              <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
-              <button type="submit"
-                      class="min-h-11 rounded-campo border border-destaque px-3 text-sm font-semibold text-destaque">
-                Gerar despesa de tarifa
-              </button>
-            </form>
+    <div th:unless="${#lists.isEmpty(painel.semLancamento)}">
+      <div class="hidden grid-cols-[7rem_1fr_9rem_15rem] gap-3 border-b border-borda px-4 py-2 text-xs text-texto-secundario md:grid">
+        <span>Data</span><span>Descrição do banco</span><span class="text-right">Valor</span><span class="text-right">Ação</span>
+      </div>
+      <details th:each="l : ${painel.semLancamento}" class="group border-b border-borda last:border-b-0">
+        <summary class="grid cursor-pointer list-none grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-2.5 text-sm hover:bg-fundo md:grid-cols-[7rem_1fr_9rem_15rem]">
+          <span class="order-2 text-xs tabular-nums text-texto-secundario md:order-none md:text-sm md:text-texto" th:text="${@fmt.data(l.data)}">21/10/2026</span>
+          <span class="order-1 min-w-0 md:order-none">
+            <span class="block truncate font-semibold text-texto md:font-normal" th:text="${l.memo}">PIX ENVIADO</span>
+            <span class="block text-xs text-texto-secundario" th:text="${l.conta.nome}">Sicoob</span>
+          </span>
+          <span class="order-1 whitespace-nowrap text-right font-semibold tabular-nums md:order-none"
+                th:classappend="${l.isSaida()} ? 'text-alerta' : 'text-ok'"
+                th:text="${@fmt.dinheiro(l.valor)}">-R$ 350,00</span>
+          <span class="order-3 col-span-2 flex flex-wrap items-center justify-end gap-2 md:order-none md:col-span-1">
+            <span class="inline-flex min-h-11 items-center rounded-campo border border-borda bg-superficie px-3 text-sm font-semibold text-destaque">
+              <span class="group-open:hidden">Vincular</span><span class="hidden group-open:inline">Fechar</span>
+            </span>
             <a th:if="${l.isSaida()}"
                th:href="@{/despesas/nova(valor=${l.valorAbsoluto()},dataPagamento=${l.data},contaId=${l.conta.id},descricao=${l.memo})}"
-               class="inline-flex min-h-11 items-center rounded-campo border border-borda px-3 text-sm font-semibold text-destaque">
+               class="inline-flex min-h-11 items-center rounded-campo border border-borda bg-superficie px-3 text-sm font-semibold text-destaque">
               Criar despesa
             </a>
-            <details class="text-sm">
-              <summary class="cursor-pointer py-2 text-xs text-texto-secundario">Mais ações (transferência ou ignorar)</summary>
-              <div class="mt-2 flex flex-col gap-2">
-                <form th:if="${not #lists.isEmpty(painel.transferenciasDisponiveis)}"
-                      method="post"
-                      th:action="@{/conciliacao/{id}/vincular-transferencia(id=${l.id})}"
-                      class="flex flex-wrap gap-2">
-                  <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
-                  <select name="transferenciaId" required
-                          class="min-h-11 rounded-campo border border-borda bg-superficie px-2 text-sm text-texto">
-                    <option value="">Escolher transferência...</option>
-                    <option th:each="t : ${painel.transferenciasDisponiveis}" th:value="${t.id}"
-                            th:text="${t.codigo + ' · ' + t.contaOrigem.nome + ' → ' + t.contaDestino.nome + ' · ' + @fmt.dinheiro(t.valor)}">
-                      Transferência
-                    </option>
-                  </select>
-                  <input name="motivo" type="text" required placeholder="Motivo"
-                         class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
-                  <button type="submit" class="min-h-11 rounded-campo border border-borda px-3 text-sm text-texto">
-                    Vincular transferência
-                  </button>
-                </form>
-                <form method="post" th:action="@{/conciliacao/{id}/ignorar(id=${l.id})}" class="flex flex-wrap gap-2">
-                  <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
-                  <input name="motivo" type="text" required placeholder="Motivo para ignorar este lançamento"
-                         class="min-h-11 flex-1 rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
-                  <button type="submit" class="min-h-11 rounded-campo border border-alerta px-3 text-sm text-alerta">
-                    Ignorar
-                  </button>
-                </form>
-              </div>
-            </details>
-          </div>
+          </span>
+        </summary>
+
+        <div class="flex flex-col gap-3 bg-fundo px-4 py-3">
+          <p class="text-xs tabular-nums text-texto-secundario" th:text="${'FITID ' + l.fitid}">FITID</p>
+
+          <!-- Vincular a despesa (saídas) -->
+          <form th:if="${l.isSaida() and not #lists.isEmpty(painel.despesasDisponiveis)}"
+                method="post" th:action="@{/conciliacao/{id}/vincular-despesa(id=${l.id})}"
+                class="grid grid-cols-1 gap-2 md:grid-cols-12">
+            <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
+            <div class="md:col-span-6">
+              <label th:for="${'desp-' + l.id}" class="mb-1 block text-xs text-texto-secundario">Despesa</label>
+              <select th:id="${'desp-' + l.id}" name="despesaId" required
+                      class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 text-sm text-texto">
+                <option value="">Escolher despesa…</option>
+                <option th:each="d : ${painel.despesasDisponiveis}" th:value="${d.id}"
+                        th:text="${d.codigo + ' · ' + d.fornecedor.nome + ' · ' + @fmt.dinheiro(d.valorLiquido) + (d.dataPagamento != null ? ' (' + @fmt.data(d.dataPagamento) + ')' : '')}">Despesa</option>
+              </select>
+            </div>
+            <div class="md:col-span-4">
+              <label th:for="${'motivo-desp-' + l.id}" class="mb-1 block text-xs text-texto-secundario">Motivo do vínculo</label>
+              <input th:id="${'motivo-desp-' + l.id}" name="motivo" type="text" required
+                     class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
+            </div>
+            <div class="flex items-end md:col-span-2">
+              <button type="submit"
+                      class="min-h-11 w-full rounded-campo border border-destaque bg-destaque px-3 text-sm font-semibold text-white">Vincular</button>
+            </div>
+          </form>
+
+          <!-- Vincular a entrada (créditos) -->
+          <form th:if="${l.isEntrada() and not #lists.isEmpty(painel.entradasDisponiveis)}"
+                method="post" th:action="@{/conciliacao/{id}/vincular-entrada(id=${l.id})}"
+                class="grid grid-cols-1 gap-2 md:grid-cols-12">
+            <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
+            <div class="md:col-span-6">
+              <label th:for="${'ent-' + l.id}" class="mb-1 block text-xs text-texto-secundario">Entrada</label>
+              <select th:id="${'ent-' + l.id}" name="entradaId" required
+                      class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-2 text-sm text-texto">
+                <option value="">Escolher entrada…</option>
+                <option th:each="e : ${painel.entradasDisponiveis}" th:value="${e.id}"
+                        th:text="${e.codigo + ' · ' + e.pagante + ' · ' + @fmt.dinheiro(e.valor) + ' (' + @fmt.data(e.data) + ')'}">Entrada</option>
+              </select>
+            </div>
+            <div class="md:col-span-4">
+              <label th:for="${'motivo-ent-' + l.id}" class="mb-1 block text-xs text-texto-secundario">Motivo do vínculo</label>
+              <input th:id="${'motivo-ent-' + l.id}" name="motivo" type="text" required
+                     class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
+            </div>
+            <div class="flex items-end md:col-span-2">
+              <button type="submit"
+                      class="min-h-11 w-full rounded-campo border border-destaque bg-destaque px-3 text-sm font-semibold text-white">Vincular</button>
+            </div>
+          </form>
+
+          <p th:if="${(l.isSaida() and #lists.isEmpty(painel.despesasDisponiveis)) or (l.isEntrada() and #lists.isEmpty(painel.entradasDisponiveis))}"
+             class="text-sm text-texto-secundario"
+             th:text="${l.isSaida()} ? 'Nenhuma despesa aprovada ou paga disponível para vincular.' : 'Nenhuma entrada disponível para vincular.'">Nada para vincular.</p>
+
+          <form th:if="${painel.lancamentosTarifaIds.contains(l.id)}"
+                method="post" th:action="@{/conciliacao/{id}/gerar-tarifa(id=${l.id})}">
+            <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
+            <button type="submit"
+                    class="min-h-11 rounded-campo border border-destaque bg-superficie px-3 text-sm font-semibold text-destaque">
+              Gerar despesa de tarifa
+            </button>
+          </form>
+
+          <details class="text-sm">
+            <summary class="flex min-h-11 cursor-pointer items-center text-xs text-texto-secundario">Mais ações (transferência ou ignorar)</summary>
+            <div class="mt-2 flex flex-col gap-2">
+              <form th:if="${not #lists.isEmpty(painel.transferenciasDisponiveis)}"
+                    method="post" th:action="@{/conciliacao/{id}/vincular-transferencia(id=${l.id})}"
+                    class="flex flex-wrap gap-2">
+                <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
+                <label th:for="${'transf-' + l.id}" class="sr-only">Transferência</label>
+                <select th:id="${'transf-' + l.id}" name="transferenciaId" required
+                        class="min-h-11 rounded-campo border border-borda bg-superficie px-2 text-sm text-texto">
+                  <option value="">Escolher transferência…</option>
+                  <option th:each="t : ${painel.transferenciasDisponiveis}" th:value="${t.id}"
+                          th:text="${t.codigo + ' · ' + t.contaOrigem.nome + ' → ' + t.contaDestino.nome + ' · ' + @fmt.dinheiro(t.valor)}">Transferência</option>
+                </select>
+                <input name="motivo" type="text" required placeholder="Motivo" aria-label="Motivo do vínculo com a transferência"
+                       class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
+                <button type="submit" class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
+                  Vincular transferência
+                </button>
+              </form>
+              <form method="post" th:action="@{/conciliacao/{id}/ignorar(id=${l.id})}" class="flex flex-wrap gap-2">
+                <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
+                <input name="motivo" type="text" required placeholder="Motivo para ignorar este lançamento"
+                       aria-label="Motivo para ignorar este lançamento"
+                       class="min-h-11 flex-1 rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
+                <button type="submit" class="min-h-11 rounded-campo border border-alerta bg-superficie px-3 text-sm text-alerta">
+                  Ignorar
+                </button>
+              </form>
+            </div>
+          </details>
         </div>
-      </article>
+      </details>
     </div>
   </section>
 
-  <!-- Seção Ambíguos (âmbar) -->
-  <section class="flex flex-col gap-2">
-    <h2 class="text-base font-semibold text-atencao"
-        th:text="${'Ambíguos (' + #lists.size(painel.ambiguos) + ')'}">Ambíguos (0)</h2>
-    <p th:if="${#lists.isEmpty(painel.ambiguos)}"
-       class="rounded-painel border border-borda bg-superficie p-4 text-sm text-texto-secundario">
+  <!-- Ambíguos: candidatas com o botão "Este" e um só motivo por lançamento -->
+  <section class="flex flex-col overflow-hidden rounded-painel border border-borda bg-superficie">
+    <div class="flex items-center justify-between gap-2 border-b border-borda px-4 py-3">
+      <h2 class="text-base font-semibold text-atencao">Ambíguos</h2>
+      <th:block th:replace="~{fragmentos/status :: badge(${#lists.size(painel.ambiguos) == 1 ? '1 para escolher' : #lists.size(painel.ambiguos) + ' para escolher'}, ${#lists.isEmpty(painel.ambiguos) ? 'neutro' : 'pendencia'})}"></th:block>
+    </div>
+    <p th:if="${#lists.isEmpty(painel.ambiguos)}" class="p-4 text-sm text-texto-secundario">
       Nenhum lançamento ambíguo.
     </p>
-    <div th:unless="${#lists.isEmpty(painel.ambiguos)}" class="flex flex-col gap-3">
-      <article th:each="item : ${painel.ambiguos}"
-               class="rounded-painel border border-borda border-l-4 border-l-atencao bg-superficie p-4">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <p class="text-sm font-semibold text-texto" th:text="${item.lancamento.memo}">MEMO</p>
-            <p class="text-xs tabular-nums text-texto-secundario"
-               th:text="${@fmt.data(item.lancamento.data) + ' · ' + item.lancamento.conta.nome}">Data</p>
-          </div>
-          <p class="text-base font-semibold tabular-nums text-atencao"
-             th:text="${@fmt.dinheiro(item.lancamento.valor)}">-R$ 126,35</p>
-        </div>
-
-        <div class="mt-3 flex flex-col gap-2 border-t border-borda pt-3">
-          <p class="text-xs text-texto-secundario">Candidatas encontradas — escolha qual registro corresponde a esta linha do extrato:</p>
-          <form th:each="d : ${item.despesasCandidatas}"
-                method="post"
-                th:action="@{/conciliacao/{id}/vincular-despesa(id=${item.lancamento.id})}"
-                class="flex flex-wrap items-center justify-between gap-2 rounded-campo border border-borda bg-fundo p-2">
-            <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
-            <input type="hidden" name="despesaId" th:value="${d.id}">
-            <div class="text-sm">
-              <a th:href="@{/despesas/{id}(id=${d.id})}" class="font-semibold text-destaque underline"
-                 th:text="${d.codigo}">D0525</a>
-              <span th:text="${' · ' + d.fornecedor.nome + ' — ' + d.descricao + ' · ' + @fmt.dinheiro(d.valorLiquido)}">
-                Equatorial
-              </span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input name="motivo" type="text" required placeholder="Motivo da escolha"
-                     class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
-              <button type="submit"
-                      class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-sm font-semibold text-destaque">
-                Este
-              </button>
-            </div>
-          </form>
-
-          <form th:each="e : ${item.entradasCandidatas}"
-                method="post"
-                th:action="@{/conciliacao/{id}/vincular-entrada(id=${item.lancamento.id})}"
-                class="flex flex-wrap items-center justify-between gap-2 rounded-campo border border-borda bg-fundo p-2">
-            <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
-            <input type="hidden" name="entradaId" th:value="${e.id}">
-            <div class="text-sm">
-              <span class="font-semibold text-texto" th:text="${e.codigo}">E0001</span>
-              <span th:text="${' · ' + e.pagante + ' — ' + e.descricao + ' · ' + @fmt.dinheiro(e.valor)}">Entrada</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <input name="motivo" type="text" required placeholder="Motivo da escolha"
-                     class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
-              <button type="submit"
-                      class="min-h-11 rounded-campo border border-borda bg-superficie px-3 text-sm font-semibold text-destaque">
-                Este
-              </button>
-            </div>
-          </form>
-        </div>
-      </article>
-    </div>
+    <form th:each="item : ${painel.ambiguos}" method="post"
+          th:action="@{/conciliacao/{id}/vincular-despesa(id=${item.lancamento.id})}"
+          class="flex flex-col gap-2 border-b border-borda p-4 last:border-b-0">
+      <input type="hidden" name="contaId" th:value="${painel.contaSelecionadaId}">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <p class="text-sm">
+          <span class="tabular-nums text-texto-secundario" th:text="${@fmt.data(item.lancamento.data)}">16/10/2026</span>
+          <span class="ml-2 font-semibold text-texto" th:text="${item.lancamento.memo}">PAGAMENTO DE BOLETO</span>
+          <span class="ml-1 text-xs text-texto-secundario" th:text="${'· ' + item.lancamento.conta.nome}">· Sicoob</span>
+        </p>
+        <span class="whitespace-nowrap font-semibold tabular-nums text-atencao" th:text="${@fmt.dinheiro(item.lancamento.valor)}">-R$ 126,35</span>
+      </div>
+      <p class="text-xs text-texto-secundario">Escolha qual registro corresponde a esta linha do extrato:</p>
+      <ul class="flex flex-col divide-y divide-borda rounded-campo border border-borda">
+        <li th:each="d : ${item.despesasCandidatas}" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-sm">
+          <span class="min-w-0">
+            <a th:href="@{/despesas/{id}(id=${d.id})}" class="font-semibold text-destaque underline" th:text="${d.codigo}">D0525</a>
+            <span th:text="${' · ' + d.fornecedor.nome + ' · ' + d.descricao + ' · ' + @fmt.dinheiro(d.valorLiquido)}">Equatorial</span>
+          </span>
+          <button type="submit" name="despesaId" th:value="${d.id}"
+                  th:formaction="@{/conciliacao/{id}/vincular-despesa(id=${item.lancamento.id})}"
+                  class="min-h-11 rounded-campo border border-borda bg-superficie px-4 text-sm font-semibold text-destaque">Este</button>
+        </li>
+        <li th:each="e : ${item.entradasCandidatas}" class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-sm">
+          <span class="min-w-0">
+            <span class="font-semibold text-texto" th:text="${e.codigo}">E0001</span>
+            <span th:text="${' · ' + e.pagante + ' · ' + e.descricao + ' · ' + @fmt.dinheiro(e.valor)}">Entrada</span>
+          </span>
+          <button type="submit" name="entradaId" th:value="${e.id}"
+                  th:formaction="@{/conciliacao/{id}/vincular-entrada(id=${item.lancamento.id})}"
+                  class="min-h-11 rounded-campo border border-borda bg-superficie px-4 text-sm font-semibold text-destaque">Este</button>
+        </li>
+      </ul>
+      <div>
+        <label th:for="${'motivo-amb-' + item.lancamento.id}" class="mb-1 block text-xs text-texto-secundario">Motivo da escolha</label>
+        <input th:id="${'motivo-amb-' + item.lancamento.id}" name="motivo" type="text" required
+               placeholder="Ex.: boleto do bloco A, conferido pelo código de barras"
+               class="min-h-11 w-full rounded-campo border border-borda bg-superficie px-3 text-sm text-texto">
+      </div>
+    </form>
   </section>
 
   <!-- Seção Pendentes -->
-  <section th:if="${not #lists.isEmpty(painel.pendentes)}" class="flex flex-col gap-2">
-    <h2 class="text-base font-semibold text-texto"
-        th:text="${'Aguardando conciliação (' + #lists.size(painel.pendentes) + ')'}">Pendentes</h2>
-    <div class="overflow-x-auto rounded-painel border border-borda bg-superficie">
+  <section th:if="${not #lists.isEmpty(painel.pendentes)}"
+           class="flex flex-col overflow-hidden rounded-painel border border-borda bg-superficie">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-borda px-4 py-3">
+      <h2 class="text-base font-semibold text-texto">Aguardando conciliação</h2>
+      <span class="text-xs text-texto-secundario"
+            th:text="${#lists.size(painel.pendentes) + ' · use Conciliar automaticamente'}">2</span>
+    </div>
+    <div class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead>
           <tr class="border-b border-borda text-xs text-texto-secundario">
@@ -300,8 +283,10 @@
 
   <!-- Seção Conciliados (recolhida por padrão) -->
   <details class="rounded-painel border border-borda bg-superficie p-4">
-    <summary class="cursor-pointer text-base font-semibold text-ok"
-             th:text="${'Conciliados (' + #lists.size(painel.conciliados) + ')'}">Conciliados (0)</summary>
+    <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-2">
+      <span class="text-base font-semibold text-ok">Conciliados</span>
+      <span class="text-sm font-semibold tabular-nums text-texto-secundario" th:text="${#lists.size(painel.conciliados)}">0</span>
+    </summary>
     <p th:if="${#lists.isEmpty(painel.conciliados)}" class="mt-3 text-sm text-texto-secundario">
       Nenhum lançamento conciliado ainda.
     </p>

@@ -141,8 +141,76 @@ class NovaDespesaWebTest extends IntegracaoTest {
             .andExpect(status().isOk())
             .andReturn();
     assertThat(dadosContrato.getResponse().getContentAsString())
-        .contains("6500.00")
-        .contains("value=\"36\"");
+        // FIN-095: valor no formato brasileiro; o bloco de valores vem fora do alvo (hx-swap-oob).
+        .contains("6.500,00")
+        .contains("value=\"36\"")
+        .contains("id=\"bloco-parcelas\"")
+        .contains("id=\"bloco-valores\"")
+        .contains("hx-swap-oob=\"true\"");
+  }
+
+  @Test
+  void aceitaValorComVirgulaEMostraErroEmPortuguesSemPerderOQueFoiDigitado() throws Exception {
+    long antes = despesas.count();
+
+    // "6.067,75" e "432,25", como a pessoa digita, são aceitos.
+    mvc.perform(
+            multipart("/despesas")
+                .file(pdfNf())
+                .param("acao", "enviar")
+                .param("fornecedorId", String.valueOf(fornecedor.getId()))
+                .param("categoriaId", String.valueOf(categoriaOrdinaria.getId()))
+                .param("descricao", "Monitoramento com vírgula")
+                .param("competencia", "2026-10")
+                .param("nfNumero", "NF-WEB-VIRG")
+                .param("nfData", "2026-10-05")
+                .param("parcela", "1")
+                .param("totalParcelas", "1")
+                .param("vencimento", "2026-10-20")
+                .param("formaPagamento", "BOLETO")
+                .param("origemRecurso", "PREVISAO_ORCAMENTARIA")
+                .param("valorLiquido", "6.067,75")
+                .param("issRetido", "432,25")
+                .param("federalRetido", "0,00")
+                .param("tipoGasto", "FIXO")
+                .param("tipoComprovante", "NF"))
+        .andExpect(status().is3xxRedirection())
+        .andExpect(redirectedUrl("/despesas/nova"));
+    assertThat(despesas.count()).isEqualTo(antes + 1);
+    assertThat(despesas.findAll())
+        .anyMatch(d ->
+            "NF-WEB-VIRG".equals(d.getNfNumero())
+                && d.getValorLiquido().compareTo(new BigDecimal("6067.75")) == 0
+                && d.getIssRetido().compareTo(new BigDecimal("432.25")) == 0);
+
+    // Valor inválido: mensagem em português e a tela mantém o que foi digitado.
+    var erro =
+        mvc.perform(
+                multipart("/despesas")
+                    .param("acao", "enviar")
+                    .param("fornecedorId", String.valueOf(fornecedor.getId()))
+                    .param("categoriaId", String.valueOf(categoriaOrdinaria.getId()))
+                    .param("descricao", "Valor errado")
+                    .param("competencia", "2026-10")
+                    .param("nfNumero", "NF-WEB-ERRO")
+                    .param("nfData", "2026-10-05")
+                    .param("parcela", "1")
+                    .param("totalParcelas", "1")
+                    .param("formaPagamento", "PIX")
+                    .param("origemRecurso", "SALDO_EM_CONTA")
+                    .param("valorLiquido", "150,0x")
+                    .param("issRetido", "1.000,50")
+                    .param("tipoGasto", "EVENTUAL"))
+            .andExpect(status().isOk())
+            .andReturn();
+    assertThat(erro.getResponse().getContentAsString())
+        .contains("Informe um valor em reais, por exemplo 1.234,56.")
+        .doesNotContain("Failed to convert")
+        .contains("value=\"150,0x\"")
+        .contains("value=\"1.000,50\"")
+        .contains("value=\"2026-10-05\"")
+        .contains("value=\"NF-WEB-ERRO\"");
+    assertThat(despesas.count()).isEqualTo(antes + 1);
   }
 
   @Test

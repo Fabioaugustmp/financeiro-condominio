@@ -100,7 +100,11 @@ class InicioWebTest extends IntegracaoTest {
         .andExpect(content().string(containsString("Mão de obra terceirizada")))
         .andExpect(content().string(containsString("R$ 58.093,01")))
         .andExpect(content().string(containsString("New Line Segurança")))
-        .andExpect(content().string(containsString("23 de 36")));
+        .andExpect(content().string(containsString("23 de 36")))
+        // FIN-092: total das categorias, resto somado e total das parcelas
+        .andExpect(content().string(containsString("categorias somam")))
+        .andExpect(content().string(containsString("compromisso")))
+        .andExpect(content().string(containsString("aria-label=\"Mês anterior\"")));
 
     // LANCADOR vê "Aprovadas para pagar"
     usuarioAtual.definir(lancador);

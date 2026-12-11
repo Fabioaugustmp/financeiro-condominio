@@ -1,8 +1,13 @@
 package br.com.condominio.financeiro.cadastro.categoria;
 
 import br.com.condominio.financeiro.comum.CampoInvalidoException;
+import br.com.condominio.financeiro.comum.lista.ConsultaLista;
+import br.com.condominio.financeiro.comum.lista.Htmx;
+import br.com.condominio.financeiro.comum.lista.PaginaLista;
+import br.com.condominio.financeiro.comum.lista.ParametrosLista;
 import br.com.condominio.financeiro.usuario.Acao;
 import br.com.condominio.financeiro.usuario.VerificadorPerfil;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -28,12 +33,46 @@ class CategoriaController {
     this.verificador = verificador;
   }
 
+  /** Lista com busca, filtros, ordenação e paginação no banco (FIN-101). */
   @GetMapping
-  String lista(@RequestParam(required = false) String busca, Model modelo) {
-    modelo.addAttribute("categorias", servico.listar(busca));
-    modelo.addAttribute("busca", busca);
+  String lista(
+      @RequestParam(required = false) String q,
+      @RequestParam(required = false) String grupo,
+      @RequestParam(required = false) String situacao,
+      @RequestParam(required = false) String ordem,
+      @RequestParam(required = false) String pagina,
+      @RequestParam(required = false) String tamanho,
+      HttpServletRequest requisicao,
+      Model modelo) {
+    FiltroCategorias filtro =
+        new FiltroCategorias(ParametrosLista.enumeracao(GrupoCategoria.class, grupo), situacao, q);
+    ConsultaLista consulta =
+        ConsultaLista.de(q, pagina, tamanho, ordem, FiltroCategorias.ORDENACAO);
+    String situacaoValida = filtro.situacaoValida();
+    PaginaLista<Categoria> lista =
+        PaginaLista.de(
+                servico.pesquisar(filtro, consulta),
+                consulta,
+                "/cadastros/categorias",
+                "resultados-categorias")
+            .filtro(
+                "grupo",
+                filtro.grupo(),
+                "Grupo",
+                filtro.grupo() == null ? null : filtro.grupo().getRotulo())
+            .filtro(
+                "situacao",
+                situacaoValida,
+                "Situação",
+                FiltroCategorias.ATIVAS.equals(situacaoValida) ? "Ativas" : "Inativas");
+    modelo.addAttribute("filtro", filtro);
+    modelo.addAttribute("lista", lista);
     modelo.addAttribute("podeEditar", verificador.pode(Acao.EDITAR_CADASTROS));
-    modelo.addAttribute("menuAtivo", "cadastros");
+    if (Htmx.parcial(requisicao)) {
+      return "cadastros/categorias/lista :: resultados";
+    }
+    modelo.addAttribute("grupos", GrupoCategoria.values());
+    modelo.addAttribute("menuAtivo", "categorias");
     return "cadastros/categorias/lista";
   }
 
@@ -92,7 +131,7 @@ class CategoriaController {
   private String formulario(Model modelo, Long id) {
     modelo.addAttribute("id", id);
     modelo.addAttribute("grupos", GrupoCategoria.values());
-    modelo.addAttribute("menuAtivo", "cadastros");
+    modelo.addAttribute("menuAtivo", "categorias");
     return "cadastros/categorias/formulario";
   }
 }

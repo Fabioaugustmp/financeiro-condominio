@@ -56,6 +56,11 @@ public class Formatadores {
     return momento == null ? "" : DATA_HORA.format(momento.atZoneSameInstant(FUSO));
   }
 
+  /** Só a data, no fuso de São Paulo: {@code 16/10/2026} (FIN-098). */
+  public String dataDoMomento(OffsetDateTime momento) {
+    return momento == null ? "" : DATA.format(momento.atZoneSameInstant(FUSO));
+  }
+
   /** Nome do mês em português, com inicial maiúscula: 1 vira "Janeiro". */
   public String nomeMes(int mes) {
     return java.time.Month.of(mes)

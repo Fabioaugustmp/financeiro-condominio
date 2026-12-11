@@ -91,7 +91,11 @@ class FechamentoWebTest extends IntegracaoTest {
     mvc.perform(get("/fechamento").param("mes", "2026-10"))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Checklist do mês")))
-        .andExpect(content().string(containsString("Fechar o mês")));
+        .andExpect(content().string(containsString("Fechar o mês")))
+        // FIN-097: título com o nome do mês e a assinatura do revisor sempre visível.
+        .andExpect(content().string(containsString("Fechamento de Outubro/2026")))
+        .andExpect(content().string(containsString("Assinatura do revisor")))
+        .andExpect(content().string(containsString("Aguardando fechamento")));
 
     // Importa OFX sem movimentação cobrindo 10/2026 com saldo 1000.00 -> checklist verde.
     String ofx =

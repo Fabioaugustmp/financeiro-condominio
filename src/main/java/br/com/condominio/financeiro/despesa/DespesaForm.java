@@ -1,6 +1,7 @@
 package br.com.condominio.financeiro.despesa;
 
 import br.com.condominio.financeiro.armazenamento.ArquivoEnviado;
+import br.com.condominio.financeiro.comum.ValorMonetario;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.io.IOException;
@@ -49,11 +50,12 @@ public class DespesaForm {
   private OrigemRecurso origemRecurso = OrigemRecurso.PREVISAO_ORCAMENTARIA;
 
   @NotNull(message = "Informe o valor líquido.")
+  @ValorMonetario
   private BigDecimal valorLiquido;
 
-  private BigDecimal issRetido = BigDecimal.ZERO;
+  @ValorMonetario private BigDecimal issRetido = BigDecimal.ZERO;
 
-  private BigDecimal federalRetido = BigDecimal.ZERO;
+  @ValorMonetario private BigDecimal federalRetido = BigDecimal.ZERO;
 
   @NotNull(message = "Escolha o tipo de gasto.")
   private TipoGasto tipoGasto = TipoGasto.EVENTUAL;

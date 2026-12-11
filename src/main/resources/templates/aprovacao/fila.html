@@ -9,21 +9,24 @@
 <div layout:fragment="conteudo" class="flex flex-col gap-4">
 
   <th:block th:if="${mensagem != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${mensagem}, 'ok')}"></th:block></th:block>
-  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'alerta')}"></th:block></th:block>
+  <th:block th:if="${erro != null}"><th:block th:replace="~{fragmentos/alertas :: mensagem(${erro}, 'erro')}"></th:block></th:block>
 
-  <div class="flex flex-wrap items-center gap-2" role="navigation" aria-label="Filtros da fila">
+  <!-- Filtros (FIN-041). HTMX troca só a lista; sem JavaScript, o link recarrega a página. -->
+  <nav class="flex flex-wrap items-center gap-2" aria-label="Filtros da fila">
     <a th:each="f : ${filtros}"
        th:href="@{/a-aprovar(filtro=${f.codigo})}"
        th:attr="hx-get=@{/a-aprovar(filtro=${f.codigo})}"
        hx-target="#lista-a-aprovar" hx-swap="outerHTML" hx-push-url="true"
        class="inline-flex min-h-11 items-center rounded-campo border px-4 text-sm"
        th:classappend="${filtroAtivo == f} ? 'border-destaque bg-destaque-fundo font-semibold text-destaque' : 'border-borda bg-superficie text-texto'"
+       th:aria-current="${filtroAtivo == f} ? 'true' : null"
        th:text="${f.rotulo}">Todas</a>
-  </div>
+  </nav>
 
-  <div id="lista-a-aprovar" th:fragment="lista" class="flex flex-col gap-3">
-    <p class="text-xs text-texto-secundario tabular-nums">
-      <span th:text="${#lists.size(itens)}">0</span> despesa(s) aguardando sua aprovação.
+  <div id="lista-a-aprovar" th:fragment="lista" class="flex flex-col gap-2">
+    <p class="text-sm tabular-nums text-texto-secundario"
+       th:text="${#lists.size(itens) == 1 ? '1 despesa aguardando sua aprovação. Abra a despesa para aprovar ou recusar.' : #lists.size(itens) + ' despesas aguardando sua aprovação. Abra a despesa para aprovar ou recusar.'}">
+      0 despesas aguardando sua aprovação.
     </p>
 
     <p th:if="${#lists.isEmpty(itens)}"
@@ -31,84 +34,71 @@
       Nenhuma despesa aguardando sua aprovação neste filtro.
     </p>
 
-    <ul th:unless="${#lists.isEmpty(itens)}" class="flex flex-col gap-3">
+    <!-- Computador: tabela. A linha com alerta tem fundo alerta-fundo e o texto curto do alerta embaixo do fornecedor. -->
+    <div th:unless="${#lists.isEmpty(itens)}"
+         class="hidden overflow-x-auto rounded-painel border border-borda bg-superficie md:block">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-borda text-xs text-texto-secundario">
+            <th scope="col" class="h-10 px-3 text-left font-normal">Vencimento</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Fornecedor</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Categoria</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Origem</th>
+            <th scope="col" class="h-10 px-3 text-left font-normal">Aprovações</th>
+            <th scope="col" class="h-10 whitespace-nowrap px-3 text-right font-normal">Valor líquido</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="item : ${itens}" th:with="d=${item.despesa}"
+              class="border-b border-borda align-top last:border-b-0"
+              th:classappend="${item.temAlerta()} ? 'bg-alerta-fundo' : 'hover:bg-fundo'">
+            <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-texto"
+                th:text="${d.vencimento != null} ? ${@fmt.data(d.vencimento)} : '—'">16/10/2026</td>
+            <td class="px-3 py-2.5">
+              <a th:href="@{/despesas/{id}(id=${d.id})}"
+                 class="font-semibold text-texto hover:text-destaque hover:underline"
+                 th:text="${d.fornecedor.nome}">Fornecedor</a>
+              <span class="ml-1 text-xs tabular-nums text-texto-secundario" th:text="${d.codigo}">D0001</span>
+              <p th:each="a : ${item.alertas}" class="mt-0.5 text-xs text-alerta"
+                 th:text="${a.mensagem}">Fundo de reserva em despesa do orçamento do mês.</p>
+            </td>
+            <td class="px-3 py-2.5 text-texto-secundario" th:text="${d.categoria.nome}">Categoria</td>
+            <td class="px-3 py-2.5 text-texto-secundario" th:text="${d.origemRecurso.rotulo}">Origem</td>
+            <td class="whitespace-nowrap px-3 py-2.5">
+              <span class="rounded-campo border border-atencao bg-atencao-fundo px-2 py-0.5 text-xs font-semibold tabular-nums text-atencao"
+                    th:text="${item.contadorAprovacoes()}">1 de 2</span>
+              <p th:if="${item.acimaLimiteAssembleia}" class="mt-1 text-xs text-atencao">Exige ata de assembleia</p>
+            </td>
+            <td class="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">
+              <span class="font-semibold text-texto" th:text="${@fmt.dinheiro(d.valorLiquido)}">R$ 0,00</span>
+              <p th:if="${d.valorTotal != null and d.valorLiquido != null and d.valorTotal.compareTo(d.valorLiquido) != 0}"
+                 class="text-xs text-texto-secundario" th:text="${'Total ' + @fmt.dinheiro(d.valorTotal)}">Total R$ 0,00</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Celular: lista. Fornecedor e valor na primeira linha; categoria, vencimento e aprovações na segunda. -->
+    <ul th:unless="${#lists.isEmpty(itens)}"
+        class="divide-y divide-borda rounded-painel border border-borda bg-superficie md:hidden">
       <li th:each="item : ${itens}" th:with="d=${item.despesa}"
-          class="flex flex-col gap-3 rounded-painel border bg-superficie p-4"
-          th:classappend="${item.temAlerta()} ? 'border-alerta bg-alerta-fundo' : 'border-borda'">
-
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
-            <a th:href="@{/despesas/{id}(id=${d.id})}"
-               class="text-base font-semibold text-texto hover:text-destaque"
-               th:text="${d.fornecedor.nome}">Fornecedor</a>
-            <p class="mt-0.5 text-sm text-texto-secundario" th:text="${d.descricao}">Descrição</p>
+          th:classappend="${item.temAlerta()} ? 'bg-alerta-fundo' : ''">
+        <a th:href="@{/despesas/{id}(id=${d.id})}" class="flex min-h-11 flex-col gap-1 p-3">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-semibold text-texto" th:text="${d.fornecedor.nome}">Fornecedor</span>
+            <span class="shrink-0 font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(d.valorLiquido)}">R$ 0,00</span>
           </div>
-          <p class="text-xl font-semibold tabular-nums text-texto" th:text="${@fmt.dinheiro(d.valorTotal)}">R$ 0,00</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-texto-secundario tabular-nums">
-          <span class="font-semibold text-texto" th:text="${d.codigo}">D0001</span>
-          <span th:text="${d.categoria.nome}">Categoria</span>
-          <span>Competência <strong th:text="${@fmt.competencia(d.competencia)}">10/2026</strong></span>
-          <span>Vencimento <strong th:text="${d.vencimento != null} ? ${@fmt.data(d.vencimento)} : '—'">15/10/2026</strong></span>
-          <span class="rounded-campo border border-borda bg-superficie px-2 py-0.5 font-semibold text-texto"
-                th:text="${item.contadorAprovacoes()}">1 de 2</span>
-          <span th:if="${item.acimaLimiteAssembleia}"
-                class="rounded-campo border border-atencao bg-atencao-fundo px-2 py-0.5 font-semibold text-atencao">
-            Acima do limite de assembleia (exige ata)
-          </span>
-        </div>
-
-        <!-- Alertas -->
-        <ul th:if="${item.temAlerta()}" class="flex flex-col gap-1 text-xs text-alerta">
-          <li th:each="a : ${item.alertas}">
-            <strong class="tabular-nums" th:text="${a.regra}">A01</strong>:
-            <span th:text="${a.mensagem}">Mensagem</span>
-          </li>
-        </ul>
-
-        <!-- Comprovantes -->
-        <div th:unless="${#lists.isEmpty(item.comprovantes)}" class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="text-texto-secundario">Comprovantes:</span>
-          <a th:each="c : ${item.comprovantes}"
-             th:href="${c.arquivoChave != null} ? @{/comprovantes/{id}(id=${c.id})} : ${c.urlExterna}"
-             target="_blank" rel="noopener noreferrer"
-             class="inline-flex min-h-11 items-center rounded-campo border border-borda bg-superficie px-3 text-destaque hover:underline"
-             th:text="${c.tipo.rotulo + (c.arquivoNome != null ? ' · ' + c.arquivoNome : '')}">NF</a>
-        </div>
-
-        <!-- Ações -->
-        <div class="flex flex-wrap items-start gap-2 pt-1">
-          <form method="post" th:action="@{/a-aprovar/{id}/aprovar(id=${d.id},filtro=${filtroAtivo.codigo})}">
-            <button type="submit"
-                    class="min-h-11 rounded-campo border border-destaque bg-destaque px-4 text-sm font-semibold text-white">
-              Aprovar
-            </button>
-          </form>
-
-          <a th:href="@{/despesas/{id}(id=${d.id})}"
-             class="inline-flex min-h-11 items-center rounded-campo border border-borda bg-superficie px-4 text-sm text-texto">
-            Ver ficha
-          </a>
-
-          <details class="rounded-campo border border-borda bg-superficie px-3 py-2">
-            <summary class="cursor-pointer text-sm font-semibold text-alerta">Recusar</summary>
-            <form method="post" th:action="@{/a-aprovar/{id}/recusar(id=${d.id},filtro=${filtroAtivo.codigo})}"
-                  class="mt-2 flex flex-col gap-2">
-              <label th:for="${'motivo-recusa-' + d.id}" class="text-xs text-texto-secundario">
-                Motivo da recusa (obrigatório)
-              </label>
-              <textarea th:id="${'motivo-recusa-' + d.id}" name="motivo" rows="2" required
-                        class="w-full min-w-64 rounded-campo border border-borda bg-superficie p-2 text-sm text-texto"></textarea>
-              <div>
-                <button type="submit"
-                        class="min-h-11 rounded-campo border border-alerta bg-alerta px-4 text-sm font-semibold text-white">
-                  Confirmar recusa
-                </button>
-              </div>
-            </form>
-          </details>
-        </div>
+          <div class="flex flex-wrap items-center gap-x-2 text-xs tabular-nums text-texto-secundario">
+            <span th:text="${d.categoria.nome}">Categoria</span>
+            <span aria-hidden="true">·</span>
+            <span th:text="${d.vencimento != null} ? ${'Vence ' + @fmt.data(d.vencimento)} : 'Sem vencimento'">Vence 16/10/2026</span>
+            <span aria-hidden="true">·</span>
+            <span class="font-semibold text-atencao" th:text="${'Aprovações ' + item.contadorAprovacoes()}">Aprovações 1 de 2</span>
+          </div>
+          <p th:each="a : ${item.alertas}" class="text-xs text-alerta" th:text="${a.mensagem}">Alerta</p>
+          <p th:if="${item.acimaLimiteAssembleia}" class="text-xs text-atencao">Exige ata de assembleia</p>
+        </a>
       </li>
     </ul>
   </div>
